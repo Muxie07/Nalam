@@ -3,10 +3,12 @@ import type { HealthCallContext } from './health-tools';
 
 interface CallRow extends Record<string, unknown> {
   id: string;
+  call_sid: string | null;
   contact_id: string | null;
   contact_name: string | null;
   user_id: string;
   consent_status: HealthCallContext['consentStatus'];
+  recording_sid: string | null;
   status: string;
 }
 
@@ -56,7 +58,7 @@ export async function getAuthorizedCall(
   const filters: Record<string, string> = {
     id: `eq.${callId}`,
     status: 'eq.active',
-    select: 'id,contact_id,user_id,consent_status,status',
+    select: 'id,call_sid,contact_id,user_id,consent_status,recording_sid,status',
   };
   if (userId) filters.user_id = `eq.${userId}`;
   const call = await db.selectOne<CallRow>('calls', filters);
@@ -71,10 +73,22 @@ export async function getAuthorizedCall(
   }
   return {
     id: call.id,
+    callSid: call.call_sid ?? undefined,
     userId: call.user_id,
     consentStatus: call.consent_status,
+    recordingSid: call.recording_sid ?? undefined,
     pincode: contact?.pincode ?? undefined,
     ward: contact?.ward ?? undefined,
     district: contact?.district ?? undefined,
   };
+}
+
+export async function getRequestUserId(
+  request: Request,
+  config: { supabaseUrl: string; serviceKey: string },
+): Promise<string> {
+  const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? '';
+  if (!token || token === config.serviceKey)
+    throw new AuthorizationError(401, 'User authentication required.');
+  return await authenticatedUserId(config.supabaseUrl, config.serviceKey, token);
 }

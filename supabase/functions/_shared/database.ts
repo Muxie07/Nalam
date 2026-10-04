@@ -44,6 +44,23 @@ export class SupabaseRest {
     return rows[0];
   }
 
+  async upsert(table: string, conflictColumn: string, body: JsonRecord): Promise<void> {
+    const response = await this.request(
+      `${this.baseUrl}/rest/v1/${table}?on_conflict=${encodeURIComponent(conflictColumn)}`,
+      {
+        method: 'POST',
+        headers: {
+          apikey: this.serviceKey,
+          Authorization: `Bearer ${this.serviceKey}`,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        },
+        body: JSON.stringify(body),
+      },
+    );
+    if (!response.ok) throw new Error(`Supabase upsert failed with status ${response.status}.`);
+  }
+
   async update(table: string, query: Record<string, string>, body: JsonRecord): Promise<void> {
     await this.call(`/rest/v1/${table}?${new URLSearchParams(query)}`, {
       method: 'PATCH',

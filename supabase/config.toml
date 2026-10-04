@@ -12,3 +12,18 @@ verify_jwt = true
 
 [functions.flag-urgent]
 verify_jwt = true
+
+[functions.outbound-call]
+verify_jwt = true
+
+[functions.recording-callback]
+verify_jwt = false
+
+[functions.call-status]
+verify_jwt = false
+
+[functions.process-call]
+verify_jwt = true
+
+[functions.download-recording]
+verify_jwt = true

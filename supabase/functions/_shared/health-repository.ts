@@ -53,6 +53,7 @@ export class SupabaseHealthToolRepository implements HealthToolRepository {
       { id: `eq.${call.id}`, user_id: `eq.${call.userId}`, consent_status: 'eq.unknown' },
       { consent_status: 'given' },
     );
+    call.consentStatus = 'given';
   }
 
   async saveSymptoms(call: HealthCallContext, report: SymptomReportRecord): Promise<void> {

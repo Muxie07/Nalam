@@ -1,7 +1,9 @@
 export interface HealthCallContext {
   id: string;
+  callSid?: string;
   userId: string;
   consentStatus: 'given' | 'declined' | 'unknown';
+  recordingSid?: string;
   pincode?: string;
   ward?: string;
   district?: string;
@@ -37,6 +39,7 @@ export interface FacilityRecord extends Record<string, unknown> {
 
 export interface SymptomPayload {
   consent_given?: unknown;
+  consent_only?: unknown;
   household_size?: unknown;
   anyone_with_fever?: unknown;
   affected_people?: unknown;
@@ -230,6 +233,14 @@ export async function logSymptomsTool(
   ) {
     throw new Error('Health data cannot be stored without explicit call consent.');
   }
+  if (payload.consent_only === true) {
+    if (payload.consent_given !== true)
+      throw new TypeError('Explicit recording consent is required.');
+    if (call.consentStatus !== 'given') await repository.recordConsent(call);
+    return { saved: false, consent_recorded: true, call_id: call.id };
+  }
+  if (call.consentStatus === 'unknown')
+    throw new Error('Start consent-only recording before collecting health information.');
   if (typeof payload.anyone_with_fever !== 'boolean')
     throw new TypeError('anyone_with_fever must be a boolean.');
   if (typeof payload.red_flag !== 'boolean') throw new TypeError('red_flag must be a boolean.');

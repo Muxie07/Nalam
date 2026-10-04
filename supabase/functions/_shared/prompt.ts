@@ -66,7 +66,12 @@ export const FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
         household_size: { type: 'INTEGER' },
         consent_given: {
           type: 'BOOLEAN',
-          description: 'True only after the caller explicitly agrees to the recorded call.',
+          description: 'True only after the caller explicitly agrees to recording.',
+        },
+        consent_only: {
+          type: 'BOOLEAN',
+          description:
+            'Set true immediately after consent, before any survey questions, to start recording.',
         },
         anyone_with_fever: { type: 'BOOLEAN' },
         affected_people: {
@@ -96,7 +101,7 @@ export const FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
         water_supply_concern: { type: 'BOOLEAN' },
         red_flag: { type: 'BOOLEAN' },
       },
-      required: ['consent_given', 'anyone_with_fever', 'affected_people', 'red_flag'],
+      required: ['consent_given'],
     },
   },
   {
