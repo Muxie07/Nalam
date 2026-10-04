@@ -10,5 +10,5 @@
 - [x] Phase 8 — Outbound, consent-gated recording and post-call reporting functions.
 - [x] Phase 9 — Cluster computation and recording purge.
 - [x] Phase 10 — Dashboard pages and bilingual navigation/interface shell.
-- [x] Phase 11 — E2E smoke path and accessibility/error states.
+- [x] Phase 11 — E2E login/import/mock campaign/report path and error/empty states.
 - [ ] Phase 12 — Architecture/privacy/go-live/test docs and final report.
