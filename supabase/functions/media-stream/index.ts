@@ -1,14 +1,14 @@
-import { SupabaseRest } from '../_shared/database';
-import { runtimeEnv, positiveInteger } from '../_shared/env';
-import { logGate } from '../_shared/logger';
+import { SupabaseRest } from '../_shared/database.ts';
+import { runtimeEnv, positiveInteger } from '../_shared/env.ts';
+import { logGate } from '../_shared/logger.ts';
 import {
   handleTwilioSocket,
   type RelayCallContext,
   type RelayDependencies,
   type RelaySocket,
   type TwilioStart,
-} from '../_shared/relay-core';
-import { verifyStreamCall } from '../_shared/security';
+} from '../_shared/relay-core.ts';
+import { verifyStreamCall } from '../_shared/security.ts';
 
 interface DenoRuntime {
   env: { get(name: string): string | undefined };

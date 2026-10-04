@@ -1,9 +1,9 @@
-import { getRequestUserId } from '../_shared/authorization';
-import { SupabaseRest } from '../_shared/database';
-import { runtimeEnv } from '../_shared/env';
-import { jsonResponse, serveEdge } from '../_shared/http';
-import { signStreamCall } from '../_shared/security';
-import { buildStreamTwiML, isE164, isWithinCallingHours } from '../_shared/telephony';
+import { getRequestUserId } from '../_shared/authorization.ts';
+import { SupabaseRest } from '../_shared/database.ts';
+import { runtimeEnv } from '../_shared/env.ts';
+import { jsonResponse, serveEdge } from '../_shared/http.ts';
+import { signStreamCall } from '../_shared/security.ts';
+import { buildStreamTwiML, isE164, isWithinCallingHours } from '../_shared/telephony.ts';
 
 interface Contact extends Record<string, unknown> {
   id: string;

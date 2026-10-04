@@ -1,6 +1,6 @@
-import { runtimeEnv } from './env';
-import { AuthorizationError } from './authorization';
-import { logGate } from './logger';
+import { runtimeEnv } from './env.ts';
+import { AuthorizationError } from './authorization.ts';
+import { logGate } from './logger.ts';
 
 interface DenoHttpRuntime {
   serve(handler: (request: Request) => Response | Promise<Response>): void;

@@ -1,5 +1,6 @@
 AGENTS.md
 MASTER_PROMPT.md
 tmp/
+supabase/.temp/
 node_modules/
 dist/

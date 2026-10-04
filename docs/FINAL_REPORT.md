@@ -28,13 +28,15 @@ The assistant is instructed not to diagnose or prescribe. Emergency language is 
 
 The operator workflow imports contacts, starts a mock campaign, and opens a call report. The test matrix in [TEST_CASES.md](TEST_CASES.md) maps the requested conversation cases to their coverage and records which checks are source-level only.
 
-## Limits and required deployment work
+## Deployment status and remaining validation
 
-This is a tested local prototype, not a deployed service. No Supabase project, Deno runtime, Twilio credentials, or Gemini credentials were available for live provider validation. Migrations and Edge Functions still require deployment and staged verification; provider callback timing, real audio, Tamil voice quality, and production RLS behavior remain unverified.
+On 2026-10-04, the six database migrations were applied to the user's Supabase project and all 12 Edge Functions deployed successfully. The user configured Gemini and Twilio secrets in Supabase. This confirms the schema deployment and function bundling/deployment, but does not confirm a live call or provider callbacks.
+
+Twilio call delivery, Gemini Live audio, callback timing, Tamil voice quality, and production RLS behavior remain unverified. Before a real test call, configure the local dashboard's `.env.local` with the project's URL and publishable key, sign in with an operator account, and use an internal test phone during the permitted calling window.
 
 Before any real outreach:
 
-1. Deploy to a separate staging Supabase/Twilio project, apply all migrations, configure secrets, and verify tenant policies with two operator accounts.
+1. Verify tenant policies with two operator accounts in the deployed project.
 2. Test the full consent and recording lifecycle using an internal test phone, including declined consent, signed callbacks, post-call failure handling, retention deletion, and the three-call cap under concurrent requests.
 3. Replace sample health data with current official sources and have qualified Tamil-speaking health staff review speech, health, and emergency wording.
 4. Review the citizen notice, legal basis, operator roles, retention periods, and deletion process with appropriate privacy/legal counsel.

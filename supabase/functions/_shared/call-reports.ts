@@ -1,4 +1,4 @@
-import { SupabaseRest } from './database';
+import { SupabaseRest } from './database.ts';
 
 export interface CallReport extends Record<string, unknown> {
   call_id: string;
