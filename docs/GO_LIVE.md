@@ -27,7 +27,7 @@ Install the Supabase CLI and authenticate using the current official CLI instruc
 supabase login
 supabase link --project-ref YOUR_PROJECT_REF
 supabase db push
-supabase secrets set MOCK_MODE=false TWILIO_ACCOUNT_SID=AC... TWILIO_AUTH_TOKEN=... TWILIO_PHONE_NUMBER=+91... GEMINI_API_KEY=... SUPABASE_URL=https://YOUR_PROJECT.supabase.co SUPABASE_SERVICE_ROLE_KEY=... PUBLIC_BASE_URL=https://YOUR_PROJECT.supabase.co/functions/v1 STREAM_SIGNING_SECRET=...
+supabase secrets set MOCK_MODE=false TWILIO_ACCOUNT_SID=AC... TWILIO_AUTH_TOKEN=... TWILIO_PHONE_NUMBER=+91... GEMINI_API_KEY=... PUBLIC_BASE_URL=https://YOUR_PROJECT.supabase.co/functions/v1 STREAM_SIGNING_SECRET=... DASHBOARD_ORIGIN=https://YOUR_DASHBOARD_HOST
 supabase functions deploy media-stream --no-verify-jwt
 supabase functions deploy get-advisory
 supabase functions deploy find-facility
@@ -42,7 +42,7 @@ supabase functions deploy compute-clusters
 supabase functions deploy purge-old-recordings
 ```
 
-Build the dashboard with the Supabase project URL and anon key in the frontend build environment, then host the generated `dist` directory behind HTTPS. Set `DASHBOARD_ORIGIN` to the exact deployed dashboard origin. Do not put the service role key or Twilio credentials in Vite variables.
+Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions automatically; do not try to add reserved `SUPABASE_` names as custom secrets. Build the dashboard with the Supabase project URL and anon key in the frontend build environment, then host the generated `dist` directory behind HTTPS. Set `DASHBOARD_ORIGIN` to the exact deployed dashboard origin. Do not put the service role key or Twilio credentials in Vite variables.
 
 Advisory and facility writes require the authenticated user's trusted Supabase `app_metadata.role` claim to equal `admin`; set this claim only through a server-side administrative workflow. User-editable metadata is not an authorization source. Other authenticated operators can read current records but cannot change them.
 
