@@ -151,6 +151,12 @@ describe('tenant access boundary', () => {
     );
     expect(migration.match(/enable row level security;/g)?.length).toBeGreaterThanOrEqual(9);
     expect(migration).toContain('user_id = (select auth.uid())');
+    const adminMigration = readFileSync(
+      resolve(process.cwd(), 'supabase/migrations/202610040004_admin_managed_reference_data.sql'),
+      'utf8',
+    );
+    expect(adminMigration).toContain("auth.jwt() -> 'app_metadata' ->> 'role'");
+    expect(adminMigration).toContain("= 'admin'");
   });
 
   it('keeps seeded facilities, advisories, and contact numbers marked as sample-only', () => {

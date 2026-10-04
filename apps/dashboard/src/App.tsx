@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { validateContactsCsv } from '../../../src/domain/data';
+import { parseCsvRows, validateContactsCsv } from '../../../src/domain/data';
 
 type Page =
   | 'overview'
@@ -45,6 +45,9 @@ type Advisory = {
   valid_until: string;
   source_url: string;
   is_sample: boolean;
+  user_id?: string | null;
+  key_symptoms_ta?: string;
+  prevention_ta?: string[];
 };
 type Facility = {
   id: string;
@@ -57,6 +60,7 @@ type Facility = {
   pincode: string | null;
   phone: string | null;
   is_24x7: boolean;
+  user_id?: string | null;
 };
 type UrgentFlag = {
   id: string;
@@ -143,6 +147,7 @@ const localId = () =>
 export default function App() {
   const [userId, setUserId] = useState<string | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -246,11 +251,13 @@ export default function App() {
       if (user) {
         setUserId(user.id);
         setLoggedIn(true);
+        setIsAdmin(user.app_metadata?.role === 'admin');
       }
     });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setUserId(session?.user.id ?? null);
       setLoggedIn(Boolean(session?.user));
+      setIsAdmin(session?.user.app_metadata?.role === 'admin');
     });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -294,6 +301,7 @@ export default function App() {
     setLoginError('');
     if (mockMode) {
       setLoggedIn(true);
+      setIsAdmin(true);
       setUserId('demo-operator');
       setNotice('Demo mode is active. No real calls or citizen records are used.');
       return;
@@ -308,11 +316,13 @@ export default function App() {
       return;
     }
     setUserId(data.user.id);
+    setIsAdmin(data.user.app_metadata?.role === 'admin');
     setLoggedIn(true);
   }
   async function signOut() {
     if (supabase) await supabase.auth.signOut();
     setLoggedIn(false);
+    setIsAdmin(false);
     setUserId(null);
     setSelectedCall(null);
     setPage('overview');
@@ -414,6 +424,50 @@ export default function App() {
     setNotice('Contact added. Call permission is separate from recording and health-data consent.');
   }
 
+  async function updateContact(id: string, values: Record<string, string | boolean>) {
+    const patch = {
+      name: String(values.name ?? ''),
+      phone: String(values.phone ?? ''),
+      district: String(values.district ?? '') || null,
+      consent_to_call: values.consent_to_call === true,
+    };
+    if (mockMode)
+      setContacts((rows) => rows.map((row) => (row.id === id ? { ...row, ...patch } : row)));
+    else if (supabase && userId) {
+      const { error } = await supabase
+        .from('contacts')
+        .update(patch)
+        .eq('id', id)
+        .eq('user_id', userId);
+      if (error) {
+        setNotice(`Could not update contact: ${error.message}`);
+        return;
+      }
+      await refresh();
+    }
+    setNotice('Contact updated.');
+  }
+
+  async function deleteContact(contact: Contact) {
+    if (!window.confirm(`Delete contact ${contact.name}? Existing call records will remain.`))
+      return;
+    if (mockMode) setContacts((rows) => rows.filter((row) => row.id !== contact.id));
+    else if (supabase && userId) {
+      const { error } = await supabase
+        .from('contacts')
+        .delete()
+        .eq('id', contact.id)
+        .eq('user_id', userId);
+      if (error) {
+        setNotice(`Could not delete contact: ${error.message}`);
+        return;
+      }
+      await refresh();
+    }
+    setSelectedContacts((ids) => ids.filter((id) => id !== contact.id));
+    setNotice('Contact deleted. Call history is retained.');
+  }
+
   async function startCalls() {
     if (busy) return;
     const targets = contacts.filter(
@@ -460,16 +514,24 @@ export default function App() {
         },
         body: JSON.stringify({ contact_ids: targets.map((contact) => contact.id) }),
       });
-      const result = (await response.json()) as { error?: string; started?: number };
+      const result = (await response.json()) as {
+        error?: string;
+        started?: number;
+        pending_contact_ids?: string[];
+        results?: Array<{ status: string }>;
+      };
+      const pending = result.pending_contact_ids ?? [];
+      const failed = result.results?.filter((item) => item.status === 'failed').length ?? 0;
+      setSelectedContacts(response.ok ? pending : targets.map((contact) => contact.id));
       setNotice(
         response.ok
-          ? `${result.started ?? 0} live call(s) started.`
+          ? `${result.started ?? 0} live call(s) started.${pending.length ? ` ${pending.length} contact(s) remain selected; retry after active calls finish.` : ''}${failed ? ` ${failed} call(s) failed; review the call log before retrying.` : ''}`
           : `Campaign could not start: ${result.error ?? response.statusText}`,
       );
       await refresh();
     }
     setBusy(false);
-    setSelectedContacts([]);
+    if (mockMode) setSelectedContacts([]);
   }
 
   async function acknowledgeUrgent(flag: UrgentFlag) {
@@ -544,12 +606,67 @@ export default function App() {
       created_by: userId,
       is_sample: false,
     };
-    if (mockMode) setNotice('Advisory editor is read-only in the local demo.');
+    if (mockMode)
+      setAdvisories((items) => [
+        { ...row, id: localId(), user_id: userId, is_sample: false },
+        ...items,
+      ]);
     else if (supabase) {
       const { error } = await supabase.from('advisories').insert(row);
       setNotice(error ? `Could not add advisory: ${error.message}` : 'Advisory added.');
       if (!error) await refresh();
     }
+  }
+  async function updateAdvisory(id: string, values: Record<string, string | boolean>) {
+    const patch = {
+      scope: String(values.scope),
+      scope_value: String(values.scope_value),
+      disease_name_en: String(values.disease_name_en),
+      disease_name_ta: String(values.disease_name_ta),
+      severity: String(values.severity),
+      key_symptoms_ta: String(values.key_symptoms_ta),
+      prevention_ta: String(values.prevention_ta)
+        .split('|')
+        .map((item) => item.trim())
+        .filter(Boolean),
+      issued_on: String(values.issued_on),
+      valid_until: String(values.valid_until),
+      source_url: String(values.source_url),
+    };
+    if (mockMode)
+      setAdvisories((items) =>
+        items.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+      );
+    else if (supabase && userId) {
+      const { error } = await supabase
+        .from('advisories')
+        .update(patch)
+        .eq('id', id)
+        .eq('user_id', userId);
+      if (error) {
+        setNotice(`Could not update advisory: ${error.message}`);
+        return;
+      }
+      await refresh();
+    }
+    setNotice('Advisory updated.');
+  }
+  async function deleteAdvisory(item: Advisory) {
+    if (!window.confirm(`Delete advisory ${item.disease_name_en}?`)) return;
+    if (mockMode) setAdvisories((rows) => rows.filter((row) => row.id !== item.id));
+    else if (supabase && userId) {
+      const { error } = await supabase
+        .from('advisories')
+        .delete()
+        .eq('id', item.id)
+        .eq('user_id', userId);
+      if (error) {
+        setNotice(`Could not delete advisory: ${error.message}`);
+        return;
+      }
+      await refresh();
+    }
+    setNotice('Advisory deleted.');
   }
   async function addFacility(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -568,12 +685,121 @@ export default function App() {
       created_by: userId,
       is_sample: false,
     };
-    if (mockMode) setNotice('Facility editor is read-only in the local demo.');
+    if (mockMode) setFacilities((items) => [{ ...row, id: localId(), user_id: userId }, ...items]);
     else if (supabase) {
       const { error } = await supabase.from('facilities').insert(row);
       setNotice(error ? `Could not add facility: ${error.message}` : 'Facility added.');
       if (!error) await refresh();
     }
+  }
+  async function updateFacility(id: string, values: Record<string, string | boolean>) {
+    const patch = {
+      name_en: String(values.name_en),
+      name_ta: String(values.name_ta),
+      type: String(values.type),
+      address_ta: String(values.address_ta),
+      district: String(values.district),
+      ward: String(values.ward) || null,
+      pincode: String(values.pincode) || null,
+      phone: String(values.phone) || null,
+      is_24x7: values.is_24x7 === true,
+    };
+    if (mockMode)
+      setFacilities((items) =>
+        items.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+      );
+    else if (supabase && userId) {
+      const { error } = await supabase
+        .from('facilities')
+        .update(patch)
+        .eq('id', id)
+        .eq('user_id', userId);
+      if (error) {
+        setNotice(`Could not update facility: ${error.message}`);
+        return;
+      }
+      await refresh();
+    }
+    setNotice('Facility updated.');
+  }
+  async function deleteFacility(item: Facility) {
+    if (!window.confirm(`Delete facility ${item.name_en}?`)) return;
+    if (mockMode) setFacilities((rows) => rows.filter((row) => row.id !== item.id));
+    else if (supabase && userId) {
+      const { error } = await supabase
+        .from('facilities')
+        .delete()
+        .eq('id', item.id)
+        .eq('user_id', userId);
+      if (error) {
+        setNotice(`Could not delete facility: ${error.message}`);
+        return;
+      }
+      await refresh();
+    }
+    setNotice('Facility deleted.');
+  }
+  async function importFacilities(csv: string) {
+    let parsed: string[][];
+    try {
+      parsed = parseCsvRows(csv);
+    } catch (error) {
+      setNotice(String(error));
+      return;
+    }
+    if (parsed.length < 2) {
+      setNotice('No facility rows found.');
+      return;
+    }
+    const headers = parsed[0].map((item) => item.toLowerCase());
+    const required = ['name_en', 'name_ta', 'type', 'address_ta', 'district'];
+    if (required.some((key) => !headers.includes(key))) {
+      setNotice(`Facility CSV requires: ${required.join(', ')}`);
+      return;
+    }
+    const index = (key: string) => headers.indexOf(key);
+    const rows = parsed
+      .slice(1)
+      .map((cells) => ({
+        name_en: cells[index('name_en')] ?? '',
+        name_ta: cells[index('name_ta')] ?? '',
+        type: cells[index('type')] ?? '',
+        address_ta: cells[index('address_ta')] ?? '',
+        district: cells[index('district')] ?? '',
+        ward: cells[index('ward')] || null,
+        pincode: cells[index('pincode')] || null,
+        phone: cells[index('phone')] || null,
+        is_24x7: ['true', 'yes', '1'].includes((cells[index('is_24x7')] ?? '').toLowerCase()),
+      }))
+      .filter(
+        (row) =>
+          row.name_en &&
+          row.name_ta &&
+          row.district &&
+          ['PHC', 'CHC', 'GH', 'private'].includes(row.type),
+      );
+    if (!rows.length) {
+      setNotice('No valid facility rows found. Check names, district and type values.');
+      return;
+    }
+    if (mockMode)
+      setFacilities((items) => [
+        ...rows.map((row) => ({ ...row, id: localId(), user_id: userId })),
+        ...items,
+      ]);
+    else if (supabase && userId) {
+      const { error } = await supabase
+        .from('facilities')
+        .insert(
+          rows.map((row) => ({ ...row, user_id: userId, created_by: userId, is_sample: false })),
+        );
+      if (error) {
+        setNotice(`Facility import failed: ${error.message}`);
+        return;
+      }
+      await refresh();
+    }
+    setNotice(`${rows.length} facilities imported.`);
   }
   async function openCall(call: Call) {
     setSelectedCall(call);
@@ -712,6 +938,8 @@ export default function App() {
                   newContact={newContact}
                   setNewContact={setNewContact}
                   addContact={addContact}
+                  updateContact={updateContact}
+                  deleteContact={deleteContact}
                   ta={isTamil}
                 />
               )}
@@ -731,10 +959,23 @@ export default function App() {
                 <UrgentPage flags={urgentFlags} acknowledge={acknowledgeUrgent} />
               )}
               {page === 'advisories' && (
-                <AdvisoriesPage advisories={advisories} addAdvisory={addAdvisory} />
+                <AdvisoriesPage
+                  admin={isAdmin}
+                  advisories={advisories}
+                  addAdvisory={addAdvisory}
+                  updateAdvisory={updateAdvisory}
+                  deleteAdvisory={deleteAdvisory}
+                />
               )}
               {page === 'facilities' && (
-                <FacilitiesPage facilities={facilities} addFacility={addFacility} />
+                <FacilitiesPage
+                  admin={isAdmin}
+                  facilities={facilities}
+                  addFacility={addFacility}
+                  updateFacility={updateFacility}
+                  deleteFacility={deleteFacility}
+                  importFacilities={importFacilities}
+                />
               )}
               {page === 'surveillance' && (
                 <SurveillancePage clusters={clusters} acknowledge={acknowledgeCluster} />
@@ -1066,10 +1307,13 @@ function ContactsPage(props: {
     consent: boolean;
   }) => void;
   addContact: (event: React.FormEvent) => void;
+  updateContact: (id: string, values: Record<string, string | boolean>) => Promise<void>;
+  deleteContact: (contact: Contact) => Promise<void>;
   ta: boolean;
 }) {
   const [showAdd, setShowAdd] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [editing, setEditing] = useState<Contact | null>(null);
   return (
     <>
       <PageHeading
@@ -1164,6 +1408,24 @@ function ContactsPage(props: {
           </div>
         </div>
       )}
+      {editing && (
+        <RecordEditor
+          title={`Edit ${editing.name}`}
+          fields={[
+            { name: 'name', label: 'Name', value: editing.name },
+            { name: 'phone', label: 'Phone (E.164)', value: editing.phone, type: 'tel' },
+            { name: 'district', label: 'District', value: editing.district ?? '' },
+            {
+              name: 'consent_to_call',
+              label: 'Caller has consented to be called',
+              value: editing.consent_to_call,
+              type: 'checkbox',
+            },
+          ]}
+          close={() => setEditing(null)}
+          save={(values) => props.updateContact(editing.id, values)}
+        />
+      )}
       <div className="table-panel">
         <div className="table-toolbar">
           <div>
@@ -1186,6 +1448,7 @@ function ContactsPage(props: {
                   <th>Area</th>
                   <th>Language</th>
                   <th>Call consent</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -1217,6 +1480,19 @@ function ContactsPage(props: {
                       >
                         {contact.consent_to_call ? '✓ Consented' : 'Not consented'}
                       </span>
+                    </td>
+                    <td>
+                      <div className="row-actions">
+                        <button className="table-link" onClick={() => setEditing(contact)}>
+                          Edit
+                        </button>
+                        <button
+                          className="table-danger"
+                          onClick={() => void props.deleteContact(contact)}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -1572,72 +1848,208 @@ function UrgentPage(props: { flags: UrgentFlag[]; acknowledge: (flag: UrgentFlag
   );
 }
 
+type EditorField = {
+  name: string;
+  label: string;
+  value: string | boolean;
+  type?: string;
+  options?: string[];
+};
+
+function RecordEditor(props: {
+  title: string;
+  fields: EditorField[];
+  close: () => void;
+  save: (values: Record<string, string | boolean>) => Promise<void>;
+}) {
+  const [saving, setSaving] = useState(false);
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    const form = new FormData(event.currentTarget);
+    const values: Record<string, string | boolean> = {};
+    for (const field of props.fields)
+      values[field.name] =
+        field.type === 'checkbox' ? form.has(field.name) : String(form.get(field.name) ?? '');
+    await props.save(values);
+    setSaving(false);
+    props.close();
+  }
+  return (
+    <div className="editor-overlay">
+      <section
+        className="panel editor-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label={props.title}
+      >
+        <div className="panel-heading">
+          <h2>{props.title}</h2>
+          <button className="text-button" aria-label="Close editor" onClick={props.close}>
+            ×
+          </button>
+        </div>
+        <form className="form-grid" onSubmit={(event) => void submit(event)}>
+          {props.fields.map((field) => (
+            <label className={field.type === 'checkbox' ? 'check-label' : ''} key={field.name}>
+              {field.type === 'checkbox' ? (
+                <>
+                  <input type="checkbox" name={field.name} defaultChecked={Boolean(field.value)} />
+                  {field.label}
+                </>
+              ) : (
+                <>
+                  {field.label}
+                  {field.type === 'select' ? (
+                    <select name={field.name} defaultValue={String(field.value)}>
+                      {field.options?.map((option) => (
+                        <option key={option}>{option}</option>
+                      ))}
+                    </select>
+                  ) : field.type === 'textarea' ? (
+                    <textarea name={field.name} defaultValue={String(field.value)} />
+                  ) : (
+                    <input
+                      name={field.name}
+                      type={field.type ?? 'text'}
+                      defaultValue={String(field.value)}
+                      required
+                    />
+                  )}
+                </>
+              )}
+            </label>
+          ))}
+          <div className="editor-actions">
+            <button type="button" className="outline-button" onClick={props.close}>
+              Cancel
+            </button>
+            <button className="primary-button" disabled={saving}>
+              {saving ? 'Saving…' : 'Save changes'}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
 function AdvisoriesPage(props: {
+  admin: boolean;
   advisories: Advisory[];
   addAdvisory: (event: React.FormEvent<HTMLFormElement>) => void;
+  updateAdvisory: (id: string, values: Record<string, string | boolean>) => Promise<void>;
+  deleteAdvisory: (item: Advisory) => Promise<void>;
 }) {
+  const [editing, setEditing] = useState<Advisory | null>(null);
   return (
     <>
       <PageHeading
         eyebrow="VERIFIED GUIDANCE"
         title="Health advisories"
-        description="Only active records from this table are spoken during calls. Replace sample entries with current official information."
+        description={
+          props.admin
+            ? 'Only active records from this table are spoken during calls. Replace sample entries with current official information.'
+            : 'Only an administrator can manage advisory records. Current guidance remains read-only for operators.'
+        }
       />
-      <details className="panel editor">
-        <summary>＋ Add an advisory</summary>
-        <form className="form-grid" onSubmit={props.addAdvisory}>
-          <label>
-            Scope
-            <select name="scope">
-              <option value="district">District</option>
-              <option value="ward">Ward</option>
-              <option value="pincode">Pincode</option>
-              <option value="state">State</option>
-            </select>
-          </label>
-          <label>
-            Exact area key
-            <input name="scope_value" required />
-          </label>
-          <label>
-            Disease (English)
-            <input name="disease_name_en" required />
-          </label>
-          <label>
-            Disease (Tamil)
-            <input name="disease_name_ta" required />
-          </label>
-          <label>
-            Severity
-            <select name="severity">
-              <option>info</option>
-              <option>watch</option>
-              <option>alert</option>
-            </select>
-          </label>
-          <label>
-            Key symptoms (Tamil)
-            <input name="key_symptoms_ta" required />
-          </label>
-          <label>
-            Prevention tips (separate with |)
-            <input name="prevention_ta" required />
-          </label>
-          <label>
-            Issued on
-            <input type="date" name="issued_on" required />
-          </label>
-          <label>
-            Valid until
-            <input type="date" name="valid_until" required />
-          </label>
-          <label>
-            Source URL
-            <input type="url" name="source_url" required />
-          </label>
-          <button className="primary-button">Save advisory</button>
-        </form>
-      </details>
+      {props.admin && (
+        <details className="panel editor">
+          <summary>＋ Add an advisory</summary>
+          <form className="form-grid" onSubmit={props.addAdvisory}>
+            <label>
+              Scope
+              <select name="scope">
+                <option value="district">District</option>
+                <option value="ward">Ward</option>
+                <option value="pincode">Pincode</option>
+                <option value="state">State</option>
+              </select>
+            </label>
+            <label>
+              Exact area key
+              <input name="scope_value" required />
+            </label>
+            <label>
+              Disease (English)
+              <input name="disease_name_en" required />
+            </label>
+            <label>
+              Disease (Tamil)
+              <input name="disease_name_ta" required />
+            </label>
+            <label>
+              Severity
+              <select name="severity">
+                <option>info</option>
+                <option>watch</option>
+                <option>alert</option>
+              </select>
+            </label>
+            <label>
+              Key symptoms (Tamil)
+              <input name="key_symptoms_ta" required />
+            </label>
+            <label>
+              Prevention tips (separate with |)
+              <input name="prevention_ta" required />
+            </label>
+            <label>
+              Issued on
+              <input type="date" name="issued_on" required />
+            </label>
+            <label>
+              Valid until
+              <input type="date" name="valid_until" required />
+            </label>
+            <label>
+              Source URL
+              <input type="url" name="source_url" required />
+            </label>
+            <button className="primary-button">Save advisory</button>
+          </form>
+        </details>
+      )}
+      {editing && (
+        <RecordEditor
+          title={`Edit ${editing.disease_name_en}`}
+          fields={[
+            {
+              name: 'scope',
+              label: 'Scope',
+              value: editing.scope,
+              type: 'select',
+              options: ['state', 'district', 'ward', 'pincode'],
+            },
+            { name: 'scope_value', label: 'Exact area key', value: editing.scope_value },
+            { name: 'disease_name_en', label: 'Disease (English)', value: editing.disease_name_en },
+            { name: 'disease_name_ta', label: 'Disease (Tamil)', value: editing.disease_name_ta },
+            {
+              name: 'severity',
+              label: 'Severity',
+              value: editing.severity,
+              type: 'select',
+              options: ['info', 'watch', 'alert'],
+            },
+            {
+              name: 'key_symptoms_ta',
+              label: 'Key symptoms (Tamil)',
+              value: editing.key_symptoms_ta ?? '',
+            },
+            {
+              name: 'prevention_ta',
+              label: 'Prevention tips (separate with |)',
+              value: (editing.prevention_ta ?? []).join(' | '),
+              type: 'textarea',
+            },
+            { name: 'issued_on', label: 'Issued on', value: editing.issued_on, type: 'date' },
+            { name: 'valid_until', label: 'Valid until', value: editing.valid_until, type: 'date' },
+            { name: 'source_url', label: 'Source URL', value: editing.source_url, type: 'url' },
+          ]}
+          close={() => setEditing(null)}
+          save={(values) => props.updateAdvisory(editing.id, values)}
+        />
+      )}
       <div className="table-panel">
         <div className="table-toolbar">
           <div>
@@ -1656,6 +2068,7 @@ function AdvisoriesPage(props: {
                   <th>Severity</th>
                   <th>Validity</th>
                   <th>Source</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -1685,6 +2098,23 @@ function AdvisoriesPage(props: {
                         Open source ↗
                       </a>
                     </td>
+                    <td>
+                      {props.admin && row.user_id && !row.is_sample ? (
+                        <div className="row-actions">
+                          <button className="table-link" onClick={() => setEditing(row)}>
+                            Edit
+                          </button>
+                          <button
+                            className="table-danger"
+                            onClick={() => void props.deleteAdvisory(row)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="muted-tag">Read only</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -1702,62 +2132,137 @@ function AdvisoriesPage(props: {
 }
 
 function FacilitiesPage(props: {
+  admin: boolean;
   facilities: Facility[];
   addFacility: (event: React.FormEvent<HTMLFormElement>) => void;
+  updateFacility: (id: string, values: Record<string, string | boolean>) => Promise<void>;
+  deleteFacility: (item: Facility) => Promise<void>;
+  importFacilities: (csv: string) => Promise<void>;
 }) {
+  const [importOpen, setImportOpen] = useState(false);
+  const [csv, setCsv] = useState('');
+  const [editing, setEditing] = useState<Facility | null>(null);
   return (
     <>
       <PageHeading
         eyebrow="CARE DIRECTORY"
         title="Health facilities"
-        description="Facility lookup uses exact pincode, ward or district keys. Keep source data current."
+        description={
+          props.admin
+            ? 'Facility lookup uses exact pincode, ward or district keys. Keep source data current.'
+            : 'Only an administrator can manage facility records. Current facilities remain read-only for operators.'
+        }
+        action={
+          props.admin ? (
+            <button className="outline-button" onClick={() => setImportOpen((value) => !value)}>
+              ⇧ Import CSV
+            </button>
+          ) : undefined
+        }
       />
-      <details className="panel editor">
-        <summary>＋ Add a facility</summary>
-        <form className="form-grid" onSubmit={props.addFacility}>
-          <label>
-            Name (English)
-            <input name="name_en" required />
-          </label>
-          <label>
-            Name (Tamil)
-            <input name="name_ta" required />
-          </label>
-          <label>
-            Type
-            <select name="type">
-              <option>PHC</option>
-              <option>CHC</option>
-              <option>GH</option>
-              <option>private</option>
-            </select>
-          </label>
-          <label>
-            District
-            <input name="district" required />
-          </label>
-          <label>
-            Ward
-            <input name="ward" />
-          </label>
-          <label>
-            Pincode
-            <input name="pincode" />
-          </label>
-          <label>
-            Phone
-            <input name="phone" />
-          </label>
-          <label>
-            Address (Tamil)
-            <input name="address_ta" required />
-          </label>
-          <label className="check-label">
-            <input type="checkbox" name="is_24x7" /> Open 24×7
-          </label>
-          <button className="primary-button">Save facility</button>
-        </form>
-      </details>
+      {props.admin && importOpen && (
+        <section className="panel import-panel">
+          <div>
+            <span className="eyebrow">FACILITY IMPORT</span>
+            <p>
+              Required columns: <code>name_en,name_ta,type,address_ta,district</code>. Optional:
+              ward,pincode,phone,is_24x7.
+            </p>
+          </div>
+          <textarea
+            aria-label="Facility CSV"
+            value={csv}
+            onChange={(event) => setCsv(event.target.value)}
+            placeholder={
+              'name_en,name_ta,type,address_ta,district\nTown PHC,ஊர் ஆரம்ப சுகாதார நிலையம்,PHC,Main Road,Thanjavur'
+            }
+          />
+          <div className="import-actions">
+            <span>Only valid facility types are imported.</span>
+            <button
+              className="primary-button"
+              onClick={() => {
+                void props.importFacilities(csv);
+                setCsv('');
+              }}
+            >
+              Import facilities
+            </button>
+          </div>
+        </section>
+      )}
+      {editing && (
+        <RecordEditor
+          title={`Edit ${editing.name_en}`}
+          fields={[
+            { name: 'name_en', label: 'Name (English)', value: editing.name_en },
+            { name: 'name_ta', label: 'Name (Tamil)', value: editing.name_ta },
+            {
+              name: 'type',
+              label: 'Type',
+              value: editing.type,
+              type: 'select',
+              options: ['PHC', 'CHC', 'GH', 'private'],
+            },
+            { name: 'district', label: 'District', value: editing.district },
+            { name: 'ward', label: 'Ward', value: editing.ward ?? '' },
+            { name: 'pincode', label: 'Pincode', value: editing.pincode ?? '' },
+            { name: 'phone', label: 'Phone', value: editing.phone ?? '', type: 'tel' },
+            { name: 'address_ta', label: 'Address (Tamil)', value: editing.address_ta },
+            { name: 'is_24x7', label: 'Open 24×7', value: editing.is_24x7, type: 'checkbox' },
+          ]}
+          close={() => setEditing(null)}
+          save={(values) => props.updateFacility(editing.id, values)}
+        />
+      )}
+      {props.admin && (
+        <details className="panel editor">
+          <summary>＋ Add a facility</summary>
+          <form className="form-grid" onSubmit={props.addFacility}>
+            <label>
+              Name (English)
+              <input name="name_en" required />
+            </label>
+            <label>
+              Name (Tamil)
+              <input name="name_ta" required />
+            </label>
+            <label>
+              Type
+              <select name="type">
+                <option>PHC</option>
+                <option>CHC</option>
+                <option>GH</option>
+                <option>private</option>
+              </select>
+            </label>
+            <label>
+              District
+              <input name="district" required />
+            </label>
+            <label>
+              Ward
+              <input name="ward" />
+            </label>
+            <label>
+              Pincode
+              <input name="pincode" />
+            </label>
+            <label>
+              Phone
+              <input name="phone" />
+            </label>
+            <label>
+              Address (Tamil)
+              <input name="address_ta" required />
+            </label>
+            <label className="check-label">
+              <input type="checkbox" name="is_24x7" /> Open 24×7
+            </label>
+            <button className="primary-button">Save facility</button>
+          </form>
+        </details>
+      )}
       <div className="table-panel">
         <div className="table-toolbar">
           <div>
@@ -1776,6 +2281,7 @@ function FacilitiesPage(props: {
                   <th>District / ward</th>
                   <th>Pincode</th>
                   <th>Hours</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -1794,6 +2300,23 @@ function FacilitiesPage(props: {
                     </td>
                     <td>{row.pincode ?? '—'}</td>
                     <td>{row.is_24x7 ? '24×7' : (row.phone ?? 'Hours not listed')}</td>
+                    <td>
+                      {props.admin && row.user_id ? (
+                        <div className="row-actions">
+                          <button className="table-link" onClick={() => setEditing(row)}>
+                            Edit
+                          </button>
+                          <button
+                            className="table-danger"
+                            onClick={() => void props.deleteFacility(row)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="muted-tag">Read only</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
