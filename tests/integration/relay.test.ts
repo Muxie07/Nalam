@@ -4,6 +4,11 @@ import { MockGeminiLiveServer } from '../../mock/gemini-live-server';
 import { syntheticMuLawFrames } from '../../mock/audio-fixtures';
 import { MockTwilioClient } from '../../mock/twilio-client';
 import {
+  flagUrgentTool,
+  type HealthCallContext,
+} from '../../supabase/functions/_shared/health-tools';
+import { MemoryHealthRepository } from '../fixtures/memory-health-repository';
+import {
   handleTwilioSocket,
   type RelayDependencies,
   type RelayHandle,
@@ -49,6 +54,7 @@ async function createRelay(
     silenceNudgeMs?: number;
     callTimeLimitMs?: number;
     wrapUpGraceMs?: number;
+    toolHandler?: RelayDependencies['handleTool'];
   } = {},
 ) {
   const model = new MockGeminiLiveServer(options.modelOptions);
@@ -94,8 +100,9 @@ async function createRelay(
       hangup: async () => {
         ledger.hangups += 1;
       },
-      handleTool: async (name) => {
+      handleTool: async (name, args, context) => {
         ledger.tools.push(name);
+        if (options.toolHandler) return await options.toolHandler(name, args, context);
         return { found: false };
       },
       log: (_level, fields) => {
@@ -200,6 +207,40 @@ describe('media relay handshake and call lifecycle', () => {
       hangups: 1,
       tools: [],
     });
+  });
+
+  it('T5 persists the urgent flag and ends the call with urgent_handed_off', async () => {
+    const repository = new MemoryHealthRepository();
+    const call: HealthCallContext = {
+      id: 'call-test',
+      userId: 'user-a',
+      consentStatus: 'given',
+      pincode: '613001',
+      district: 'Thanjavur',
+    };
+    const { twilio, ledger } = await createRelay({
+      modelOptions: {
+        toolCalls: [
+          {
+            id: 'urgent-1',
+            name: 'flag_urgent',
+            args: { reason: 'Caller reports breathing difficulty.' },
+          },
+          { id: 'end-1', name: 'end_call', args: { outcome: 'urgent_handed_off' } },
+        ],
+        toolCallShape: 'top-level',
+      },
+      toolHandler: async (name, args) =>
+        name === 'flag_urgent' ? await flagUrgentTool(repository, call, args.reason) : {},
+    });
+    await twilio.waitForMessage((message) => message.event === 'media');
+    twilio.feedAudioFrames(syntheticMuLawFrames(1));
+    await waitUntil(() => ledger.outcome === 'urgent_handed_off');
+    expect(repository.urgent).toBe(true);
+    expect(repository.urgentFlags).toMatchObject([
+      { call_id: 'call-test', user_id: 'user-a', reason: 'Caller reports breathing difficulty.' },
+    ]);
+    expect(ledger).toMatchObject({ status: 'completed', outcome: 'urgent_handed_off', hangups: 1 });
   });
 
   it('T8 asks the model to wrap up at the limit, then force-ends as time_limit', async () => {

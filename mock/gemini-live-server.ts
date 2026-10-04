@@ -9,6 +9,7 @@ export interface MockFunctionCall {
 
 export interface MockGeminiOptions {
   toolCall?: MockFunctionCall;
+  toolCalls?: MockFunctionCall[];
   toolCallShape?: 'part' | 'top-level';
   interruptAfterAudio?: boolean;
   suppressGreetingAudio?: boolean;
@@ -61,7 +62,27 @@ export class MockGeminiLiveServer {
   }
 
   private handle(socket: WebSocket): void {
-    let toolReturned = false;
+    let nextTool = 0;
+    const toolCalls =
+      this.options.toolCalls ?? (this.options.toolCall ? [this.options.toolCall] : []);
+    const sendTool = () => {
+      const call = toolCalls[nextTool];
+      if (!call) return;
+      nextTool += 1;
+      if (this.options.toolCallShape === 'part') {
+        socket.send(
+          JSON.stringify({
+            serverContent: {
+              modelTurn: {
+                parts: [{ functionCall: { id: call.id, name: call.name, args: call.args } }],
+              },
+            },
+          }),
+        );
+      } else {
+        socket.send(JSON.stringify({ toolCall: { functionCalls: [call] } }));
+      }
+    };
     socket.on('message', (data) => {
       let message: Record<string, unknown>;
       try {
@@ -97,27 +118,15 @@ export class MockGeminiLiveServer {
         );
         return;
       }
+      if ('toolResponse' in message) {
+        sendTool();
+        return;
+      }
       if (realtimeInput?.audio) {
         if (this.options.interruptAfterAudio) {
           socket.send(JSON.stringify({ serverContent: { interrupted: true } }));
         }
-        if (this.options.toolCall && !toolReturned) {
-          toolReturned = true;
-          const call = this.options.toolCall;
-          if (this.options.toolCallShape === 'part') {
-            socket.send(
-              JSON.stringify({
-                serverContent: {
-                  modelTurn: {
-                    parts: [{ functionCall: { id: call.id, name: call.name, args: call.args } }],
-                  },
-                },
-              }),
-            );
-          } else {
-            socket.send(JSON.stringify({ toolCall: { functionCalls: [call] } }));
-          }
-        }
+        sendTool();
       }
     });
   }

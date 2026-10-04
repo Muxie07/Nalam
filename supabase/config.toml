@@ -1,0 +1,14 @@
+[functions.media-stream]
+verify_jwt = false
+
+[functions.get-advisory]
+verify_jwt = true
+
+[functions.find-facility]
+verify_jwt = true
+
+[functions.log-symptoms]
+verify_jwt = true
+
+[functions.flag-urgent]
+verify_jwt = true
