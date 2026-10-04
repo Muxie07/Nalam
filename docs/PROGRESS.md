@@ -1,7 +1,7 @@
 # Progress
 
 - [x] Phase 1 — Scaffold repository, tooling, scripts, CI, `.env.example`.
-- [ ] Phase 2 — Migrations, RLS, seed, data access and RLS tests.
+- [x] Phase 2 — Migrations, RLS, seed, data access and RLS tests.
 - [ ] Phase 3 — Hand-coded audio conversion and tests.
 - [ ] Phase 4 — Mock Twilio and mock Gemini Live server.
 - [ ] Phase 5 — Tamil/English system instructions and prompt builder.
