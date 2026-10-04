@@ -86,7 +86,15 @@ serveEdge(async (request) => {
     const settled = await Promise.all(
       batch.map(async (contact) => {
         const callId = crypto.randomUUID();
+        let reserved = false;
+        let providerCallSid: string | null = null;
         try {
+          reserved = await db.rpc<boolean>('reserve_outbound_call_slot', {
+            p_user_id: userId,
+            p_call_id: callId,
+          });
+          if (!reserved) return { contact_id: contact.id, status: 'queued' };
+
           const signature = await signStreamCall(callId, signingSecret);
           const row = await db.insert('calls', {
             id: callId,
@@ -123,6 +131,7 @@ serveEdge(async (request) => {
           if (!twilioResponse.ok) throw new Error('twilio_request_failed');
           const call = (await twilioResponse.json()) as { sid?: unknown };
           if (typeof call.sid !== 'string') throw new Error('twilio_call_sid_missing');
+          providerCallSid = call.sid;
           await db.update(
             'calls',
             { id: `eq.${row.id}`, user_id: `eq.${userId}` },
@@ -130,13 +139,18 @@ serveEdge(async (request) => {
           );
           return { contact_id: contact.id, status: 'started', call_id: callId };
         } catch {
-          await db
-            .update(
-              'calls',
-              { id: `eq.${callId}`, user_id: `eq.${userId}` },
-              { status: 'failed', ended_at: new Date().toISOString() },
-            )
-            .catch(() => undefined);
+          if (reserved && !providerCallSid) {
+            await db
+              .update(
+                'calls',
+                { id: `eq.${callId}`, user_id: `eq.${userId}` },
+                { status: 'failed', ended_at: new Date().toISOString() },
+              )
+              .catch(() => undefined);
+            await db
+              .rpc<void>('release_outbound_call_slot', { p_call_id: callId })
+              .catch(() => undefined);
+          }
           return { contact_id: contact.id, status: 'failed' };
         }
       }),
@@ -144,7 +158,14 @@ serveEdge(async (request) => {
     results.push(...settled);
   }
   return jsonResponse(
-    { mock: false, started: results.filter((item) => item.status === 'started').length, results },
+    {
+      mock: false,
+      started: results.filter((item) => item.status === 'started').length,
+      pending_contact_ids: results
+        .filter((item) => item.status === 'queued')
+        .map((item) => item.contact_id),
+      results,
+    },
     200,
     request,
   );

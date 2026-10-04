@@ -103,6 +103,10 @@ function parseCsv(text: string): string[][] {
   return table;
 }
 
+export function parseCsvRows(text: string): string[][] {
+  return parseCsv(text);
+}
+
 export function validateContactsCsv(text: string, existingPhones: string[] = []): CsvValidation {
   let parsed: string[][];
   try {

@@ -61,6 +61,13 @@ export class SupabaseRest {
     if (!response.ok) throw new Error(`Supabase upsert failed with status ${response.status}.`);
   }
 
+  async rpc<T>(functionName: string, arguments_: JsonRecord): Promise<T> {
+    return await this.call<T>(`/rest/v1/rpc/${functionName}`, {
+      method: 'POST',
+      body: JSON.stringify(arguments_),
+    });
+  }
+
   async update(table: string, query: Record<string, string>, body: JsonRecord): Promise<void> {
     await this.call(`/rest/v1/${table}?${new URLSearchParams(query)}`, {
       method: 'PATCH',

@@ -30,6 +30,12 @@ interface ExistingCluster extends Record<string, unknown> {
   id: string;
   status: 'open' | 'ack';
 }
+interface ActiveCluster extends Record<string, unknown> {
+  id: string;
+  user_id: string;
+  district: string;
+  ward: string | null;
+}
 
 const env = runtimeEnv();
 const supabaseUrl = env.get('SUPABASE_URL') ?? '';
@@ -106,6 +112,7 @@ serveEdge(async (request) => {
   const settingByUser = new Map(settings.map((setting) => [setting.user_id, setting]));
   let evaluated = 0;
   let clusterCount = 0;
+  const activeSignalKeys = new Set<string>();
   for (const [userId, rows] of callsByUser) {
     const setting = settingByUser.get(userId);
     const signals = computeClusterSignals(
@@ -116,6 +123,7 @@ serveEdge(async (request) => {
     );
     evaluated += 1;
     for (const signal of signals) {
+      activeSignalKeys.add(`${userId}\u0000${signal.district}\u0000${signal.ward ?? ''}`);
       const areaFilter = signal.ward ? { ward: `eq.${signal.ward}` } : { ward: 'is.null' };
       const prior = await db.selectOne<ExistingCluster>('outbreak_clusters', {
         user_id: `eq.${userId}`,
@@ -142,9 +150,40 @@ serveEdge(async (request) => {
           { id: `eq.${prior.id}`, user_id: `eq.${userId}` },
           row,
         );
-      else await db.insert('outbreak_clusters', row);
+      else {
+        try {
+          await db.insert('outbreak_clusters', row);
+        } catch (error) {
+          const raced = await db.selectOne<ExistingCluster>('outbreak_clusters', {
+            user_id: `eq.${userId}`,
+            district: `eq.${signal.district}`,
+            ...areaFilter,
+            status: 'in.(open,ack)',
+            select: 'id,status',
+          });
+          if (!raced) throw error;
+          await db.update(
+            'outbreak_clusters',
+            { id: `eq.${raced.id}`, user_id: `eq.${userId}` },
+            row,
+          );
+        }
+      }
       clusterCount += 1;
     }
+  }
+  const openClusters = await selectAll<ActiveCluster>('outbreak_clusters', {
+    select: 'id,user_id,district,ward',
+    status: 'in.(open,ack)',
+  });
+  for (const cluster of openClusters) {
+    const key = `${cluster.user_id}\u0000${cluster.district}\u0000${cluster.ward ?? ''}`;
+    if (!activeSignalKeys.has(key))
+      await db.update(
+        'outbreak_clusters',
+        { id: `eq.${cluster.id}`, user_id: `eq.${cluster.user_id}` },
+        { status: 'closed' },
+      );
   }
   return jsonResponse(
     { mock: false, evaluated, clusters: clusterCount, label: 'Signal for human review' },

@@ -25,7 +25,19 @@ const authToken = env.get('TWILIO_AUTH_TOKEN') ?? '';
 const db = new SupabaseRest({ url: supabaseUrl, serviceKey });
 
 deno.serve(async (request) => {
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
+  if (request.method === 'OPTIONS') {
+    const origin = request.headers.get('origin');
+    const allowedOrigin = env.get('DASHBOARD_ORIGIN') ?? 'http://localhost:5173';
+    if (origin && origin !== allowedOrigin)
+      return new Response('Origin not allowed', { status: 403 });
+    const headers = new Headers({
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
+      'Access-Control-Max-Age': '600',
+    });
+    if (origin) headers.set('Access-Control-Allow-Origin', origin);
+    return new Response(null, { status: 204, headers });
+  }
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   const origin = request.headers.get('origin');
   const allowedOrigin = env.get('DASHBOARD_ORIGIN') ?? 'http://localhost:5173';
