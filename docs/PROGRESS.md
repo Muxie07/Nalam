@@ -1,0 +1,14 @@
+# Progress
+
+- [x] Phase 1 — Scaffold repository, tooling, scripts, CI, `.env.example`.
+- [ ] Phase 2 — Migrations, RLS, seed, data access and RLS tests.
+- [ ] Phase 3 — Hand-coded audio conversion and tests.
+- [ ] Phase 4 — Mock Twilio and mock Gemini Live server.
+- [ ] Phase 5 — Tamil/English system instructions and prompt builder.
+- [ ] Phase 6 — Media relay, lifecycle and mock integration scenarios.
+- [ ] Phase 7 — Advisory, facility, symptoms and urgent tools.
+- [ ] Phase 8 — Outbound, recording and post-call reporting functions.
+- [ ] Phase 9 — Cluster computation and recording purge.
+- [ ] Phase 10 — Dashboard pages and bilingual interface.
+- [ ] Phase 11 — E2E smoke path and accessibility/error states.
+- [ ] Phase 12 — Architecture/privacy/go-live/test docs and final report.
