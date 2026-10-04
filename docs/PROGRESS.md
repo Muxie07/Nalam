@@ -6,7 +6,7 @@
 - [x] Phase 4 — Mock Twilio and mock Gemini Live server.
 - [x] Phase 5 — Tamil/English system instructions and prompt builder.
 - [x] Phase 6 — Media relay, lifecycle and mock integration scenarios.
-- [ ] Phase 7 — Advisory, facility, symptoms and urgent tools.
+- [x] Phase 7 — Advisory, facility, symptoms and urgent tools.
 - [ ] Phase 8 — Outbound, recording and post-call reporting functions.
 - [ ] Phase 9 — Cluster computation and recording purge.
 - [ ] Phase 10 — Dashboard pages and bilingual interface.

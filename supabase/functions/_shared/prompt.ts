@@ -7,15 +7,19 @@ export interface CitizenPromptContext {
   district?: string | null;
 }
 
+interface FunctionProperty {
+  type: string;
+  description?: string;
+  enum?: string[];
+  items?: { type: string; description?: string; properties?: Record<string, FunctionProperty> };
+}
+
 export interface FunctionDeclaration {
   name: string;
   description: string;
   parameters: {
     type: 'OBJECT';
-    properties: Record<
-      string,
-      { type: string; description?: string; items?: { type: string }; enum?: string[] }
-    >;
+    properties: Record<string, FunctionProperty>;
     required?: string[];
   };
 }
@@ -60,14 +64,39 @@ export const FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
       type: 'OBJECT',
       properties: {
         household_size: { type: 'INTEGER' },
+        consent_given: {
+          type: 'BOOLEAN',
+          description: 'True only after the caller explicitly agrees to the recorded call.',
+        },
         anyone_with_fever: { type: 'BOOLEAN' },
-        affected_people: { type: 'ARRAY', items: { type: 'OBJECT' } },
+        affected_people: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              relation: { type: 'STRING' },
+              age_group: { type: 'STRING' },
+              fever_days: { type: 'INTEGER' },
+              severity_hint: {
+                type: 'STRING',
+                description: 'Caller-described severity only.',
+                enum: ['mild', 'moderate', 'severe', 'unknown'],
+              },
+              symptoms: {
+                type: 'ARRAY',
+                description:
+                  'Use only reported keys: fever, cough, breathlessness, rash, joint_pain, headache, eye_pain, vomiting, loose_stools, bleeding, unusual_sleepiness.',
+                items: { type: 'STRING' },
+              },
+            },
+          },
+        },
         travel_history: { type: 'STRING' },
         stagnant_water_nearby: { type: 'BOOLEAN' },
         water_supply_concern: { type: 'BOOLEAN' },
         red_flag: { type: 'BOOLEAN' },
       },
-      required: ['anyone_with_fever', 'affected_people', 'red_flag'],
+      required: ['consent_given', 'anyone_with_fever', 'affected_people', 'red_flag'],
     },
   },
   {
