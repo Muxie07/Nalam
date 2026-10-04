@@ -1,7 +1,7 @@
-import { convertModelAudio, convertTwilioAudio } from './audio';
-import { isValidGeminiApiKey } from './env';
-import { logGate } from './logger';
-import { buildSystemInstruction, buildToolDeclarations } from './prompt';
+import { convertModelAudio, convertTwilioAudio } from './audio.ts';
+import { isValidGeminiApiKey } from './env.ts';
+import { logGate } from './logger.ts';
+import { buildSystemInstruction, buildToolDeclarations } from './prompt.ts';
 
 export interface RelaySocket {
   readonly readyState: number;

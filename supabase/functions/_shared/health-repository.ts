@@ -1,11 +1,11 @@
-import { SupabaseRest } from './database';
+import { SupabaseRest } from './database.ts';
 import type {
   AdvisoryRecord,
   FacilityRecord,
   HealthCallContext,
   HealthToolRepository,
   SymptomReportRecord,
-} from './health-tools';
+} from './health-tools.ts';
 
 interface ExistingReport extends Record<string, unknown> {
   id: string;

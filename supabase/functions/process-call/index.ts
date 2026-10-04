@@ -1,7 +1,7 @@
-import { unavailableReport, saveCallReport } from '../_shared/call-reports';
-import { SupabaseRest } from '../_shared/database';
-import { runtimeEnv } from '../_shared/env';
-import { jsonResponse, serveEdge } from '../_shared/http';
+import { unavailableReport, saveCallReport } from '../_shared/call-reports.ts';
+import { SupabaseRest } from '../_shared/database.ts';
+import { runtimeEnv } from '../_shared/env.ts';
+import { jsonResponse, serveEdge } from '../_shared/http.ts';
 
 interface CallRow extends Record<string, unknown> {
   id: string;

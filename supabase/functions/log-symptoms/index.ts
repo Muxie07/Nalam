@@ -1,9 +1,9 @@
-import { getAuthorizedCall } from '../_shared/authorization';
-import { SupabaseRest } from '../_shared/database';
-import { runtimeEnv } from '../_shared/env';
-import { jsonResponse, serveEdge } from '../_shared/http';
-import { logSymptomsTool, type SymptomPayload } from '../_shared/health-tools';
-import { SupabaseHealthToolRepository } from '../_shared/health-repository';
+import { getAuthorizedCall } from '../_shared/authorization.ts';
+import { SupabaseRest } from '../_shared/database.ts';
+import { runtimeEnv } from '../_shared/env.ts';
+import { jsonResponse, serveEdge } from '../_shared/http.ts';
+import { logSymptomsTool, type SymptomPayload } from '../_shared/health-tools.ts';
+import { SupabaseHealthToolRepository } from '../_shared/health-repository.ts';
 
 const env = runtimeEnv();
 const supabaseUrl = env.get('SUPABASE_URL') ?? '';

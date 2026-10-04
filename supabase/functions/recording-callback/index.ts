@@ -1,6 +1,6 @@
-import { SupabaseRest } from '../_shared/database';
-import { runtimeEnv } from '../_shared/env';
-import { verifyTwilioSignature } from '../_shared/telephony';
+import { SupabaseRest } from '../_shared/database.ts';
+import { runtimeEnv } from '../_shared/env.ts';
+import { verifyTwilioSignature } from '../_shared/telephony.ts';
 
 interface DenoRuntime {
   env: { get(name: string): string | undefined };

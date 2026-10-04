@@ -1,5 +1,5 @@
-import { SupabaseRest } from './database';
-import type { HealthCallContext } from './health-tools';
+import { SupabaseRest } from './database.ts';
+import type { HealthCallContext } from './health-tools.ts';
 
 interface CallRow extends Record<string, unknown> {
   id: string;

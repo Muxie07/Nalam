@@ -1,4 +1,4 @@
-import { safeCitizenName, TAMIL_SYSTEM_INSTRUCTION } from './instructions';
+import { safeCitizenName, TAMIL_SYSTEM_INSTRUCTION } from './instructions.ts';
 
 export interface CitizenPromptContext {
   name?: string | null;
