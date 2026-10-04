@@ -1,4 +1,5 @@
 import type { Advisory, CallForCluster, ClusterSignal, ContactCsvRow, Facility } from './types';
+import { computeClusterSignals as calculateClusterSignals } from '../../supabase/functions/_shared/clusters';
 
 function exactActive(
   advisories: Advisory[],
@@ -153,35 +154,7 @@ export function computeClusterSignals(
   threshold = 0.1,
   minimumReports = 5,
 ): ClusterSignal[] {
-  const start = new Date(now.getTime() - 72 * 60 * 60 * 1000);
-  const groups = new Map<string, CallForCluster[]>();
-  const uniqueCalls = new Set<string>();
-  for (const call of calls) {
-    const date = new Date(call.reachedAt);
-    if (!call.symptomReport || date < start || date > now || uniqueCalls.has(call.callId)) continue;
-    uniqueCalls.add(call.callId);
-    const key = `${call.district}\u0000${call.ward ?? ''}`;
-    groups.set(key, [...(groups.get(key) ?? []), call]);
-  }
-  return [...groups.entries()].flatMap(([key, rows]) => {
-    const feverReports = rows.filter((call) => call.symptomReport?.anyoneWithFever).length;
-    const rate = rows.length ? feverReports / rows.length : 0;
-    if (feverReports < minimumReports || rate < threshold) return [];
-    const [district, ward] = key.split('\u0000');
-    return [
-      {
-        district,
-        ward: ward || undefined,
-        windowStart: start.toISOString(),
-        windowEnd: now.toISOString(),
-        feverReports,
-        totalReached: rows.length,
-        rate,
-        status: 'open' as const,
-        label: 'Signal for human review' as const,
-      },
-    ];
-  });
+  return calculateClusterSignals(calls, now, threshold, minimumReports) as ClusterSignal[];
 }
 
 export function canReadOperationalRow(userId: string, rowUserId: string): boolean {
