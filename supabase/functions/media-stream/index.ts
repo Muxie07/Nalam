@@ -32,6 +32,10 @@ interface ContactRow extends Record<string, unknown> {
   ward: string | null;
   district: string | null;
 }
+interface SettingsRow extends Record<string, unknown> {
+  voice: string;
+  call_time_limit_seconds: number;
+}
 
 const deno = (globalThis as unknown as { Deno?: DenoRuntime }).Deno;
 if (!deno) throw new Error('This function must run in the Deno edge runtime.');
@@ -61,6 +65,10 @@ async function loadCall(start: TwilioStart): Promise<RelayCallContext> {
       select: 'name,pincode,ward,district',
     });
   }
+  const settings = await db.selectOne<SettingsRow>('settings', {
+    user_id: `eq.${call.user_id}`,
+    select: 'voice,call_time_limit_seconds',
+  });
   return {
     callId: call.id,
     name: contact?.name ?? call.contact_name ?? undefined,
@@ -69,7 +77,11 @@ async function loadCall(start: TwilioStart): Promise<RelayCallContext> {
     district: contact?.district ?? undefined,
     fromNumber: call.from_number ?? undefined,
     toNumber: call.to_number ?? undefined,
-    voice: call.voice_used ?? undefined,
+    voice: call.voice_used ?? settings?.voice ?? undefined,
+    callTimeLimitMs:
+      settings && Number.isSafeInteger(settings.call_time_limit_seconds)
+        ? settings.call_time_limit_seconds * 1_000
+        : undefined,
   };
 }
 
@@ -108,7 +120,7 @@ async function run(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const callId = url.searchParams.get('callId') ?? '';
   const signature = url.searchParams.get('signature') ?? '';
-  if (!(await verifyStreamCall(callId, signature, signingSecret))) {
+  if (callId && !(await verifyStreamCall(callId, signature, signingSecret))) {
     logGate('error', {
       session_id: sessionId,
       gate: 'stream.signature',
@@ -132,11 +144,18 @@ async function run(request: Request): Promise<Response> {
     firstAudioTimeoutMs: 3_000,
     wrapUpGraceMs: 6_000,
     connectModel: (modelUrl) => new WebSocket(modelUrl),
-    validateStart: (start) =>
-      start.customParameters?.callId === callId && start.customParameters?.signature === signature,
+    validateStart: async (start) => {
+      const startCallId = start.customParameters?.callId ?? '';
+      const startSignature = start.customParameters?.signature ?? '';
+      return (
+        (!callId || callId === startCallId) &&
+        (!signature || signature === startSignature) &&
+        (await verifyStreamCall(startCallId, startSignature, signingSecret))
+      );
+    },
     loadCall,
     setCallActive: async (id, sid) =>
-      await db.update('calls', { id: `eq.${id}`, call_sid: `eq.${sid}` }, { status: 'active' }),
+      await db.update('calls', { id: `eq.${id}` }, { status: 'active', call_sid: sid }),
     finishCall,
     hangup: hangupTwilio,
     handleTool: async (name, args, context) => {

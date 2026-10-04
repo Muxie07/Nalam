@@ -1,0 +1,151 @@
+import { getRequestUserId } from '../_shared/authorization';
+import { SupabaseRest } from '../_shared/database';
+import { runtimeEnv } from '../_shared/env';
+import { jsonResponse, serveEdge } from '../_shared/http';
+import { signStreamCall } from '../_shared/security';
+import { buildStreamTwiML, isE164, isWithinCallingHours } from '../_shared/telephony';
+
+interface Contact extends Record<string, unknown> {
+  id: string;
+  name: string;
+  phone: string;
+  consent_to_call: boolean;
+  is_sample: boolean;
+}
+
+const env = runtimeEnv();
+const supabaseUrl = env.get('SUPABASE_URL') ?? '';
+const serviceKey = env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const db = new SupabaseRest({ url: supabaseUrl, serviceKey });
+
+serveEdge(async (request) => {
+  const input = (await request.json()) as { contact_ids?: unknown; contact_id?: unknown };
+  const ids = Array.isArray(input.contact_ids)
+    ? input.contact_ids
+    : typeof input.contact_id === 'string'
+      ? [input.contact_id]
+      : [];
+  if (
+    ids.length < 1 ||
+    ids.length > 25 ||
+    ids.some((id) => typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id))
+  )
+    return jsonResponse({ error: 'invalid_contact_ids' }, 400, request);
+  if (new Set(ids).size !== ids.length)
+    return jsonResponse({ error: 'duplicate_contact_ids' }, 400, request);
+  if (!isWithinCallingHours())
+    return jsonResponse({ error: 'outside_calling_hours_ist' }, 403, request);
+
+  const userId = await getRequestUserId(request, { supabaseUrl, serviceKey });
+  const contacts = await db.select<Contact>('contacts', {
+    select: 'id,name,phone,consent_to_call,is_sample',
+    id: `in.(${ids.join(',')})`,
+    user_id: `eq.${userId}`,
+    consent_to_call: 'eq.true',
+    is_sample: 'eq.false',
+  });
+  const byId = new Map(contacts.map((contact) => [contact.id, contact]));
+  const eligible = ids.map((id) => byId.get(id)).filter((item): item is Contact => Boolean(item));
+  if (eligible.length === 0)
+    return jsonResponse({ error: 'no_consented_contacts', results: [] }, 400, request);
+  if (eligible.some((contact) => !isE164(contact.phone)))
+    return jsonResponse({ error: 'contact_phone_must_be_e164', results: [] }, 400, request);
+
+  if (env.get('MOCK_MODE') !== 'false') {
+    return jsonResponse(
+      {
+        mock: true,
+        started: 0,
+        message: 'Mock mode does not place external calls. Use the local dashboard simulator.',
+        eligible_contact_ids: eligible.map((contact) => contact.id),
+      },
+      200,
+      request,
+    );
+  }
+
+  const accountSid = env.get('TWILIO_ACCOUNT_SID') ?? '';
+  const authToken = env.get('TWILIO_AUTH_TOKEN') ?? '';
+  const fromNumber = env.get('TWILIO_PHONE_NUMBER') ?? '';
+  const publicBase = env.get('PUBLIC_BASE_URL') ?? '';
+  const signingSecret = env.get('STREAM_SIGNING_SECRET') ?? serviceKey;
+  if (!accountSid || !authToken || !isE164(fromNumber) || !publicBase.startsWith('https://'))
+    return jsonResponse({ error: 'telephony_configuration_incomplete' }, 503, request);
+
+  const base = publicBase.replace(/\/$/, '');
+  const streamUrl = `${base.replace(/^https:/, 'wss:')}/media-stream`;
+  const statusUrl = `${base}/call-status`;
+  const settings = await db.selectOne<{ voice: string } & Record<string, unknown>>('settings', {
+    user_id: `eq.${userId}`,
+    select: 'voice',
+  });
+  const voice = settings?.voice ?? env.get('GEMINI_VOICE') ?? 'Aoede';
+  const results: Array<{ contact_id: string; status: string; call_id?: string }> = [];
+  for (let offset = 0; offset < eligible.length; offset += 3) {
+    const batch = eligible.slice(offset, offset + 3);
+    const settled = await Promise.all(
+      batch.map(async (contact) => {
+        const callId = crypto.randomUUID();
+        try {
+          const signature = await signStreamCall(callId, signingSecret);
+          const row = await db.insert('calls', {
+            id: callId,
+            contact_id: contact.id,
+            contact_name: contact.name,
+            from_number: fromNumber,
+            to_number: contact.phone,
+            voice_used: voice,
+            status: 'active',
+            outcome: null,
+            consent_status: 'unknown',
+            user_id: userId,
+          });
+          const statusSignature = await signStreamCall(callId, signingSecret);
+          const body = new URLSearchParams({
+            To: contact.phone,
+            From: fromNumber,
+            Twiml: buildStreamTwiML(streamUrl, callId, signature),
+            StatusCallback: `${statusUrl}?callId=${encodeURIComponent(callId)}&signature=${encodeURIComponent(statusSignature)}`,
+            StatusCallbackMethod: 'POST',
+            StatusCallbackEvent: 'initiated ringing answered completed',
+          });
+          const twilioResponse = await fetch(
+            `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Calls.json`,
+            {
+              method: 'POST',
+              headers: {
+                Authorization: `Basic ${btoa(`${accountSid}:${authToken}`)}`,
+                'Content-Type': 'application/x-www-form-urlencoded',
+              },
+              body,
+            },
+          );
+          if (!twilioResponse.ok) throw new Error('twilio_request_failed');
+          const call = (await twilioResponse.json()) as { sid?: unknown };
+          if (typeof call.sid !== 'string') throw new Error('twilio_call_sid_missing');
+          await db.update(
+            'calls',
+            { id: `eq.${row.id}`, user_id: `eq.${userId}` },
+            { call_sid: call.sid },
+          );
+          return { contact_id: contact.id, status: 'started', call_id: callId };
+        } catch {
+          await db
+            .update(
+              'calls',
+              { id: `eq.${callId}`, user_id: `eq.${userId}` },
+              { status: 'failed', ended_at: new Date().toISOString() },
+            )
+            .catch(() => undefined);
+          return { contact_id: contact.id, status: 'failed' };
+        }
+      }),
+    );
+    results.push(...settled);
+  }
+  return jsonResponse(
+    { mock: false, started: results.filter((item) => item.status === 'started').length, results },
+    200,
+    request,
+  );
+});

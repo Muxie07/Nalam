@@ -28,6 +28,7 @@ export interface RelayCallContext {
   fromNumber?: string;
   toNumber?: string;
   voice?: string;
+  callTimeLimitMs?: number;
 }
 
 export interface ToolResult {
@@ -45,7 +46,7 @@ export interface RelayDependencies {
   firstAudioTimeoutMs: number;
   wrapUpGraceMs: number;
   connectModel(url: string): RelaySocket;
-  validateStart?(start: TwilioStart): boolean;
+  validateStart?(start: TwilioStart): boolean | Promise<boolean>;
   loadCall(start: TwilioStart): Promise<RelayCallContext>;
   setCallActive(callId: string, callSid: string): Promise<void>;
   finishCall(callId: string, outcome: string, failed?: boolean): Promise<void>;
@@ -267,6 +268,10 @@ export function handleTwilioSocket(
     } catch {
       response = { error: 'tool_unavailable' };
       log('error', 'tool.dispatch', 'failed', { tool: call.name, reason: 'handler_error' });
+      if (call.name === 'log_symptoms' && call.args?.consent_only === true) {
+        await end('failed', true);
+        return;
+      }
     }
     if (!ended && model && call.id) {
       sendJson(model, {
@@ -337,7 +342,7 @@ export function handleTwilioSocket(
     callSid = start.callSid;
     streamSid = start.streamSid;
     log('info', 'twilio.start', 'passed');
-    if (dependencies.validateStart && !dependencies.validateStart(start)) {
+    if (dependencies.validateStart && !(await dependencies.validateStart(start))) {
       log('error', 'stream.signature', 'failed', { reason: 'start_parameters_mismatch' });
       await end('failed', true);
       return;
@@ -397,6 +402,7 @@ export function handleTwilioSocket(
     };
     if (model.readyState === OPEN) sendSetup();
     else model.addEventListener('open', sendSetup);
+    const callLimitMs = context?.callTimeLimitMs ?? dependencies.callTimeLimitMs;
     callTimer = setTimeout(() => {
       if (!ended) {
         timeLimitReached = true;
@@ -412,7 +418,7 @@ export function handleTwilioSocket(
           void forceTimeLimit();
         }, dependencies.wrapUpGraceMs);
       }
-    }, dependencies.callTimeLimitMs);
+    }, callLimitMs);
   };
 
   twilio.addEventListener('message', (event) => {

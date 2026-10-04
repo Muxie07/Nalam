@@ -76,8 +76,8 @@ describe('health tool services', () => {
     const repository = new MemoryHealthRepository();
     const person = call();
     person.consentStatus = 'unknown';
+    await logSymptomsTool(repository, person, { consent_given: true, consent_only: true });
     await logSymptomsTool(repository, person, {
-      consent_given: true,
       household_size: 3,
       anyone_with_fever: true,
       affected_people: [
@@ -110,6 +110,19 @@ describe('health tool services', () => {
       ),
     ).rejects.toThrow(/without explicit call consent/);
     expect(repository.symptomReports).toHaveLength(1);
+  });
+
+  it('records explicit recording consent before the survey without creating a symptom report', async () => {
+    const repository = new MemoryHealthRepository();
+    const person = call();
+    person.consentStatus = 'unknown';
+    const result = await logSymptomsTool(repository, person, {
+      consent_given: true,
+      consent_only: true,
+    });
+    expect(result).toMatchObject({ saved: false, consent_recorded: true });
+    expect(person.consentStatus).toBe('given');
+    expect(repository.symptomReports).toHaveLength(0);
   });
 
   it('flags urgent calls and writes one notification record for the dashboard', async () => {

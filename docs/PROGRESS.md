@@ -7,7 +7,7 @@
 - [x] Phase 5 — Tamil/English system instructions and prompt builder.
 - [x] Phase 6 — Media relay, lifecycle and mock integration scenarios.
 - [x] Phase 7 — Advisory, facility, symptoms and urgent tools.
-- [ ] Phase 8 — Outbound, recording and post-call reporting functions.
+- [x] Phase 8 — Outbound, consent-gated recording and post-call reporting functions.
 - [ ] Phase 9 — Cluster computation and recording purge.
 - [ ] Phase 10 — Dashboard pages and bilingual interface.
 - [ ] Phase 11 — E2E smoke path and accessibility/error states.
