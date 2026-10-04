@@ -11,6 +11,7 @@ export interface MockGeminiOptions {
   toolCall?: MockFunctionCall;
   toolCallShape?: 'part' | 'top-level';
   interruptAfterAudio?: boolean;
+  suppressGreetingAudio?: boolean;
 }
 
 function syntheticPcm24k(): string {
@@ -60,7 +61,6 @@ export class MockGeminiLiveServer {
   }
 
   private handle(socket: WebSocket): void {
-    let audioReturned = false;
     let toolReturned = false;
     socket.on('message', (data) => {
       let message: Record<string, unknown>;
@@ -76,8 +76,13 @@ export class MockGeminiLiveServer {
         return;
       }
       const realtimeInput = message.realtimeInput as { text?: string; audio?: unknown } | undefined;
-      if (realtimeInput?.text?.toLowerCase().includes('speak first') && !audioReturned) {
-        audioReturned = true;
+      const inputText = realtimeInput?.text?.toLowerCase() ?? '';
+      if (
+        inputText.includes('speak first') ||
+        inputText.includes('silent') ||
+        inputText.includes('time limit')
+      ) {
+        if (inputText.includes('speak first') && this.options.suppressGreetingAudio) return;
         socket.send(
           JSON.stringify({
             serverContent: {

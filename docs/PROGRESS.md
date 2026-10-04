@@ -5,7 +5,7 @@
 - [x] Phase 3 — Hand-coded audio conversion and tests.
 - [x] Phase 4 — Mock Twilio and mock Gemini Live server.
 - [x] Phase 5 — Tamil/English system instructions and prompt builder.
-- [ ] Phase 6 — Media relay, lifecycle and mock integration scenarios.
+- [x] Phase 6 — Media relay, lifecycle and mock integration scenarios.
 - [ ] Phase 7 — Advisory, facility, symptoms and urgent tools.
 - [ ] Phase 8 — Outbound, recording and post-call reporting functions.
 - [ ] Phase 9 — Cluster computation and recording purge.
