@@ -16,7 +16,6 @@ Public-health outreach needs a practical way to ask households structured questi
 - Consent-aware recording start, Twilio callback signature checks, protected recording download, post-call report processing, and configurable recording purge.
 - Exact-key advisory and facility lookups, structured symptom logging, urgent flags, and rolling 72-hour cluster signals for human review.
 - Supabase migrations with tenant-scoped row-level policies and admin-managed advisory/facility updates.
-- A local browser-to-Gemini voice test that bypasses Twilio. It uses a server-side key, does not persist conversation audio or health answers, and is not the same as the phone-call path.
 
 These are implemented code paths, not claims that external provider deployments or production behavior have been verified. Automated coverage and known limits are in [docs/TEST_CASES.md](docs/TEST_CASES.md) and [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md).
 
@@ -62,10 +61,9 @@ On the live path, `media-stream` is the relay between Twilio and one Gemini Live
 ## Repository layout
 
 ```text
-apps/dashboard/             React operator interface and local voice-test page
+apps/dashboard/             React operator interface
 docs/                       Architecture, privacy, deployment, tests, prompts, reports
 mock/                       Mock Twilio/model and synthetic audio fixtures
-scripts/                    Local Gemini voice-test WebSocket server
 src/domain/                 Shared dashboard types and local demo data
 supabase/functions/         Edge Functions and shared relay/data utilities
 supabase/migrations/        PostgreSQL schema, policies, and operational changes
@@ -76,7 +74,7 @@ tests/                      Unit, integration, and Playwright workflow tests
 ## Prerequisites and local setup
 
 - Node.js 20.19+ or 22.12+ and npm (required by the Vite 7 toolchain).
-- A current Chromium-based browser for the Playwright workflow; microphone access is needed only for the optional local voice test.
+- A current Chromium-based browser for the Playwright workflow.
 - No credentials are required for the browser-memory demo or mock verification.
 
 ```powershell
@@ -90,14 +88,6 @@ Open [http://localhost:5173](http://localhost:5173). The dashboard defaults to m
 ## Environment configuration
 
 `.env.example` lists the supported runtime and browser variables. Copy values into ignored local env files as needed; never commit real credentials. `MOCK_MODE=true` and `VITE_MOCK_MODE=true` are the defaults. Live dashboard mode needs `VITE_MOCK_MODE=false`, `VITE_SUPABASE_URL`, and the public Supabase anon/publishable key. RLS is still required; a browser key is not a substitute for policies.
-
-The optional local voice-test server reads `GEMINI_API_KEY` from its process environment or `supabase/functions/.env`. It must remain server-side and must never be placed in a `VITE_` variable. Start it in a second terminal:
-
-```powershell
-npm run voice:test:server
-```
-
-Then open the dashboard and select **Voice test**. This sends microphone audio to Gemini and may incur provider costs; the UI requires acknowledgement of its cost/privacy notice. The local test does not use Twilio, persist the conversation, or call Supabase health tools. See [docs/LOCAL_VOICE_TEST.md](docs/LOCAL_VOICE_TEST.md).
 
 ## Gemini Live, Twilio, and Supabase setup
 
