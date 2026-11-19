@@ -19,13 +19,13 @@ The assistant is instructed not to diagnose or prescribe. Emergency language is 
 
 `npm run verify` completed successfully during the 2026-11-19 cleanup audit:
 
-| Check                                   |    Result |
-| --------------------------------------- | --------: |
-| Prettier, ESLint, and strict TypeScript |    Passed |
-| Unit tests                              | 37 passed |
-| Integration tests                       | 48 passed |
-| Playwright operator workflow            |  1 passed |
-| Vite production build                   |    Passed (chunk-size advisory) |
+| Check                                   |                       Result |
+| --------------------------------------- | ---------------------------: |
+| Prettier, ESLint, and strict TypeScript |                       Passed |
+| Unit tests                              |                    37 passed |
+| Integration tests                       |                    48 passed |
+| Playwright operator workflow            |                     1 passed |
+| Vite production build                   | Passed (chunk-size advisory) |
 
 The operator workflow imports contacts, starts a mock campaign, and opens a call report. The test matrix in [TEST_CASES.md](TEST_CASES.md) maps the requested conversation cases to their coverage and records which checks are source-level only.
 
