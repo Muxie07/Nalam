@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { parseCsvRows, validateContactsCsv } from '../../../src/domain/data';
+import VoiceTestPage from './VoiceTestPage';
 
 type Page =
   | 'overview'
@@ -10,7 +11,8 @@ type Page =
   | 'advisories'
   | 'facilities'
   | 'surveillance'
-  | 'settings';
+  | 'settings'
+  | 'voice-test';
 type Contact = {
   id: string;
   name: string;
@@ -108,6 +110,7 @@ const pages: Page[] = [
   'facilities',
   'surveillance',
   'settings',
+  'voice-test',
 ];
 const labels: Record<Page, [string, string]> = {
   overview: ['Overview', 'கண்ணோட்டம்'],
@@ -118,6 +121,7 @@ const labels: Record<Page, [string, string]> = {
   facilities: ['Facilities', 'மருத்துவ நிலையங்கள்'],
   surveillance: ['Surveillance', 'கண்காணிப்பு'],
   settings: ['Settings', 'அமைப்புகள்'],
+  'voice-test': ['Voice test', 'குரல் சோதனை'],
 };
 const symbols: Record<Page, string> = {
   overview: '⌂',
@@ -128,6 +132,7 @@ const symbols: Record<Page, string> = {
   facilities: '⌖',
   surveillance: '◉',
   settings: '⚙',
+  'voice-test': '♫',
 };
 const text = (ta: boolean, en: string, tamil: string) => (ta ? tamil : en);
 const indiaTime = () =>
@@ -139,7 +144,7 @@ const indiaTime = () =>
   }).format(new Date());
 const withinCallWindow = () => {
   const [hour, minute] = indiaTime().split(':').map(Number);
-  return hour * 60 + minute >= 540 && hour * 60 + minute < 1140;
+  return hour * 60 + minute >= 540 && hour * 60 + minute < 1380;
 };
 const localId = () =>
   globalThis.crypto?.randomUUID?.() ?? `demo-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -480,7 +485,7 @@ export default function App() {
       return;
     }
     if (!mockMode && !withinCallWindow()) {
-      setNotice('Live calls are allowed only between 09:00 and 19:00 India time.');
+      setNotice('Live calls are allowed only between 09:00 and 23:00 India time.');
       return;
     }
     setBusy(true);
@@ -518,14 +523,34 @@ export default function App() {
         error?: string;
         started?: number;
         pending_contact_ids?: string[];
-        results?: Array<{ status: string }>;
+        results?: Array<{
+          status: string;
+          failure_code?: string;
+          failure_stage?: string;
+          failure_message?: string;
+        }>;
       };
       const pending = result.pending_contact_ids ?? [];
       const failed = result.results?.filter((item) => item.status === 'failed').length ?? 0;
+      const failureDetails = [
+        ...new Set(
+          result.results
+            ?.filter((item) => item.status === 'failed')
+            .map((item) => {
+              if (item.failure_code === 'twilio_trial_parameters_restricted') {
+                return 'Twilio Trial blocks the custom <Connect><Stream> audio connection required for Gemini Live. Upgrade the Twilio account before retrying; no call was placed.';
+              }
+              return item.failure_code
+                ? `${item.failure_code}${item.failure_stage ? ` at ${item.failure_stage}` : ''}${item.failure_message ? `: ${item.failure_message}` : ''}`
+                : undefined;
+            })
+            .filter((item): item is string => Boolean(item)),
+        ),
+      ];
       setSelectedContacts(response.ok ? pending : targets.map((contact) => contact.id));
       setNotice(
         response.ok
-          ? `${result.started ?? 0} live call(s) started.${pending.length ? ` ${pending.length} contact(s) remain selected; retry after active calls finish.` : ''}${failed ? ` ${failed} call(s) failed; review the call log before retrying.` : ''}`
+          ? `${result.started ?? 0} live call(s) started.${pending.length ? ` ${pending.length} contact(s) remain selected; retry after active calls finish.` : ''}${failed ? ` ${failed} call(s) failed.${failureDetails.length ? ` Diagnostic: ${failureDetails.join(', ')}.` : ' Review the call log before retrying.'}` : ''}`
           : `Campaign could not start: ${result.error ?? response.statusText}`,
       );
       await refresh();
@@ -833,19 +858,22 @@ export default function App() {
         error={loginError}
       />
     );
-  const nav = pages.map((item) => (
-    <button
-      key={item}
-      className={`nav-item ${page === item ? 'active' : ''}`}
-      onClick={() => {
-        setPage(item);
-        setSelectedCall(null);
-      }}
-    >
-      <span className="nav-symbol">{symbols[item]}</span>
-      <span>{labels[item][Number(isTamil)]}</span>
-    </button>
-  ));
+  const localHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const nav = pages
+    .filter((item) => item !== 'voice-test' || localHost)
+    .map((item) => (
+      <button
+        key={item}
+        className={`nav-item ${page === item ? 'active' : ''}`}
+        onClick={() => {
+          setPage(item);
+          setSelectedCall(null);
+        }}
+      >
+        <span className="nav-symbol">{symbols[item]}</span>
+        <span>{labels[item][Number(isTamil)]}</span>
+      </button>
+    ));
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -889,8 +917,8 @@ export default function App() {
               <div>
                 <strong>DEMO MODE</strong>
                 <span>
-                  All data stays in this browser session. Campaigns create local simulations; no
-                  real calls are placed.
+                  Dashboard demo data stays in this browser session. Local Voice Test streams audio
+                  to Gemini and may incur Gemini API usage charges.
                 </span>
               </div>
               <button onClick={() => setNotice('Demo mode uses synthetic local data only.')}>
@@ -981,6 +1009,7 @@ export default function App() {
                 <SurveillancePage clusters={clusters} acknowledge={acknowledgeCluster} />
               )}
               {page === 'settings' && <SettingsPage save={saveSetting} />}
+              {page === 'voice-test' && localHost && <VoiceTestPage />}
             </>
           )}
         </div>
@@ -1545,10 +1574,12 @@ function CallsPage(props: {
       <div className="campaign-notice">
         <span>◷</span>
         <div>
-          <strong>Calling hours: 09:00–19:00 India time</strong>
+          <strong>Calling hours: 09:00–23:00 India time</strong>
           <p>
-            Live campaigns are blocked outside the calling window. The local demo never places
-            external calls.
+            Live campaigns are blocked outside the calling window.{' '}
+            {props.mockMode
+              ? 'The local demo never places external calls.'
+              : 'Live campaigns send calls through Twilio to the selected consented contacts.'}
           </p>
         </div>
         <span className="time-window">{withinCallWindow() ? 'WINDOW OPEN' : 'WINDOW CLOSED'}</span>

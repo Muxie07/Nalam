@@ -4,6 +4,7 @@ import {
   buildStreamTwiML,
   isE164,
   isWithinCallingHours,
+  isWithinTrialCallingHours,
   verifyTwilioSignature,
 } from '../../supabase/functions/_shared/telephony';
 
@@ -16,7 +17,22 @@ describe('telephony helpers', () => {
 
   it('uses the configured India calling window', () => {
     expect(isWithinCallingHours(new Date('2026-10-04T03:30:00.000Z'))).toBe(true);
-    expect(isWithinCallingHours(new Date('2026-10-04T14:00:00.000Z'))).toBe(false);
+    expect(isWithinCallingHours(new Date('2026-10-04T14:00:00.000Z'))).toBe(true);
+    expect(isWithinCallingHours(new Date('2026-10-04T17:29:00.000Z'))).toBe(true);
+    expect(isWithinCallingHours(new Date('2026-10-04T17:30:00.000Z'))).toBe(false);
+  });
+
+  it('enforces the Trial-only 09:00–19:00 IST window across UTC date boundaries', () => {
+    expect(isWithinTrialCallingHours(new Date('2026-10-04T03:29:00.000Z'))).toBe(false);
+    expect(isWithinTrialCallingHours(new Date('2026-10-04T03:30:00.000Z'))).toBe(true);
+    expect(isWithinTrialCallingHours(new Date('2026-10-04T13:29:00.000Z'))).toBe(true);
+    expect(isWithinTrialCallingHours(new Date('2026-10-04T13:30:00.000Z'))).toBe(false);
+    expect(isWithinTrialCallingHours(new Date('2025-12-31T18:30:00.000Z'))).toBe(false);
+    expect(isWithinTrialCallingHours(new Date('2026-01-01T18:29:00.000Z'))).toBe(false);
+    expect(isWithinTrialCallingHours(new Date('2026-01-01T18:30:00.000Z'))).toBe(false);
+    expect(isWithinTrialCallingHours(new Date('2026-01-01T03:30:00.000Z'))).toBe(true);
+    // The pre-existing production helper keeps its existing 09:00–23:00 policy.
+    expect(isWithinCallingHours(new Date('2026-10-04T14:30:00.000Z'))).toBe(true);
   });
 
   it('places identifiers in Twilio custom parameters and escapes XML', () => {

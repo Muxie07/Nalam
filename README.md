@@ -12,6 +12,7 @@ Public-health outreach needs a practical way to ask households structured questi
 
 - Browser-memory operator demo for contact entry/import, mock campaigns, call review, and health-surveillance views. Demo campaigns do not place telephone calls.
 - Live outbound-call and Twilio Media Streams Edge Function path, with a fresh Gemini Live WebSocket session per call.
+- An isolated Trial Gather path with encrypted short-lived state, Twilio signature validation, and replay protection. The current Twilio trial Create Call API rejects the custom callback parameters this path needs; use of this path requires an account/API configuration that permits the custom URL. No real-call compatibility is claimed.
 - Hand-coded audio conversion between Twilio 8 kHz mu-law and Gemini PCM rates, plus barge-in handling, silence nudges, and call time limits.
 - Consent-aware recording start, Twilio callback signature checks, protected recording download, post-call report processing, and configurable recording purge.
 - Exact-key advisory and facility lookups, structured symptom logging, urgent flags, and rolling 72-hour cluster signals for human review.
@@ -91,7 +92,7 @@ Open [http://localhost:5173](http://localhost:5173). The dashboard defaults to m
 
 ## Gemini Live, Twilio, and Supabase setup
 
-Live phone calls require a Gemini API key and supported Live model, a Twilio account/verified outbound number, a deployed Supabase project, and a public HTTPS dashboard/function endpoint. Configure server-only values in Supabase Edge Function secrets, not in source control or browser variables. `outbound-call` uses Twilio's Calls API; TwiML connects a WebSocket Media Stream to `media-stream`; callback URLs must be public HTTPS URLs and signed Twilio requests are verified. The live call path uses a server-configured `GEMINI_MODEL` (currently defaults to `gemini-3.8-live`) and `GEMINI_VOICE`.
+Live phone calls require a Gemini API key and supported Live model, a Twilio account/verified outbound number, a deployed Supabase project, and a public HTTPS dashboard/function endpoint. Configure server-only values in Supabase Edge Function secrets, not in source control or browser variables. `outbound-call` uses Twilio's Calls API; TwiML connects a WebSocket Media Stream to `media-stream`; callback URLs must be public HTTPS URLs and signed Twilio requests are verified. The live call path uses a server-configured `GEMINI_MODEL` (currently defaults to `gemini-3.8-live`) and `GEMINI_VOICE`. Trial Gather has separate `TRIAL_TWILIO_*` credentials and setup in [docs/TRIAL_MODE_DEPLOYMENT.md](docs/TRIAL_MODE_DEPLOYMENT.md); a Twilio trial account may reject the custom callback URL required by NALAM.
 
 For exact secret names, migrations, function deployment commands, schedulers, and the real-phone smoke checklist, follow [docs/GO_LIVE.md](docs/GO_LIVE.md). Apply database migrations before deploying functions. Do not use sample advisories/facilities for citizen outreach. Calls are permitted from 09:00 to 23:00 IST in the current implementation. Live calls can incur charges; this repository does not automatically place a real call during local setup or tests.
 

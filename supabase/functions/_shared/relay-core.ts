@@ -131,7 +131,17 @@ export function modelSocketUrl(endpoint: string, apiKey: string): string {
   return `${endpoint}${separator}key=${encodeURIComponent(apiKey)}`;
 }
 
-export function buildModelSetup(context: RelayCallContext, modelName: string): unknown {
+export interface ModelSetupOptions {
+  includeTranscriptions?: boolean;
+  includeAffectiveDialog?: boolean;
+  systemInstruction?: string;
+}
+
+export function buildModelSetup(
+  context: RelayCallContext,
+  modelName: string,
+  options: ModelSetupOptions = {},
+): unknown {
   return {
     setup: {
       model: modelName.startsWith('models/') ? modelName : `models/${modelName}`,
@@ -141,7 +151,20 @@ export function buildModelSetup(context: RelayCallContext, modelName: string): u
           voiceConfig: { prebuiltVoiceConfig: { voiceName: context.voice ?? 'Aoede' } },
         },
       },
-      systemInstruction: { parts: [{ text: buildSystemInstruction(context) }] },
+      ...(options.includeTranscriptions
+        ? { inputAudioTranscription: {}, outputAudioTranscription: {} }
+        : {}),
+      realtimeInputConfig: {
+        automaticActivityDetection: {
+          disabled: false,
+          prefixPaddingMs: 80,
+          silenceDurationMs: 650,
+        },
+      },
+      ...(options.includeAffectiveDialog === false ? {} : { enableAffectiveDialog: true }),
+      systemInstruction: {
+        parts: [{ text: options.systemInstruction ?? buildSystemInstruction(context) }],
+      },
       tools: buildToolDeclarations(),
     },
   };

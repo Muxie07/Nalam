@@ -80,7 +80,14 @@ serveEdge(async (request) => {
     select: 'voice',
   });
   const voice = settings?.voice ?? env.get('GEMINI_VOICE') ?? 'Aoede';
-  const results: Array<{ contact_id: string; status: string; call_id?: string }> = [];
+  const results: Array<{
+    contact_id: string;
+    status: string;
+    call_id?: string;
+    failure_code?: string;
+    failure_stage?: string;
+    failure_message?: string;
+  }> = [];
   for (let offset = 0; offset < eligible.length; offset += 3) {
     const batch = eligible.slice(offset, offset + 3);
     const settled = await Promise.all(
@@ -88,6 +95,9 @@ serveEdge(async (request) => {
         const callId = crypto.randomUUID();
         let reserved = false;
         let providerCallSid: string | null = null;
+        let failureStage = 'reserve_slot';
+        let failureCode = 'database_operation_failed';
+        let failureMessage: string | undefined;
         try {
           reserved = await db.rpc<boolean>('reserve_outbound_call_slot', {
             p_user_id: userId,
@@ -95,6 +105,7 @@ serveEdge(async (request) => {
           });
           if (!reserved) return { contact_id: contact.id, status: 'queued' };
 
+          failureStage = 'insert_call';
           const signature = await signStreamCall(callId, signingSecret);
           const row = await db.insert('calls', {
             id: callId,
@@ -117,6 +128,8 @@ serveEdge(async (request) => {
             StatusCallbackMethod: 'POST',
             StatusCallbackEvent: 'initiated ringing answered completed',
           });
+          failureStage = 'twilio_create_call';
+          failureCode = 'twilio_request_unreachable';
           const twilioResponse = await fetch(
             `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Calls.json`,
             {
@@ -128,10 +141,31 @@ serveEdge(async (request) => {
               body,
             },
           );
-          if (!twilioResponse.ok) throw new Error('twilio_request_failed');
+          if (!twilioResponse.ok) {
+            failureCode = `twilio_http_${twilioResponse.status}`;
+            const errorBody = (await twilioResponse.json().catch(() => null)) as {
+              code?: unknown;
+              message?: unknown;
+              rest_exception?: { code?: unknown; message?: unknown };
+            } | null;
+            const twilioCode = errorBody?.code ?? errorBody?.rest_exception?.code;
+            if (typeof twilioCode === 'number' && Number.isInteger(twilioCode) && twilioCode > 0)
+              failureCode = `twilio_${twilioCode}`;
+            const message = errorBody?.message ?? errorBody?.rest_exception?.message;
+            if (typeof message === 'string') {
+              failureMessage = safeTwilioMessage(message);
+              if (/trial accounts have limited parameter access/i.test(failureMessage))
+                failureCode = 'twilio_trial_parameters_restricted';
+            }
+            throw new Error('twilio_request_failed');
+          }
           const call = (await twilioResponse.json()) as { sid?: unknown };
-          if (typeof call.sid !== 'string') throw new Error('twilio_call_sid_missing');
+          if (typeof call.sid !== 'string') {
+            failureCode = 'twilio_call_sid_missing';
+            throw new Error('twilio_call_sid_missing');
+          }
           providerCallSid = call.sid;
+          failureStage = 'save_provider_call_id';
           await db.update(
             'calls',
             { id: `eq.${row.id}`, user_id: `eq.${userId}` },
@@ -139,6 +173,15 @@ serveEdge(async (request) => {
           );
           return { contact_id: contact.id, status: 'started', call_id: callId };
         } catch {
+          console.error(
+            JSON.stringify({
+              event: 'outbound_call_failed',
+              call_id: callId,
+              stage: failureStage,
+              code: failureCode,
+              message: failureMessage,
+            }),
+          );
           if (reserved && !providerCallSid) {
             await db
               .update(
@@ -151,7 +194,13 @@ serveEdge(async (request) => {
               .rpc<void>('release_outbound_call_slot', { p_call_id: callId })
               .catch(() => undefined);
           }
-          return { contact_id: contact.id, status: 'failed' };
+          return {
+            contact_id: contact.id,
+            status: 'failed',
+            failure_code: failureCode,
+            failure_stage: failureStage,
+            ...(failureMessage ? { failure_message: failureMessage } : {}),
+          };
         }
       }),
     );
@@ -170,3 +219,12 @@ serveEdge(async (request) => {
     request,
   );
 });
+
+function safeTwilioMessage(message: string): string {
+  return message
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\+?\d[\d\s().-]{6,}\d/g, '[phone number]')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 240);
+}

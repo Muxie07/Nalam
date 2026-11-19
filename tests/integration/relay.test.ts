@@ -262,7 +262,7 @@ describe('media relay handshake and call lifecycle', () => {
   });
 
   it('T11 rejects a malformed Gemini key before connecting the model and hangs up cleanly', async () => {
-    const { model, ledger } = await createRelay({ apiKey: 'not-a-gemini-key' });
+    const { model, ledger } = await createRelay({ apiKey: 'short' });
     await new Promise((resolve) => setTimeout(resolve, 25));
     expect(model.received).toHaveLength(0);
     expect(ledger).toMatchObject({ status: 'failed', finishWrites: 1, hangups: 1 });

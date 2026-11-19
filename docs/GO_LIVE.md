@@ -52,7 +52,7 @@ Schedule `compute-clusters` hourly and `purge-old-recordings` daily using a sche
 
 1. Confirm the selected Twilio number can call the test phone and that all callback URLs use the exact public HTTPS base.
 2. Confirm Row-Level Security and tenant isolation with two distinct operator accounts.
-3. Add one internal test contact with explicit call permission; verify calls outside 09:00–19:00 IST are rejected.
+3. Add one internal test contact with explicit call permission; live calling is allowed from 09:00 to 23:00 IST and rejected outside that window.
 4. Place a test call and verify the opening first confirms identity only, then discloses automation and recording.
 5. Decline recording and verify the call ends with no recording SID, symptom row, transcript, or health facts stored.
 6. Agree to recording and verify the recording begins only after the consent-only action; confirm the caller can still stop the call.

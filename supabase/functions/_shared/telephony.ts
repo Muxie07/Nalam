@@ -3,6 +3,16 @@ export function isE164(value: unknown): value is string {
 }
 
 export function isWithinCallingHours(now = new Date()): boolean {
+  const localMinutes = minutesInIndia(now);
+  return localMinutes >= 9 * 60 && localMinutes < 23 * 60;
+}
+
+export function isWithinTrialCallingHours(now = new Date()): boolean {
+  const localMinutes = minutesInIndia(now);
+  return localMinutes >= 9 * 60 && localMinutes < 19 * 60;
+}
+
+function minutesInIndia(now: Date): number {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kolkata',
     hour: '2-digit',
@@ -11,8 +21,7 @@ export function isWithinCallingHours(now = new Date()): boolean {
   }).formatToParts(now);
   const hour = Number(parts.find((part) => part.type === 'hour')?.value);
   const minute = Number(parts.find((part) => part.type === 'minute')?.value);
-  const localMinutes = hour * 60 + minute;
-  return localMinutes >= 9 * 60 && localMinutes < 19 * 60;
+  return hour * 60 + minute;
 }
 
 export function xmlEscape(value: string): string {
