@@ -4,9 +4,11 @@ import { buildModelSetup, modelSocketUrl } from '../../supabase/functions/_share
 import { signStreamCall, verifyStreamCall } from '../../supabase/functions/_shared/security';
 
 describe('relay setup and credential guards', () => {
-  it('validates Gemini API key shape and positive integer environment values', () => {
+  it('accepts opaque Gemini key types and rejects clearly malformed values', () => {
     expect(isValidGeminiApiKey(`AIza${'A'.repeat(35)}`)).toBe(true);
-    expect(isValidGeminiApiKey('AIza-short')).toBe(false);
+    expect(isValidGeminiApiKey('AQ.authorization-key-value')).toBe(true);
+    expect(isValidGeminiApiKey('short')).toBe(false);
+    expect(isValidGeminiApiKey('key with spaces that should fail')).toBe(false);
     expect(isValidGeminiApiKey(undefined)).toBe(false);
     expect(positiveInteger('240', 60)).toBe(240);
     expect(positiveInteger('0', 60)).toBe(60);
@@ -18,16 +20,55 @@ describe('relay setup and credential guards', () => {
       setup: {
         model: string;
         generationConfig: { responseModalities: string[]; speechConfig: { voiceConfig: unknown } };
+        inputAudioTranscription?: Record<string, never>;
+        outputAudioTranscription?: Record<string, never>;
+        realtimeInputConfig: {
+          automaticActivityDetection: {
+            disabled: boolean;
+            prefixPaddingMs: number;
+            silenceDurationMs: number;
+          };
+        };
+        enableAffectiveDialog: boolean;
         systemInstruction: { parts: Array<{ text: string }> };
-        tools: unknown[];
+        tools: Array<{ functionDeclarations: Array<{ behavior?: string }> }>;
       };
     };
     expect(setup.setup.model).toBe('models/gemini-live');
     expect(setup.setup.generationConfig.responseModalities).toEqual(['AUDIO']);
     expect(setup.setup.systemInstruction.parts[0].text).toContain('மணி');
     expect(setup.setup.generationConfig.speechConfig.voiceConfig).toBeDefined();
+    expect(setup.setup.realtimeInputConfig.automaticActivityDetection).toEqual({
+      disabled: false,
+      prefixPaddingMs: 80,
+      silenceDurationMs: 650,
+    });
+    expect(setup.setup.enableAffectiveDialog).toBe(true);
+    expect(setup.setup.inputAudioTranscription).toBeUndefined();
+    expect(
+      setup.setup.tools[0].functionDeclarations.every((tool) => tool.behavior === 'BLOCKING'),
+    ).toBe(true);
     expect(setup.setup.tools).toHaveLength(1);
     expect(modelSocketUrl('wss://model.test/live', `AIza${'A'.repeat(35)}`)).toContain('?key=AIza');
+  });
+
+  it('adds transcription only for local voice-test sessions without changing the default relay setup', () => {
+    const setup = buildModelSetup({ callId: 'local', name: 'சோதனை' }, 'gemini-3.8-live', {
+      includeTranscriptions: true,
+      includeAffectiveDialog: false,
+      systemInstruction: 'Local voice test instructions.',
+    }) as {
+      setup: {
+        inputAudioTranscription?: Record<string, never>;
+        outputAudioTranscription?: Record<string, never>;
+        enableAffectiveDialog?: boolean;
+        systemInstruction: { parts: Array<{ text: string }> };
+      };
+    };
+    expect(setup.setup.inputAudioTranscription).toEqual({});
+    expect(setup.setup.outputAudioTranscription).toEqual({});
+    expect(setup.setup.enableAffectiveDialog).toBeUndefined();
+    expect(setup.setup.systemInstruction.parts[0].text).toBe('Local voice test instructions.');
   });
 });
 

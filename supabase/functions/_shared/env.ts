@@ -12,7 +12,11 @@ export function runtimeEnv(): RuntimeEnv {
 }
 
 export function isValidGeminiApiKey(key: string | undefined): key is string {
-  return typeof key === 'string' && /^AIza[0-9A-Za-z_-]{35}$/.test(key);
+  // Google has multiple Gemini credential types (standard and newer
+  // authorization keys) and does not guarantee one public prefix/length.
+  // Only reject values that are clearly absent, truncated, or malformed here;
+  // Gemini remains the authority on whether the credential is valid.
+  return typeof key === 'string' && key.length >= 16 && key.length <= 512 && !/\s/.test(key);
 }
 
 export function positiveInteger(value: string | undefined, fallback: number): number {

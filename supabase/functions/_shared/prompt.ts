@@ -17,6 +17,7 @@ interface FunctionProperty {
 export interface FunctionDeclaration {
   name: string;
   description: string;
+  behavior?: 'BLOCKING';
   parameters: {
     type: 'OBJECT';
     properties: Record<string, FunctionProperty>;
@@ -34,6 +35,7 @@ export const FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'end_call',
     description: 'Finish the call with the honest terminal outcome.',
+    behavior: 'BLOCKING',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -50,16 +52,19 @@ export const FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
     name: 'get_advisory',
     description:
       'Fetch the latest active official health advisory for an exact contact area; never fuzzy-match.',
+    behavior: 'BLOCKING',
     parameters: { type: 'OBJECT', properties: locationProperties },
   },
   {
     name: 'find_facility',
     description: 'Find an active PHC or hospital using exact contact area values.',
+    behavior: 'BLOCKING',
     parameters: { type: 'OBJECT', properties: locationProperties },
   },
   {
     name: 'log_symptoms',
     description: 'Persist the structured household symptoms reported in this call.',
+    behavior: 'BLOCKING',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -107,6 +112,7 @@ export const FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'flag_urgent',
     description: 'Immediately flag an emergency warning sign in the active call.',
+    behavior: 'BLOCKING',
     parameters: {
       type: 'OBJECT',
       properties: {
