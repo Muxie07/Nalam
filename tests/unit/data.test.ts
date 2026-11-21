@@ -6,6 +6,7 @@ import {
   computeClusterSignals,
   findFacility,
   resolveAdvisory,
+  takeBatch,
   validateContactsCsv,
 } from '../../src/domain/data';
 import type { Advisory, CallForCluster, Facility } from '../../src/domain/types';
@@ -166,5 +167,15 @@ describe('tenant access boundary', () => {
     expect(seed).toContain('generate_series(1, 200)');
     expect(seed).toContain("'+91' || lpad(n.i::text, 10, '0')");
     expect(seed).toContain('null, true');
+  });
+});
+
+describe('takeBatch', () => {
+  it('caps a request at the server limit and keeps the rest for the next click', () => {
+    const ids = Array.from({ length: 30 }, (_, index) => index);
+    const { batch, remaining } = takeBatch(ids);
+    expect(batch).toHaveLength(25);
+    expect(remaining).toEqual([25, 26, 27, 28, 29]);
+    expect(takeBatch([1, 2]).remaining).toEqual([]);
   });
 });

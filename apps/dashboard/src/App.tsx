@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { parseCsvRows, validateContactsCsv } from '../../../src/domain/data';
+import { parseCsvRows, takeBatch, validateContactsCsv } from '../../../src/domain/data';
 import VoiceTestPage from './VoiceTestPage';
 
 type Page =
@@ -484,6 +484,10 @@ export default function App() {
       setNotice('Select at least one contact with explicit call consent.');
       return;
     }
+    const { batch, remaining } = takeBatch(targets);
+    const remainingNote = remaining.length
+      ? ` ${remaining.length} more contact(s) stay selected; start again after these finish.`
+      : '';
     if (!mockMode && !withinCallWindow()) {
       setNotice('Live calls are allowed only between 09:00 and 23:00 India time.');
       return;
@@ -491,7 +495,7 @@ export default function App() {
     setBusy(true);
     if (mockMode) {
       await new Promise((resolve) => window.setTimeout(resolve, 300));
-      const newCalls = targets.slice(0, 25).map((contact) => ({
+      const newCalls = batch.map((contact) => ({
         id: localId(),
         contact_id: contact.id,
         contact_name: contact.name,
@@ -506,7 +510,7 @@ export default function App() {
       setSelectedCall(null);
       setPage('calls');
       setNotice(
-        `${newCalls.length} local call simulation${newCalls.length === 1 ? '' : 's'} created. No calls were placed.`,
+        `${newCalls.length} local call simulation${newCalls.length === 1 ? '' : 's'} created. No calls were placed.${remainingNote}`,
       );
     } else if (supabase) {
       const { data } = await supabase.auth.getSession();
@@ -517,7 +521,7 @@ export default function App() {
           Authorization: `Bearer ${data.session?.access_token ?? ''}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ contact_ids: targets.map((contact) => contact.id) }),
+        body: JSON.stringify({ contact_ids: batch.map((contact) => contact.id) }),
       });
       const result = (await response.json()) as {
         error?: string;
@@ -547,16 +551,20 @@ export default function App() {
             .filter((item): item is string => Boolean(item)),
         ),
       ];
-      setSelectedContacts(response.ok ? pending : targets.map((contact) => contact.id));
+      setSelectedContacts(
+        response.ok
+          ? [...pending, ...remaining.map((contact) => contact.id)]
+          : targets.map((contact) => contact.id),
+      );
       setNotice(
         response.ok
-          ? `${result.started ?? 0} live call(s) started.${pending.length ? ` ${pending.length} contact(s) remain selected; retry after active calls finish.` : ''}${failed ? ` ${failed} call(s) failed.${failureDetails.length ? ` Diagnostic: ${failureDetails.join(', ')}.` : ' Review the call log before retrying.'}` : ''}`
+          ? `${result.started ?? 0} live call(s) started.${remainingNote}${pending.length ? ` ${pending.length} contact(s) remain selected; retry after active calls finish.` : ''}${failed ? ` ${failed} call(s) failed.${failureDetails.length ? ` Diagnostic: ${failureDetails.join(', ')}.` : ' Review the call log before retrying.'}` : ''}`
           : `Campaign could not start: ${result.error ?? response.statusText}`,
       );
       await refresh();
     }
     setBusy(false);
-    if (mockMode) setSelectedContacts([]);
+    if (mockMode) setSelectedContacts(remaining.map((contact) => contact.id));
   }
 
   async function acknowledgeUrgent(flag: UrgentFlag) {
