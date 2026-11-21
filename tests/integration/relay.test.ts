@@ -148,14 +148,29 @@ describe('media relay handshake and call lifecycle', () => {
     );
   });
 
-  it('T2 nudges a silent caller without ending the active call', async () => {
+  it('T2 nudges when the model goes quiet and the caller is silent, without ending the call', async () => {
     const { model, twilio, ledger } = await createRelay({ silenceNudgeMs: 30 });
     await twilio.waitForMessage((message) => message.event === 'media');
     await new Promise((resolve) => setTimeout(resolve, 90));
     expect(
-      model.received.some((message) => JSON.stringify(message).includes('caller has been silent')),
+      model.received.some((message) => JSON.stringify(message).includes('You have gone silent')),
     ).toBe(true);
     expect(ledger).toMatchObject({ status: 'active', hangups: 0, finishWrites: 0 });
+  });
+
+  it('T2b still nudges while continuous caller audio frames arrive (real Twilio cadence)', async () => {
+    const { model, twilio } = await createRelay({ silenceNudgeMs: 60 });
+    await twilio.waitForMessage((message) => message.event === 'media');
+    const silence = Buffer.alloc(160, 0xff).toString('base64');
+    const feeder = setInterval(() => twilio.media(silence), 20);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    } finally {
+      clearInterval(feeder);
+    }
+    expect(
+      model.received.some((message) => JSON.stringify(message).includes('You have gone silent')),
+    ).toBe(true);
   });
 
   it('T3 sends Twilio clear immediately when the model signals interruption', async () => {
