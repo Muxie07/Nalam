@@ -4,17 +4,17 @@
 
 ## What the code supports today
 
-| Concern | Finding (verified) |
-| --- | --- |
-| Language selection | Stored per contact as `ta`/`en` only (DB `CHECK`). Never read by the call path. |
-| Prompt | One Tamil prompt (`instructions.ts`). `preferred_language` is ignored. |
-| Detection / switching | None. The prompt has no "switch if the caller asks" rule. Gemini may follow the caller's language, but that is unspecified here. |
-| Mid-call fixed phrases | Nudge, speak-first and wrap-up directives are English instructions that say "Tamil" (`relay-core.ts`). |
-| Post-call analysis | Prompt says "Tamil public-health call". The transcript may be non-Tamil script. |
-| Mixed language / English medical terms | Not addressed. Symptom keys are English enums, which is good for structure. |
-| Names | `safeCitizenName` keeps `\p{L}\p{M}`, so scripts survive. Pronunciation is unaddressed. |
-| Region | `Tamil Nadu` hard-coded for the state-level advisory. |
-| Dashboard | Partial EN/தமிழ் labels only. |
+| Concern                                | Finding (verified)                                                                                                               |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Language selection                     | Stored per contact as `ta`/`en` only (DB `CHECK`). Never read by the call path.                                                  |
+| Prompt                                 | One Tamil prompt (`instructions.ts`). `preferred_language` is ignored.                                                           |
+| Detection / switching                  | None. The prompt has no "switch if the caller asks" rule. Gemini may follow the caller's language, but that is unspecified here. |
+| Mid-call fixed phrases                 | Nudge, speak-first and wrap-up directives are English instructions that say "Tamil" (`relay-core.ts`).                           |
+| Post-call analysis                     | Prompt says "Tamil public-health call". The transcript may be non-Tamil script.                                                  |
+| Mixed language / English medical terms | Not addressed. Symptom keys are English enums, which is good for structure.                                                      |
+| Names                                  | `safeCitizenName` keeps `\p{L}\p{M}`, so scripts survive. Pronunciation is unaddressed.                                          |
+| Region                                 | `Tamil Nadu` hard-coded for the state-level advisory.                                                                            |
+| Dashboard                              | Partial EN/தமிழ் labels only.                                                                                                    |
 
 ## What vendors claim (from official pages, not tested)
 
@@ -32,14 +32,14 @@
 
 ## Language testing matrix (to be executed; all cells currently UNTESTED)
 
-| Language | Scripted-call WER | Symptom-extraction F1 | Red-flag recall | Dialect/accent set | Code-mix (EN medical terms) | Name pronunciation | Language switch on request | Native review sign-off |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Tamil (ta) | UNTESTED | UNTESTED | UNTESTED | Chennai, Kongu, Madurai, Thanjavur, Jaffna-influenced | UNTESTED | UNTESTED | UNTESTED | UNTESTED |
-| Hindi (hi) | UNTESTED | UNTESTED | UNTESTED | Hindustani, Bhojpuri-influenced | UNTESTED | UNTESTED | UNTESTED | UNTESTED |
-| Telugu (te) | UNTESTED | UNTESTED | UNTESTED | Telangana, Coastal Andhra | UNTESTED | UNTESTED | UNTESTED | UNTESTED |
-| Malayalam (ml) | UNTESTED | UNTESTED | UNTESTED | Malabar, Travancore | UNTESTED | UNTESTED | UNTESTED | UNTESTED |
-| Kannada (kn) | UNTESTED | UNTESTED | UNTESTED | North and South Karnataka | UNTESTED | UNTESTED | UNTESTED | UNTESTED |
-| Bengali (bn) | UNTESTED | UNTESTED | UNTESTED | West Bengal vs Bangladesh-influenced | UNTESTED | UNTESTED | UNTESTED | UNTESTED |
-| Marathi (mr) | UNTESTED | UNTESTED | UNTESTED | Standard, Vidarbha, Konkan | UNTESTED | UNTESTED | UNTESTED | UNTESTED |
+| Language       | Scripted-call WER | Symptom-extraction F1 | Red-flag recall | Dialect/accent set                                    | Code-mix (EN medical terms) | Name pronunciation | Language switch on request | Native review sign-off |
+| -------------- | ----------------- | --------------------- | --------------- | ----------------------------------------------------- | --------------------------- | ------------------ | -------------------------- | ---------------------- |
+| Tamil (ta)     | UNTESTED          | UNTESTED              | UNTESTED        | Chennai, Kongu, Madurai, Thanjavur, Jaffna-influenced | UNTESTED                    | UNTESTED           | UNTESTED                   | UNTESTED               |
+| Hindi (hi)     | UNTESTED          | UNTESTED              | UNTESTED        | Hindustani, Bhojpuri-influenced                       | UNTESTED                    | UNTESTED           | UNTESTED                   | UNTESTED               |
+| Telugu (te)    | UNTESTED          | UNTESTED              | UNTESTED        | Telangana, Coastal Andhra                             | UNTESTED                    | UNTESTED           | UNTESTED                   | UNTESTED               |
+| Malayalam (ml) | UNTESTED          | UNTESTED              | UNTESTED        | Malabar, Travancore                                   | UNTESTED                    | UNTESTED           | UNTESTED                   | UNTESTED               |
+| Kannada (kn)   | UNTESTED          | UNTESTED              | UNTESTED        | North and South Karnataka                             | UNTESTED                    | UNTESTED           | UNTESTED                   | UNTESTED               |
+| Bengali (bn)   | UNTESTED          | UNTESTED              | UNTESTED        | West Bengal vs Bangladesh-influenced                  | UNTESTED                    | UNTESTED           | UNTESTED                   | UNTESTED               |
+| Marathi (mr)   | UNTESTED          | UNTESTED              | UNTESTED        | Standard, Vidarbha, Konkan                            | UNTESTED                    | UNTESTED           | UNTESTED                   | UNTESTED               |
 
 **Protocol sketch:** at least 100 scripted scenarios per language with native speakers over real PSTN. Include numbers and durations ("three days"), negations ("no cough"), elderly speakers, children's relations vocabulary, and emergency phrases. Score the structured output against ground truth. Gate each language on red-flag recall, not average accuracy. Run each language through both the incumbent and any candidate provider.
