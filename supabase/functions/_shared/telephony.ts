@@ -24,6 +24,15 @@ function minutesInIndia(now: Date): number {
   return hour * 60 + minute;
 }
 
+/**
+ * The URL Twilio signed: the configured public base plus the callback path and the raw
+ * query string. Behind a proxy `request.url` may carry a different scheme or host, so it
+ * must not be used for signature checks.
+ */
+export function publicCallbackUrl(publicBase: string, path: string, requestUrl: string): string {
+  return `${publicBase.replace(/\/$/, '')}${path}${new URL(requestUrl).search}`;
+}
+
 export function xmlEscape(value: string): string {
   return value
     .replaceAll('&', '&amp;')
