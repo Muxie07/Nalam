@@ -31,17 +31,17 @@ flowchart LR
 
 ## Components
 
-| Layer | Implementation | Notes |
-| --- | --- | --- |
-| Frontend | `apps/dashboard/src/App.tsx` (2,517 lines, single component file), `VoiceTestPage.tsx` | No router: a `page` state variable. Reads Supabase directly under RLS. Calls `outbound-call` by `fetch` with the user JWT. `VITE_MOCK_MODE` defaults to true. |
-| Auth | Supabase email and password. Admin = `app_metadata.role` | Edge functions validate the JWT via `/auth/v1/user`. |
-| DB | 7 migrations. Tables: contacts, calls, symptom_reports, call_reports, advisories, facilities, urgent_flags, outbreak_clusters, settings, outbound_call_slots, trial_gather_turns | Tenant = `user_id` (each operator account is its own tenant). RLS on all. |
-| Relay | `_shared/relay-core.ts` plus `media-stream/index.ts` | Handshake gates, barge-in `clear`, 12 s nudge, time limit, dual-shape tool dispatch. |
-| Audio | `_shared/audio.ts`, hand-written mu-law and resample | 160-sample padding. No anti-alias filter. |
-| Tools | `_shared/health-tools.ts`, `health-repository.ts` | Exact-match scope fallback pincode, ward, district, then hard-coded `Tamil Nadu`. |
-| Post-call | `process-call` | Gemini 2.5 Flash on the full mp3. Never fabricates: unavailable reports on failure. |
-| Telephony | Twilio only. HMAC `callId` signature for the stream and status callbacks. Twilio `X-Twilio-Signature` | Provider calls are inlined in each function, with no provider interface. |
-| Schedulers | None in repo. GO_LIVE says to use an external scheduler | Unverified that any is running. |
+| Layer      | Implementation                                                                                                                                                                   | Notes                                                                                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend   | `apps/dashboard/src/App.tsx` (2,517 lines, single component file), `VoiceTestPage.tsx`                                                                                           | No router: a `page` state variable. Reads Supabase directly under RLS. Calls `outbound-call` by `fetch` with the user JWT. `VITE_MOCK_MODE` defaults to true. |
+| Auth       | Supabase email and password. Admin = `app_metadata.role`                                                                                                                         | Edge functions validate the JWT via `/auth/v1/user`.                                                                                                          |
+| DB         | 7 migrations. Tables: contacts, calls, symptom_reports, call_reports, advisories, facilities, urgent_flags, outbreak_clusters, settings, outbound_call_slots, trial_gather_turns | Tenant = `user_id` (each operator account is its own tenant). RLS on all.                                                                                     |
+| Relay      | `_shared/relay-core.ts` plus `media-stream/index.ts`                                                                                                                             | Handshake gates, barge-in `clear`, 12 s nudge, time limit, dual-shape tool dispatch.                                                                          |
+| Audio      | `_shared/audio.ts`, hand-written mu-law and resample                                                                                                                             | 160-sample padding. No anti-alias filter.                                                                                                                     |
+| Tools      | `_shared/health-tools.ts`, `health-repository.ts`                                                                                                                                | Exact-match scope fallback pincode, ward, district, then hard-coded `Tamil Nadu`.                                                                             |
+| Post-call  | `process-call`                                                                                                                                                                   | Gemini 2.5 Flash on the full mp3. Never fabricates: unavailable reports on failure.                                                                           |
+| Telephony  | Twilio only. HMAC `callId` signature for the stream and status callbacks. Twilio `X-Twilio-Signature`                                                                            | Provider calls are inlined in each function, with no provider interface.                                                                                      |
+| Schedulers | None in repo. GO_LIVE says to use an external scheduler                                                                                                                          | Unverified that any is running.                                                                                                                               |
 
 ## Observations
 
