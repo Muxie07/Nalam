@@ -161,6 +161,16 @@ export function computeClusterSignals(
   return calculateClusterSignals(calls, now, threshold, minimumReports) as ClusterSignal[];
 }
 
+/** The server accepts at most this many contacts per outbound-call request. */
+export const MAX_CALLS_PER_REQUEST = 25;
+
+export function takeBatch<T>(
+  items: T[],
+  size = MAX_CALLS_PER_REQUEST,
+): { batch: T[]; remaining: T[] } {
+  return { batch: items.slice(0, size), remaining: items.slice(size) };
+}
+
 export function canReadOperationalRow(userId: string, rowUserId: string): boolean {
   return userId === rowUserId;
 }
