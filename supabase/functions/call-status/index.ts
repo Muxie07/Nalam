@@ -1,3 +1,4 @@
+import { applyProviderStatus } from '../_shared/call-state.ts';
 import { SupabaseRest } from '../_shared/database.ts';
 import { runtimeEnv } from '../_shared/env.ts';
 import { verifyStreamCall } from '../_shared/security.ts';
@@ -47,25 +48,7 @@ deno.serve(async (request) => {
   if (!/^CA[0-9a-f]{32}$/i.test(sid)) return new Response('Invalid call', { status: 400 });
   if (call.call_sid && call.call_sid !== sid) return new Response('Call mismatch', { status: 403 });
   const status = params.get('CallStatus') ?? '';
-  if (status === 'no-answer' || status === 'busy' || status === 'canceled') {
-    await db.update(
-      'calls',
-      { id: `eq.${callId}` },
-      { status: 'no_answer', ended_at: new Date().toISOString() },
-    );
-  } else if (status === 'failed') {
-    await db.update(
-      'calls',
-      { id: `eq.${callId}` },
-      { status: 'failed', ended_at: new Date().toISOString() },
-    );
-  } else if (status === 'completed') {
-    await db.update(
-      'calls',
-      { id: `eq.${callId}` },
-      { status: 'completed', ended_at: new Date().toISOString() },
-    );
-  }
+  await applyProviderStatus(db, callId, status, new Date().toISOString());
   if (['no-answer', 'busy', 'canceled', 'failed', 'completed'].includes(status)) {
     const response = await fetch(`${supabaseUrl}/functions/v1/process-call`, {
       method: 'POST',
