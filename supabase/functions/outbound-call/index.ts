@@ -75,10 +75,19 @@ serveEdge(async (request) => {
   const base = publicBase.replace(/\/$/, '');
   const streamUrl = `${base.replace(/^https:/, 'wss:')}/media-stream`;
   const statusUrl = `${base}/call-status`;
-  const settings = await db.selectOne<{ voice: string } & Record<string, unknown>>('settings', {
+  const settings = await db.selectOne<
+    { voice: string; call_time_limit_seconds: number } & Record<string, unknown>
+  >('settings', {
     user_id: `eq.${userId}`,
-    select: 'voice',
+    select: 'voice,call_time_limit_seconds',
   });
+  // Slot lifetime follows the call time limit (plus margin) so a stuck call frees capacity sooner.
+  const slotTtlSeconds = Math.min(
+    7200,
+    (Number.isSafeInteger(settings?.call_time_limit_seconds)
+      ? (settings?.call_time_limit_seconds as number)
+      : 240) + 600,
+  );
   const voice = settings?.voice ?? env.get('GEMINI_VOICE') ?? 'Aoede';
   const results: Array<{
     contact_id: string;
@@ -99,9 +108,19 @@ serveEdge(async (request) => {
         let failureCode = 'database_operation_failed';
         let failureMessage: string | undefined;
         try {
+          const active = await db.select('calls', {
+            select: 'id',
+            user_id: `eq.${userId}`,
+            contact_id: `eq.${contact.id}`,
+            status: 'eq.active',
+            limit: '1',
+          });
+          if (active.length > 0)
+            return { contact_id: contact.id, status: 'skipped', failure_code: 'already_active' };
           reserved = await db.rpc<boolean>('reserve_outbound_call_slot', {
             p_user_id: userId,
             p_call_id: callId,
+            p_ttl_seconds: slotTtlSeconds,
           });
           if (!reserved) return { contact_id: contact.id, status: 'queued' };
 
@@ -172,7 +191,10 @@ serveEdge(async (request) => {
             { call_sid: call.sid },
           );
           return { contact_id: contact.id, status: 'started', call_id: callId };
-        } catch {
+        } catch (error) {
+          // The unique index on active calls is the backstop for a concurrent double start.
+          if (failureStage === 'insert_call' && String(error).includes('status 409'))
+            failureCode = 'already_active';
           console.error(
             JSON.stringify({
               event: 'outbound_call_failed',
