@@ -248,7 +248,6 @@ export function attachLocalVoiceTestSession(
       };
       const setup = buildModelSetup(context, options.modelName, {
         includeTranscriptions: true,
-        includeAffectiveDialog: false,
         systemInstruction: localTestInstruction(context),
       });
       gemini?.send(JSON.stringify(setup));
