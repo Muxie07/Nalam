@@ -3,7 +3,12 @@ import { SupabaseRest } from '../_shared/database.ts';
 import { runtimeEnv } from '../_shared/env.ts';
 import { jsonResponse, serveEdge } from '../_shared/http.ts';
 import { signStreamCall } from '../_shared/security.ts';
-import { buildStreamTwiML, isE164, isWithinCallingHours } from '../_shared/telephony.ts';
+import {
+  buildStreamTwiML,
+  isE164,
+  isWithinCallingHours,
+  parseCallingWindow,
+} from '../_shared/telephony.ts';
 
 interface Contact extends Record<string, unknown> {
   id: string;
@@ -17,6 +22,7 @@ const env = runtimeEnv();
 const supabaseUrl = env.get('SUPABASE_URL') ?? '';
 const serviceKey = env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const db = new SupabaseRest({ url: supabaseUrl, serviceKey });
+const callingWindow = parseCallingWindow(env.get('CALL_WINDOW_START'), env.get('CALL_WINDOW_END'));
 
 serveEdge(async (request) => {
   const input = (await request.json()) as { contact_ids?: unknown; contact_id?: unknown };
@@ -33,7 +39,7 @@ serveEdge(async (request) => {
     return jsonResponse({ error: 'invalid_contact_ids' }, 400, request);
   if (new Set(ids).size !== ids.length)
     return jsonResponse({ error: 'duplicate_contact_ids' }, 400, request);
-  if (!isWithinCallingHours())
+  if (!isWithinCallingHours(new Date(), callingWindow))
     return jsonResponse({ error: 'outside_calling_hours_ist' }, 403, request);
 
   const userId = await getRequestUserId(request, { supabaseUrl, serviceKey });
