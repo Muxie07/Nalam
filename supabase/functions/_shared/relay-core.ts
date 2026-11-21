@@ -242,7 +242,7 @@ export function handleTwilioSocket(
       log('warn', 'silence.nudge', 'event');
       sendJson(model, {
         realtimeInput: {
-          text: 'The caller has been silent. Gently repeat the last question in simple Tamil and wait.',
+          text: 'You have gone silent. Respond to the caller: gently repeat your last question in simple Tamil, or acknowledge them, then wait.',
         },
       });
     }, dependencies.silenceNudgeMs);
@@ -457,7 +457,7 @@ export function handleTwilioSocket(
         streamSid: message.start.streamSid ?? message.streamSid ?? '',
       });
     } else if (message.event === 'media' && message.media?.payload) {
-      resetSilence();
+      // Caller frames must not reset the nudge: the timer watches for the *model* going quiet.
       if (!ready || !model || model.readyState !== OPEN) {
         if (inboundBuffer.length < 30) inboundBuffer.push(message.media.payload);
         return;
