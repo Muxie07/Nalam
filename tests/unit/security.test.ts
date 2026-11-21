@@ -29,7 +29,6 @@ describe('relay setup and credential guards', () => {
             silenceDurationMs: number;
           };
         };
-        enableAffectiveDialog: boolean;
         systemInstruction: { parts: Array<{ text: string }> };
         tools: Array<{ functionDeclarations: Array<{ behavior?: string }> }>;
       };
@@ -43,7 +42,23 @@ describe('relay setup and credential guards', () => {
       prefixPaddingMs: 80,
       silenceDurationMs: 650,
     });
-    expect(setup.setup.enableAffectiveDialog).toBe(true);
+    // Gemini 3.8 Live documents affective dialog as removed; only documented fields may be sent.
+    const documented = new Set([
+      'model',
+      'generationConfig',
+      'systemInstruction',
+      'tools',
+      'realtimeInputConfig',
+      'sessionResumption',
+      'contextWindowCompression',
+      'inputAudioTranscription',
+      'outputAudioTranscription',
+      'proactivity',
+      'historyConfig',
+      'labels',
+    ]);
+    expect(Object.keys(setup.setup).filter((key) => !documented.has(key))).toEqual([]);
+    expect(setup.setup).not.toHaveProperty('enableAffectiveDialog');
     expect(setup.setup.inputAudioTranscription).toBeUndefined();
     expect(
       setup.setup.tools[0].functionDeclarations.every((tool) => tool.behavior === 'BLOCKING'),
@@ -55,19 +70,16 @@ describe('relay setup and credential guards', () => {
   it('adds transcription only for local voice-test sessions without changing the default relay setup', () => {
     const setup = buildModelSetup({ callId: 'local', name: 'சோதனை' }, 'gemini-3.8-live', {
       includeTranscriptions: true,
-      includeAffectiveDialog: false,
       systemInstruction: 'Local voice test instructions.',
     }) as {
       setup: {
         inputAudioTranscription?: Record<string, never>;
         outputAudioTranscription?: Record<string, never>;
-        enableAffectiveDialog?: boolean;
         systemInstruction: { parts: Array<{ text: string }> };
       };
     };
     expect(setup.setup.inputAudioTranscription).toEqual({});
     expect(setup.setup.outputAudioTranscription).toEqual({});
-    expect(setup.setup.enableAffectiveDialog).toBeUndefined();
     expect(setup.setup.systemInstruction.parts[0].text).toBe('Local voice test instructions.');
   });
 });
