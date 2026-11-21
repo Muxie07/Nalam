@@ -133,7 +133,6 @@ export function modelSocketUrl(endpoint: string, apiKey: string): string {
 
 export interface ModelSetupOptions {
   includeTranscriptions?: boolean;
-  includeAffectiveDialog?: boolean;
   systemInstruction?: string;
 }
 
@@ -161,7 +160,6 @@ export function buildModelSetup(
           silenceDurationMs: 650,
         },
       },
-      ...(options.includeAffectiveDialog === false ? {} : { enableAffectiveDialog: true }),
       systemInstruction: {
         parts: [{ text: options.systemInstruction ?? buildSystemInstruction(context) }],
       },
