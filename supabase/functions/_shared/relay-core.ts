@@ -43,7 +43,10 @@ export interface RelayDependencies {
   callTimeLimitMs: number;
   silenceNudgeMs: number;
   setupTimeoutMs: number;
+  /** Log (but keep the call) if no audio has gone out after this long. */
   firstAudioTimeoutMs: number;
+  /** End the call as failed if still no audio after this long. Defaults to 10 s. */
+  firstAudioAbortMs?: number;
   wrapUpGraceMs: number;
   connectModel(url: string): RelaySocket;
   validateStart?(start: TwilioStart): boolean | Promise<boolean>;
@@ -193,6 +196,7 @@ export function handleTwilioSocket(
   let forceTimer: ReturnType<typeof setTimeout> | undefined;
   let setupTimer: ReturnType<typeof setTimeout> | undefined;
   let firstAudioTimer: ReturnType<typeof setTimeout> | undefined;
+  let firstAudioAbortTimer: ReturnType<typeof setTimeout> | undefined;
   let finishDone: (() => void) | undefined;
   const done = new Promise<void>((resolve) => {
     finishDone = resolve;
@@ -207,7 +211,14 @@ export function handleTwilioSocket(
     safeLog(dependencies, level, { session_id: sessionId, gate, status, ...extra });
   };
   const clearTimers = () => {
-    for (const timer of [silenceTimer, callTimer, forceTimer, setupTimer, firstAudioTimer]) {
+    for (const timer of [
+      silenceTimer,
+      callTimer,
+      forceTimer,
+      setupTimer,
+      firstAudioTimer,
+      firstAudioAbortTimer,
+    ]) {
       if (timer) clearTimeout(timer);
     }
   };
@@ -331,10 +342,19 @@ export function handleTwilioSocket(
         if (!firstAudioLogged && !ended) {
           log('error', 'model.first_audio', 'failed', {
             timeout_ms: dependencies.firstAudioTimeoutMs,
+            action: 'still_waiting',
+          });
+        }
+      }, dependencies.firstAudioTimeoutMs);
+      firstAudioAbortTimer = setTimeout(() => {
+        if (!firstAudioLogged && !ended) {
+          log('error', 'model.first_audio', 'failed', {
+            timeout_ms: dependencies.firstAudioAbortMs ?? 10_000,
+            action: 'call_ended',
           });
           void end('failed', true);
         }
-      }, dependencies.firstAudioTimeoutMs);
+      }, dependencies.firstAudioAbortMs ?? 10_000);
       return;
     }
     if (message.serverContent?.interrupted && streamSid) {
@@ -350,6 +370,7 @@ export function handleTwilioSocket(
         if (!firstAudioLogged) {
           firstAudioLogged = true;
           if (firstAudioTimer) clearTimeout(firstAudioTimer);
+          if (firstAudioAbortTimer) clearTimeout(firstAudioAbortTimer);
           log('info', 'model.first_audio', 'passed');
         }
       }
