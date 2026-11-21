@@ -79,7 +79,8 @@ async function createRelay(
       callTimeLimitMs: options.callTimeLimitMs ?? 5_000,
       silenceNudgeMs: options.silenceNudgeMs ?? 5_000,
       setupTimeoutMs: 500,
-      firstAudioTimeoutMs: 500,
+      firstAudioTimeoutMs: 200,
+      firstAudioAbortMs: 500,
       wrapUpGraceMs: options.wrapUpGraceMs ?? 300,
       connectModel: (url) => new WebSocket(url) as unknown as RelaySocket,
       validateStart: (start) => start.customParameters?.callId === 'call-test',
@@ -283,16 +284,18 @@ describe('media relay handshake and call lifecycle', () => {
     expect(ledger).toMatchObject({ status: 'failed', finishWrites: 1, hangups: 1 });
   });
 
-  it('logs setup success and first-audio timeout instead of leaving a silent call connected', async () => {
+  it('logs a slow first audio without ending the call, then ends it at the abort limit', async () => {
     const { model, ledger } = await createRelay({
       modelOptions: { suppressGreetingAudio: true },
     });
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await new Promise((resolve) => setTimeout(resolve, 300));
     expect(model.received.some((message) => JSON.stringify(message).includes('Speak first'))).toBe(
       true,
     );
     expect(ledger.logs).toContain('model.setup_complete:passed');
     expect(ledger.logs).toContain('model.first_audio:failed');
+    expect(ledger).toMatchObject({ status: 'active', hangups: 0 });
+    await waitUntil(() => ledger.hangups === 1);
     expect(ledger).toMatchObject({ status: 'failed', hangups: 1 });
   });
 
