@@ -5,6 +5,7 @@ import {
   isE164,
   isWithinCallingHours,
   isWithinTrialCallingHours,
+  publicCallbackUrl,
   verifyTwilioSignature,
 } from '../../supabase/functions/_shared/telephony';
 
@@ -49,5 +50,24 @@ describe('telephony helpers', () => {
     const signature = createHmac('sha1', 'test-token').update(canonical).digest('base64');
     expect(await verifyTwilioSignature(url, params, 'test-token', signature)).toBe(true);
     expect(await verifyTwilioSignature(url, params, 'wrong-token', signature)).toBe(false);
+  });
+});
+
+describe('publicCallbackUrl', () => {
+  it('signs the configured public URL with the raw query, not the proxied request URL', async () => {
+    const proxied = 'http://edge-runtime.internal:8081/call-status?callId=abc&signature=a%2Bb';
+    const url = publicCallbackUrl(
+      'https://proj.supabase.co/functions/v1/',
+      '/call-status',
+      proxied,
+    );
+    expect(url).toBe(
+      'https://proj.supabase.co/functions/v1/call-status?callId=abc&signature=a%2Bb',
+    );
+    const params = new URLSearchParams({ CallSid: 'CA1', CallStatus: 'completed' });
+    const payload = `${url}CallSidCA1CallStatuscompleted`;
+    const signature = createHmac('sha1', 'token').update(payload).digest('base64');
+    expect(await verifyTwilioSignature(url, params, 'token', signature)).toBe(true);
+    expect(await verifyTwilioSignature(proxied, params, 'token', signature)).toBe(false);
   });
 });

@@ -2,7 +2,7 @@ import { applyProviderStatus } from '../_shared/call-state.ts';
 import { SupabaseRest } from '../_shared/database.ts';
 import { runtimeEnv } from '../_shared/env.ts';
 import { verifyStreamCall } from '../_shared/security.ts';
-import { verifyTwilioSignature } from '../_shared/telephony.ts';
+import { publicCallbackUrl, verifyTwilioSignature } from '../_shared/telephony.ts';
 
 interface DenoRuntime {
   env: { get(name: string): string | undefined };
@@ -24,11 +24,13 @@ const db = new SupabaseRest({
   serviceKey,
 });
 const token = env.get('TWILIO_AUTH_TOKEN') ?? '';
+const publicBase = env.get('PUBLIC_BASE_URL') ?? '';
 const signingSecret =
   env.get('STREAM_SIGNING_SECRET') ?? env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 
 deno.serve(async (request) => {
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+  if (!publicBase) return new Response('Callback URL not configured', { status: 503 });
   const url = new URL(request.url);
   const callId = url.searchParams.get('callId') ?? '';
   const callSignature = url.searchParams.get('signature') ?? '';
@@ -36,7 +38,12 @@ deno.serve(async (request) => {
   const twilioSignature = request.headers.get('x-twilio-signature') ?? '';
   if (
     !(await verifyStreamCall(callId, callSignature, signingSecret)) ||
-    !(await verifyTwilioSignature(request.url, params, token, twilioSignature))
+    !(await verifyTwilioSignature(
+      publicCallbackUrl(publicBase, '/call-status', request.url),
+      params,
+      token,
+      twilioSignature,
+    ))
   )
     return new Response('Unauthorized', { status: 401 });
   const call = await db.selectOne<CallOwner>('calls', {
