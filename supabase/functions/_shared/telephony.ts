@@ -2,9 +2,40 @@ export function isE164(value: unknown): value is string {
   return typeof value === 'string' && /^\+[1-9]\d{7,14}$/.test(value);
 }
 
-export function isWithinCallingHours(now = new Date()): boolean {
+export interface CallingWindow {
+  /** Minutes after midnight IST, inclusive. */
+  startMinutes: number;
+  /** Minutes after midnight IST, exclusive. */
+  endMinutes: number;
+}
+
+/** Conservative default until the calling window has been reviewed: 09:00-19:00 IST. */
+export const DEFAULT_CALLING_WINDOW: CallingWindow = { startMinutes: 9 * 60, endMinutes: 19 * 60 };
+
+function parseClock(value: string | undefined): number | undefined {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value?.trim() ?? '');
+  if (!match) return undefined;
+  const minutes = Number(match[1]) * 60 + Number(match[2]);
+  return Number(match[1]) <= 24 && Number(match[2]) < 60 && minutes <= 24 * 60
+    ? minutes
+    : undefined;
+}
+
+/** Reads "HH:MM" start/end values; any missing or invalid value falls back to the default. */
+export function parseCallingWindow(start?: string, end?: string): CallingWindow {
+  const startMinutes = parseClock(start);
+  const endMinutes = parseClock(end);
+  if (startMinutes === undefined || endMinutes === undefined || startMinutes >= endMinutes)
+    return DEFAULT_CALLING_WINDOW;
+  return { startMinutes, endMinutes };
+}
+
+export function isWithinCallingHours(
+  now = new Date(),
+  window: CallingWindow = DEFAULT_CALLING_WINDOW,
+): boolean {
   const localMinutes = minutesInIndia(now);
-  return localMinutes >= 9 * 60 && localMinutes < 23 * 60;
+  return localMinutes >= window.startMinutes && localMinutes < window.endMinutes;
 }
 
 export function isWithinTrialCallingHours(now = new Date()): boolean {

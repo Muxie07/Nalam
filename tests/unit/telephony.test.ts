@@ -2,6 +2,8 @@ import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
   buildStreamTwiML,
+  DEFAULT_CALLING_WINDOW,
+  parseCallingWindow,
   isE164,
   isWithinCallingHours,
   isWithinTrialCallingHours,
@@ -16,11 +18,20 @@ describe('telephony helpers', () => {
     expect(isE164('+0123456789')).toBe(false);
   });
 
-  it('uses the configured India calling window', () => {
+  it('defaults to the conservative 09:00-19:00 IST window', () => {
+    expect(isWithinCallingHours(new Date('2026-10-04T03:29:00.000Z'))).toBe(false);
     expect(isWithinCallingHours(new Date('2026-10-04T03:30:00.000Z'))).toBe(true);
-    expect(isWithinCallingHours(new Date('2026-10-04T14:00:00.000Z'))).toBe(true);
-    expect(isWithinCallingHours(new Date('2026-10-04T17:29:00.000Z'))).toBe(true);
-    expect(isWithinCallingHours(new Date('2026-10-04T17:30:00.000Z'))).toBe(false);
+    expect(isWithinCallingHours(new Date('2026-10-04T13:29:00.000Z'))).toBe(true);
+    expect(isWithinCallingHours(new Date('2026-10-04T13:30:00.000Z'))).toBe(false);
+  });
+
+  it('reads a configured window and falls back to the default when invalid', () => {
+    const wide = parseCallingWindow('09:00', '21:00');
+    expect(isWithinCallingHours(new Date('2026-10-04T15:00:00.000Z'), wide)).toBe(true);
+    expect(isWithinCallingHours(new Date('2026-10-04T15:30:00.000Z'), wide)).toBe(false);
+    expect(parseCallingWindow('nine', '21:00')).toEqual(DEFAULT_CALLING_WINDOW);
+    expect(parseCallingWindow('20:00', '09:00')).toEqual(DEFAULT_CALLING_WINDOW);
+    expect(parseCallingWindow(undefined, undefined)).toEqual(DEFAULT_CALLING_WINDOW);
   });
 
   it('enforces the Trial-only 09:00–19:00 IST window across UTC date boundaries', () => {
@@ -32,8 +43,8 @@ describe('telephony helpers', () => {
     expect(isWithinTrialCallingHours(new Date('2026-01-01T18:29:00.000Z'))).toBe(false);
     expect(isWithinTrialCallingHours(new Date('2026-01-01T18:30:00.000Z'))).toBe(false);
     expect(isWithinTrialCallingHours(new Date('2026-01-01T03:30:00.000Z'))).toBe(true);
-    // The pre-existing production helper keeps its existing 09:00–23:00 policy.
-    expect(isWithinCallingHours(new Date('2026-10-04T14:30:00.000Z'))).toBe(true);
+    // The production helper now defaults to the same conservative window; 20:00 IST is closed.
+    expect(isWithinCallingHours(new Date('2026-10-04T14:30:00.000Z'))).toBe(false);
   });
 
   it('places identifiers in Twilio custom parameters and escapes XML', () => {

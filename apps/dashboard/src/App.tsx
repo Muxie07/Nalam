@@ -1,5 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  isWithinCallingHours,
+  parseCallingWindow,
+} from '../../../supabase/functions/_shared/telephony';
 import { parseCsvRows, takeBatch, validateContactsCsv } from '../../../src/domain/data';
 import VoiceTestPage from './VoiceTestPage';
 
@@ -142,10 +146,13 @@ const indiaTime = () =>
     minute: '2-digit',
     hourCycle: 'h23',
   }).format(new Date());
-const withinCallWindow = () => {
-  const [hour, minute] = indiaTime().split(':').map(Number);
-  return hour * 60 + minute >= 540 && hour * 60 + minute < 1380;
-};
+const callingWindow = parseCallingWindow(
+  import.meta.env.VITE_CALL_WINDOW_START,
+  import.meta.env.VITE_CALL_WINDOW_END,
+);
+const clock = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+const withinCallWindow = () => isWithinCallingHours(new Date(), callingWindow);
 const localId = () =>
   globalThis.crypto?.randomUUID?.() ?? `demo-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
@@ -489,7 +496,9 @@ export default function App() {
       ? ` ${remaining.length} more contact(s) stay selected; start again after these finish.`
       : '';
     if (!mockMode && !withinCallWindow()) {
-      setNotice('Live calls are allowed only between 09:00 and 23:00 India time.');
+      setNotice(
+        `Live calls are allowed only between ${clock(callingWindow.startMinutes)} and ${clock(callingWindow.endMinutes)} India time.`,
+      );
       return;
     }
     setBusy(true);
