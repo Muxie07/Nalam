@@ -75,12 +75,19 @@ serveEdge(async (request) => {
   const fromNumber = env.get('TWILIO_PHONE_NUMBER') ?? '';
   const publicBase = env.get('PUBLIC_BASE_URL') ?? '';
   const signingSecret = env.get('STREAM_SIGNING_SECRET') ?? serviceKey;
-  if (!accountSid || !authToken || !isE164(fromNumber) || !publicBase.startsWith('https://'))
+  // Live audio runs through the Deepgram Voice Agent bridge (services/deepgram-voice-agent),
+  // reachable at a public wss:// URL.
+  const streamUrl = env.get('DEEPGRAM_STREAM_URL') ?? '';
+  if (
+    !accountSid ||
+    !authToken ||
+    !isE164(fromNumber) ||
+    !publicBase.startsWith('https://') ||
+    !streamUrl.startsWith('wss://')
+  )
     return jsonResponse({ error: 'telephony_configuration_incomplete' }, 503, request);
 
   const base = publicBase.replace(/\/$/, '');
-  // Live audio runs through the Deepgram Voice Agent bridge (see deepgram-stream).
-  const streamUrl = `${base.replace(/^https:/, 'wss:')}/deepgram-stream`;
   const statusUrl = `${base}/call-status`;
   const settings = await db.selectOne<
     { voice: string; call_time_limit_seconds: number } & Record<string, unknown>

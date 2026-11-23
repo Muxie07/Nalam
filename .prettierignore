@@ -4,3 +4,6 @@ tmp/
 supabase/.temp/
 node_modules/
 dist/
+
+# Verbatim reference copy (must stay byte-identical)
+services/deepgram-voice-agent/config.json
