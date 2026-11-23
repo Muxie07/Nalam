@@ -47,6 +47,15 @@ describe('telephony helpers', () => {
     expect(isWithinCallingHours(new Date('2026-10-04T14:30:00.000Z'))).toBe(false);
   });
 
+  it('adds the stream token as a custom parameter only when provided', () => {
+    expect(buildStreamTwiML('wss://example.test/stream', 'call-1', 'sig-2')).not.toContain(
+      'streamToken',
+    );
+    expect(buildStreamTwiML('wss://example.test/stream', 'call-1', 'sig-2', '170.abc&"')).toContain(
+      '<Parameter name="streamToken" value="170.abc&amp;&quot;"/>',
+    );
+  });
+
   it('places identifiers in Twilio custom parameters and escapes XML', () => {
     expect(buildStreamTwiML('wss://example.test/stream', 'call&1', 'sig"2')).toContain(
       'value="call&amp;1"',

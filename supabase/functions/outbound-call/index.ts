@@ -2,7 +2,7 @@ import { getRequestUserId } from '../_shared/authorization.ts';
 import { SupabaseRest } from '../_shared/database.ts';
 import { runtimeEnv } from '../_shared/env.ts';
 import { jsonResponse, serveEdge } from '../_shared/http.ts';
-import { signStreamCall } from '../_shared/security.ts';
+import { signStreamCall, signStreamToken } from '../_shared/security.ts';
 import {
   buildStreamTwiML,
   isE164,
@@ -17,6 +17,9 @@ interface Contact extends Record<string, unknown> {
   consent_to_call: boolean;
   is_sample: boolean;
 }
+
+/** Stream tokens only need to outlive ringing plus connection setup. */
+const STREAM_TOKEN_TTL_SECONDS = 600;
 
 const env = runtimeEnv();
 const supabaseUrl = env.get('SUPABASE_URL') ?? '';
@@ -75,6 +78,8 @@ serveEdge(async (request) => {
   const fromNumber = env.get('TWILIO_PHONE_NUMBER') ?? '';
   const publicBase = env.get('PUBLIC_BASE_URL') ?? '';
   const signingSecret = env.get('STREAM_SIGNING_SECRET') ?? serviceKey;
+  // The Deepgram stream service only accepts tokens signed with an explicitly configured secret.
+  const streamSecret = env.get('STREAM_SIGNING_SECRET') ?? '';
   // Live audio runs through the Deepgram Voice Agent bridge (services/deepgram-voice-agent),
   // reachable at a public wss:// URL.
   const streamUrl = env.get('DEEPGRAM_STREAM_URL') ?? '';
@@ -83,7 +88,8 @@ serveEdge(async (request) => {
     !authToken ||
     !isE164(fromNumber) ||
     !publicBase.startsWith('https://') ||
-    !streamUrl.startsWith('wss://')
+    !streamUrl.startsWith('wss://') ||
+    !streamSecret
   )
     return jsonResponse({ error: 'telephony_configuration_incomplete' }, 503, request);
 
@@ -156,7 +162,12 @@ serveEdge(async (request) => {
           const body = new URLSearchParams({
             To: contact.phone,
             From: fromNumber,
-            Twiml: buildStreamTwiML(streamUrl, callId, signature),
+            Twiml: buildStreamTwiML(
+              streamUrl,
+              callId,
+              signature,
+              await signStreamToken(callId, streamSecret, STREAM_TOKEN_TTL_SECONDS),
+            ),
             StatusCallback: `${statusUrl}?callId=${encodeURIComponent(callId)}&signature=${encodeURIComponent(statusSignature)}`,
             StatusCallbackMethod: 'POST',
             StatusCallbackEvent: 'initiated ringing answered completed',
