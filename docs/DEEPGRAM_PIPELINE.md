@@ -1,96 +1,118 @@
-# Deepgram Voice Agent pipeline (reference integration)
+# Deepgram Voice Agent pipeline
 
-NALAM's live call path now runs the **original, unmodified** Python reference
-(`DeepgramVoiceAgent-main`) as `services/deepgram-voice-agent/`. It is a Twilio Media Stream
-WebSocket server that bridges audio to the Deepgram Voice Agent API.
+NALAM's live call path runs the **original, unmodified** Python reference (`DeepgramVoiceAgent-main`)
+inside `services/deepgram-voice-agent/`. The reference files are byte-identical copies. NALAM's own
+changes live in a separate entry point, `nalam_server.py`, which imports the reference and reuses its
+functions. Hosting and environment details: [DEEPGRAM_HOSTING.md](DEEPGRAM_HOSTING.md). Language findings:
+[DEEPGRAM_LANGUAGES.md](DEEPGRAM_LANGUAGES.md).
 
-This replaces an earlier TypeScript translation of the reference (kept only in git history,
-commit `fc3d1f4`). NALAM does not need TypeScript for this part: Supabase Edge Functions
-cannot run Python, so the bridge is a separate process inside the repo that needs its own
-host. NALAM's TypeScript functions still place the calls and point Twilio's stream at it.
+NALAM does not require TypeScript for this part. Supabase Edge Functions cannot run Python, so the bridge is
+a separate process that needs its own host; NALAM's TypeScript functions place the calls and point Twilio's
+stream at it. (An earlier TypeScript translation exists only in git history, commit `fc3d1f4`.)
 
-## How a call flows
+## Call flow
 
 ```
-NALAM dashboard -> outbound-call (Edge Function) -> Twilio REST (Calls API)
+dashboard -> outbound-call (Edge Function)
+   signs a 10-minute, call-bound stream token, places the call through Twilio's Calls API
 Twilio -> PSTN -> citizen
-Twilio <Connect><Stream url=DEEPGRAM_STREAM_URL> <-> services/deepgram-voice-agent/main.py
-main.py <-> wss://agent.deepgram.com/v1/agent/converse   (mulaw 8 kHz both ways, no conversion)
+Twilio <Connect><Stream url=DEEPGRAM_STREAM_URL + custom parameters callId, signature, streamToken>
+   <-> nalam_server.py  (verifies the token on the `start` event, then runs the reference bridge)
+nalam_server.py <-> wss://agent.deepgram.com/v1/agent/converse   (mulaw 8 kHz both ways)
 Twilio -> call-status (Edge Function) -> calls table, process-call
 ```
 
-## Run it
+## Reference parity
 
-```powershell
-npm run voice-agent
-```
+| Reference item                                                                                                                                                         | In NALAM                                                                  | Verified                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `main.py`, `config.json`, `pharmacy_functions.py`, `pyproject.toml`, `.python-version`, `uv.lock`                                                                      | `services/deepgram-voice-agent/`, same names                              | Byte-identical (`cmp`) after every change                                                           |
+| Dependencies                                                                                                                                                           | `websockets==15.0.1`, `python-dotenv==1.1.1` from `uv.lock`, Python 3.13  | Installed; tests run                                                                                |
+| Endpoint, `Settings` from `config.json`, 3200-byte inbound buffering, raw audio passthrough, barge-in, function calls (valid, unknown, error), pharmacy demo functions | Unchanged, reused by `nalam_server.py`                                    | 8 parity tests on the unmodified `main.py`, plus the same paths exercised through `nalam_server.py` |
+| Not copied                                                                                                                                                             | The reference `.env` (its key was empty), `.idea/`, the empty `README.md` | n/a                                                                                                 |
 
-The reference listens on `localhost:5000` (unchanged). Twilio needs a public `wss://` URL, so
-expose that port with a tunnel or host the service somewhere that accepts WebSockets, then set
-`DEEPGRAM_STREAM_URL` (Supabase secret for `outbound-call`) to that `wss://` URL. Put
-`DEEPGRAM_API_KEY` in `services/deepgram-voice-agent/.env` (git-ignored; see `.env.example`).
+## Two entry points
 
-## Parity checklist
+| Command                         | Runs                 | Use                                                                          |
+| ------------------------------- | -------------------- | ---------------------------------------------------------------------------- |
+| `npm run voice-agent`           | `nalam_server.py`    | The NALAM deployment: authorised, clean teardown, limits                     |
+| `npm run voice-agent:reference` | `main.py` (original) | Parity comparison only. It has no authentication and leaks Deepgram sessions |
 
-| Reference feature                                                                                 | In NALAM                                                                                                | Verified                                               |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `main.py`, `config.json`, `pharmacy_functions.py`, `pyproject.toml`, `.python-version`, `uv.lock` | `services/deepgram-voice-agent/` (same file names)                                                      | Byte-identical (`cmp`)                                 |
-| Dependencies                                                                                      | `websockets==15.0.1`, `python-dotenv==1.1.1` (versions from `uv.lock`), Python 3.13                     | Installed in `.venv`, `main.py` compiles               |
-| `sts_connect()`: `wss://agent.deepgram.com/v1/agent/converse`, subprotocols `["token", key]`      | Unchanged                                                                                               | Unit test (patched `websockets.connect`)               |
-| Missing key raises `DEEPGRAM_API_KEY not found`                                                   | Unchanged                                                                                               | Test                                                   |
-| `Settings` message from `config.json` sent first                                                  | Unchanged                                                                                               | Test against a fake agent server                       |
-| Twilio receiver: inbound track only, 3200-byte (20x160) chunks, `start`/`connected`/`stop`        | Unchanged                                                                                               | Test                                                   |
-| Agent audio -> Twilio `media` events, raw mulaw, base64                                           | Unchanged                                                                                               | Test                                                   |
-| Barge-in: `UserStartedSpeaking` -> Twilio `clear`                                                 | Unchanged                                                                                               | Test                                                   |
-| Function calls: `FunctionCallRequest` -> `FunctionCallResponse`, unknown function, error path     | Unchanged                                                                                               | Test (valid, unknown, missing argument)                |
-| Pharmacy demo functions and in-memory orders                                                      | Unchanged                                                                                               | Test                                                   |
-| Server on `localhost:5000`                                                                        | Unchanged                                                                                               | Starts via `npm run voice-agent`; not run against live |
-| Real Twilio audio, real Deepgram audio, STT/TTS quality                                           | n/a                                                                                                     | **Not verified** (no credentials, see below)           |
-| `.env` with `DEEPGRAM_API_KEY`                                                                    | `services/deepgram-voice-agent/.env.example`; the reference's `.env` was not copied (its key was empty) | n/a                                                    |
-| `.idea/` IDE files, empty `README.md`, `__pycache__`                                              | Not copied (not functional); a real README was added                                                    | n/a                                                    |
+## Intentional deviations from the reference (all in `nalam_server.py`)
 
-NALAM additions that are **not** in the reference: `outbound-call` streams to `DEEPGRAM_STREAM_URL`;
-`npm run preflight` checks the Deepgram key and handshake; `npm run test:python` and a CI step run the
-parity tests. No Gemini component was removed: only the live stream URL was switched, and post-call
-analysis (`process-call`) still uses Gemini. The old `media-stream` function is simply no longer used by
-`outbound-call`.
+| #   | Reference behaviour                                                                                                              | NALAM behaviour                                                                                                                                                                                                                                                                                                                                                                              | Why                                                                                                                    |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1   | `asyncio.wait` waits for all three tasks; `sts_sender` never ends, so the Deepgram session stays open after the call (confirmed) | `FIRST_COMPLETED`; when Twilio stops or drops, Deepgram closes or fails, or the time limit hits, the other tasks are cancelled, the Deepgram socket is closed and the Twilio socket is closed. Deepgram connection failure also ends the call                                                                                                                                                | Leaked sessions use Deepgram's concurrency (45 on pay-as-you-go) and may bill until Deepgram closes them (max 2 hours) |
+| 2   | Accepts any WebSocket connection                                                                                                 | Opens a Deepgram session only after the Twilio `start` event carries a valid `streamToken`: HMAC-SHA256, bound to the call id, signed by `outbound-call` to expire after 10 minutes (the verifier rejects any token valid for more than 60 minutes), accepted once. Also checks the call id and `CA…` call SID formats, a 10 s wait for `start`, and a cap of 20 unauthenticated connections | The endpoint must be public for Twilio. Without this, anyone with the URL could start billable sessions                |
+| 3   | Authenticates to Deepgram with the `["token", key]` subprotocol                                                                  | Default is the `Authorization: Token <key>` header. `DEEPGRAM_AUTH_METHOD=subprotocol` runs the reference method unchanged                                                                                                                                                                                                                                                                   | See "Authentication findings"                                                                                          |
+| 4   | No limits, no health endpoint, prints every message including transcripts                                                        | `MAX_CONCURRENT_CALLS` (default 5), `CALL_TIME_LIMIT_SECONDS` (default 240), `/health`. The reference's own `print` calls are unchanged, so logs still contain conversation text                                                                                                                                                                                                             | Cost control and hosting. Logs must be treated as sensitive                                                            |
 
-## Test results (2026-11-23)
+Nothing else was changed: the Settings message, buffering, barge-in, function calls and audio passthrough are the
+reference's own functions.
 
-- Python parity tests against the unmodified `main.py`: 8 of 8 passed (`npm run test:python`).
-- Full NALAM verify results are in the final report of this change.
-- Live calls: **not run.** There are no Twilio or Deepgram credentials in this workspace.
+## Authentication findings (item 3)
 
-## Known behaviour of the reference (preserved, not fixed)
+- Deepgram's Voice Agent reference documents an `Authorization` header for this endpoint. The `["token", key]`
+  subprotocol is documented only for the Listen and Speak endpoints, as a way to authenticate from browsers.
+- A live probe on 2026-11-23 with a **fake** key returned the same `401 INVALID_AUTH` for no credentials, a fake
+  header key and a fake subprotocol key. So the probe could not show whether the subprotocol method works with a real key.
+- **Conclusion:** the documented header is the default. Whether the reference's subprotocol method still works is
+  unknown. `npm run preflight` with `--deepgram` (needs a real key) opens a session with each method and reports which
+  one passes; set `DEEPGRAM_AUTH_METHOD` to match. Not run yet.
 
-1. **The agent session is not closed when the call ends.** `asyncio.wait` waits for all three tasks and
-   `sts_sender` never finishes, so after Twilio's `stop` or a closed socket the Deepgram session stays open
-   (confirmed with the fake server: 1 session still open 2 s after `stop`). Deepgram's documented limit is a
-   2-hour session and 45 concurrent sessions on pay-as-you-go, so leftover sessions can use up concurrency and
-   may bill until Deepgram closes them. A characterisation test records this.
-2. **No authentication on the stream.** Anyone who knows the `wss://` URL can open a Deepgram session at your
-   expense. NALAM's signed-stream check is not applied because that would change the reference. Keep the URL
-   private and network-restrict the host until you decide how to handle this.
-3. **Message order differs from Deepgram's docs.** The reference sends `Settings` right after connecting, not
-   after `Welcome`, and may send audio before `SettingsApplied`. The docs say to wait for both.
-4. **Auth method.** The reference authenticates with the `["token", key]` subprotocol. Deepgram's docs
-   document an `Authorization` header for the Voice Agent endpoint, and describe the subprotocol only for
-   other endpoints. Whether the subprotocol works here needs a live test with a real key.
-5. **`agent.language` is deprecated** in Deepgram's current docs and is kept as in the reference.
-6. **Demo content.** `config.json` is a pharmacy demo that reads out drug information. It has none of NALAM's
-   safety rules and must not be used with real citizens. The NALAM public-health script is intentionally not
-   added yet.
+## Audio flow (item 4)
 
-## Trial-account streaming (Twilio)
+What the code does, and what was verified:
 
-Per Twilio's documentation, `<Stream>` (including `<Connect><Stream>`) and recording are on the list of verbs
-blocked for trial accounts; a blocked verb is replaced by a spoken "not available on trial accounts" message.
-This is from the docs; it was **not** tested here because there are no Twilio credentials. A live call through
-this pipeline therefore needs an upgraded Twilio account (see `docs/FIRST_CALL.md` for the checks).
+| Leg                 | Behaviour                                                                                                                                                                 | Verified                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Twilio -> service   | Twilio media events, mulaw 8 kHz, base64. Only the `inbound` track is used. The reference batches 20 frames of 160 bytes into 3200-byte chunks (400 ms) before sending    | Automated: 100 frames at 20 ms cadence arrive as 5 chunks, byte-exact and in order, unconverted |
+| service -> Deepgram | Raw mulaw binary frames, no conversion. `audio.input` is mulaw 8000                                                                                                       | Automated (fake Deepgram)                                                                       |
+| Deepgram -> service | Raw mulaw 8 kHz binary frames of any size (`audio.output` mulaw 8000, container none)                                                                                     | Automated (fake Deepgram)                                                                       |
+| service -> Twilio   | Each Deepgram frame becomes one `media` event, base64, no header bytes, in order. Twilio's docs say the audio "can be of any size" and must be mulaw 8000 without headers | Automated: chunks of 1, 80, 160 and 4000 bytes arrive in order and unchanged                    |
+| Barge-in            | `UserStartedSpeaking` -> Twilio `clear`                                                                                                                                   | Automated                                                                                       |
 
-## Language blocker for NALAM
+Limitations and unknowns:
 
-The reference uses `nova-3` for listening and `aura-2-thalia-en` for speaking. Per Deepgram's docs, Aura-2
-voices are English and Spanish only. Tamil speech needs Flux TTS, which Deepgram lists as Early Access, and
-Malayalam is not listed for speaking. Nova-3 lists Tamil, Hindi, Telugu, Malayalam, Kannada, Bengali and
-Marathi for listening. Changing the language is a later step; it would alter `config.json`.
+- **Up to 400 ms of added delay and dropped tail.** Caller audio waits for a full 3200-byte chunk. The remainder is
+  never flushed, so up to the last 400 ms of caller speech is lost when the call ends (characterised by a test).
+- **No playback tracking.** No `mark` events are used, so the service cannot tell when Twilio finished playing audio.
+- **Message order.** The reference sends `Settings` immediately and starts sending audio at once; Deepgram's docs say to
+  wait for `Welcome` and `SettingsApplied`. Whether Deepgram tolerates this was not tested live.
+- **Aura mulaw 8000.** Deepgram's docs confirm mulaw 8000/16000 for Flux TTS but I found no explicit statement for the
+  Aura voice in the reference config (`aura-2-thalia-en`).
+- **Not verified at all:** real audio quality, latency, echo, jitter, packet loss, or any live Twilio or Deepgram
+  behaviour.
+
+## Test status
+
+**Automated (simulated, no network, no credentials)** - `npm run test:python`, 33 tests:
+
+- 8 parity tests run the unmodified `main.py` against a fake Deepgram server and fake Twilio client.
+- 25 tests for `nalam_server.py`: token vectors shared with the TypeScript signer; 8 kinds of rejected connections that
+  never reach Deepgram; single-use tokens; start timeout; cleanup after Twilio stop, disconnect, abrupt drop, Deepgram
+  failure, Deepgram connection failure and time limit (sockets closed, no session task left); three sequential calls
+  each with a fresh session; a rejected attempt not blocking the next call; slot release after failure; concurrent
+  limit and release; both auth methods; audio ordering; `/health`.
+- Mid-call reconnection to Deepgram is **not implemented**: a dropped agent session ends the call cleanly. A new
+  agent session would lose the conversation, and the reference has no history replay. "Reconnection" in the tests means
+  new calls after ended, failed or rejected ones.
+
+**Real telephone calls: none run.** There are no Twilio or Deepgram credentials in this workspace, so nothing here
+proves live audio, live Deepgram authentication or live Twilio behaviour. Do not treat the pipeline as working until the
+manual checklist in [DEEPGRAM_HOSTING.md](DEEPGRAM_HOSTING.md) passes.
+
+## Twilio trial accounts
+
+Per Twilio's documentation, `<Stream>` (including `<Connect><Stream>`) and recording are blocked on trial accounts;
+a blocked verb is replaced by a spoken "not available on trial accounts" message. This comes from the docs and was not
+tested. The pipeline needs an upgraded Twilio account.
+
+## Other known behaviour
+
+- Twilio's docs say that when the server closes a `<Connect><Stream>`, Twilio runs the TwiML that follows it. NALAM's TwiML
+  has nothing after `<Connect>`, and I found no explicit statement of what happens then. Whether closing the socket hangs
+  up the call is unconfirmed; the `call-status` callback is what records the final call state.
+- `config.json` is the reference's pharmacy demo. It reads out drug information and has none of NALAM's safety rules. Do
+  not use it with real citizens. The NALAM public-health script is intentionally not added yet.
+- `agent.language` in `config.json` is deprecated in Deepgram's current docs and is kept as in the reference.

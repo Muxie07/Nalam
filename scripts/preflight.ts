@@ -57,6 +57,15 @@ function offlineChecks(): void {
   if (service) record('PASS', 'SUPABASE_SERVICE_ROLE_KEY', keyKind(service));
   else record('FAIL', 'SUPABASE_SERVICE_ROLE_KEY', 'missing');
 
+  const authMethod = env('DEEPGRAM_AUTH_METHOD') || 'header';
+  if (authMethod === 'header' || authMethod === 'subprotocol')
+    record(
+      'PASS',
+      'DEEPGRAM_AUTH_METHOD',
+      `${authMethod} (set it to the method that passes --deepgram)`,
+    );
+  else record('FAIL', 'DEEPGRAM_AUTH_METHOD', 'must be header or subprotocol');
+
   if (/^wss:\/\/.+/.test(env('DEEPGRAM_STREAM_URL')))
     record('PASS', 'DEEPGRAM_STREAM_URL', 'wss URL of the voice-agent service');
   else
@@ -84,16 +93,14 @@ function offlineChecks(): void {
   else record('FAIL', 'MOCK_MODE', 'must be exactly "false" for live calls');
 }
 
-async function checkDeepgram(): Promise<void> {
+async function checkDeepgramMethod(method: 'header' | 'subprotocol'): Promise<void> {
   const key = env('DEEPGRAM_API_KEY');
-  const name = 'Deepgram Voice Agent handshake';
-  if (!key) {
-    record('FAIL', name, 'no key');
-    return;
-  }
+  const name = `Deepgram Voice Agent handshake (${method} auth)`;
   await new Promise<void>((resolve) => {
-    // Same endpoint and ['token', key] subprotocol as the reference bridge.
-    const socket = new WebSocket(DEEPGRAM_AGENT_URL, ['token', key]);
+    const socket =
+      method === 'header'
+        ? new WebSocket(DEEPGRAM_AGENT_URL, { headers: { Authorization: `Token ${key}` } })
+        : new WebSocket(DEEPGRAM_AGENT_URL, ['token', key]);
     const timer = setTimeout(() => {
       record('FAIL', name, 'no SettingsApplied within 10 s');
       socket.terminate();
@@ -115,6 +122,11 @@ async function checkDeepgram(): Promise<void> {
         resolve();
       }
     });
+    socket.on('unexpected-response', (_request, response) => {
+      clearTimeout(timer);
+      record('FAIL', name, `HTTP ${response.statusCode}`);
+      resolve();
+    });
     socket.on('close', (code: number, reason: Buffer) => {
       clearTimeout(timer);
       if (!results.some((item) => item.name === name))
@@ -123,10 +135,20 @@ async function checkDeepgram(): Promise<void> {
     });
     socket.on('error', (error: Error) => {
       clearTimeout(timer);
-      record('FAIL', name, error.message);
+      if (!results.some((item) => item.name === name)) record('FAIL', name, error.message);
       resolve();
     });
   });
+}
+
+/** Opens a real Voice Agent session with each auth method so the working one is known. */
+async function checkDeepgram(): Promise<void> {
+  if (!env('DEEPGRAM_API_KEY')) {
+    record('FAIL', 'Deepgram Voice Agent handshake', 'no key');
+    return;
+  }
+  await checkDeepgramMethod('header');
+  await checkDeepgramMethod('subprotocol');
 }
 
 async function checkSupabase(): Promise<void> {

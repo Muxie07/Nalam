@@ -29,17 +29,29 @@ import main  # noqa: E402  (the unmodified reference)
 class FakeDeepgram:
     """Stand-in for wss://agent.deepgram.com/v1/agent/converse."""
 
-    def __init__(self, function_calls=None, user_started_speaking=False):
+    def __init__(
+        self,
+        function_calls=None,
+        user_started_speaking=False,
+        agent_audio=None,
+        drop_after_settings=False,
+    ):
         self.function_calls = function_calls or []
         self.user_started_speaking = user_started_speaking
+        self.agent_audio = agent_audio if agent_audio is not None else [b"\xff" * 400]
+        self.drop_after_settings = drop_after_settings
         self.text = []
         self.binary = []
         self.subprotocols = []
+        self.auth_headers = []
+        self.connections_total = 0
         self.server = None
         self.url = None
 
     async def handler(self, ws):
+        self.connections_total += 1
         self.subprotocols.append(ws.subprotocol)
+        self.auth_headers.append(ws.request.headers.get("Authorization"))
         await ws.send(json.dumps({"type": "Welcome", "request_id": "mock"}))
         async for message in ws:
             if isinstance(message, bytes):
@@ -49,7 +61,11 @@ class FakeDeepgram:
             self.text.append(decoded)
             if decoded.get("type") == "Settings":
                 await ws.send(json.dumps({"type": "SettingsApplied"}))
-                await ws.send(b"\xff" * 400)  # raw mulaw audio, as Deepgram sends it
+                for chunk in self.agent_audio:  # raw mulaw audio, as Deepgram sends it
+                    await ws.send(chunk)
+                if self.drop_after_settings:
+                    await ws.close(1011, "simulated agent failure")
+                    return
                 if self.user_started_speaking:
                     await ws.send(json.dumps({"type": "UserStartedSpeaking"}))
                 for call in self.function_calls:
@@ -59,8 +75,12 @@ class FakeDeepgram:
                     }))
 
     async def start(self):
+        def select_subprotocol(connection, offered):
+            # Accept both auth styles: the ["token", key] subprotocol or none (header auth).
+            return "token" if "token" in offered else None
+
         self.server = await websockets.serve(
-            self.handler, "127.0.0.1", 0, subprotocols=["token"]
+            self.handler, "127.0.0.1", 0, select_subprotocol=select_subprotocol
         )
         port = self.server.sockets[0].getsockname()[1]
         self.url = f"ws://127.0.0.1:{port}"
