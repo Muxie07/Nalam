@@ -10,7 +10,7 @@ import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import { WebSocket } from 'ws';
 import { isValidGeminiApiKey } from '../supabase/functions/_shared/env.ts';
-import { DEEPGRAM_AGENT_CONFIG } from '../supabase/functions/_shared/deepgram-agent-config.ts';
+import { readFileSync } from 'node:fs';
 import { isE164 } from '../supabase/functions/_shared/telephony.ts';
 
 type Level = 'PASS' | 'WARN' | 'FAIL';
@@ -23,6 +23,8 @@ const args = new Set(process.argv.slice(2));
 const all = args.has('--all');
 
 const DEEPGRAM_AGENT_URL = 'wss://agent.deepgram.com/v1/agent/converse';
+/** The reference Settings message, read from the unmodified reference config.json. */
+const agentConfig = () => readFileSync('services/deepgram-voice-agent/config.json', 'utf-8');
 
 function keyKind(key: string): string {
   if (key.startsWith('sb_secret_')) return 'sb_secret key';
@@ -54,6 +56,15 @@ function offlineChecks(): void {
   const service = env('SUPABASE_SERVICE_ROLE_KEY');
   if (service) record('PASS', 'SUPABASE_SERVICE_ROLE_KEY', keyKind(service));
   else record('FAIL', 'SUPABASE_SERVICE_ROLE_KEY', 'missing');
+
+  if (/^wss:\/\/.+/.test(env('DEEPGRAM_STREAM_URL')))
+    record('PASS', 'DEEPGRAM_STREAM_URL', 'wss URL of the voice-agent service');
+  else
+    record(
+      'FAIL',
+      'DEEPGRAM_STREAM_URL',
+      'must be the public wss:// URL of services/deepgram-voice-agent',
+    );
 
   if (/^https:\/\/.+\/functions\/v1$/.test(env('PUBLIC_BASE_URL')))
     record('PASS', 'PUBLIC_BASE_URL', 'https, ends with /functions/v1, no trailing slash');
@@ -88,7 +99,7 @@ async function checkDeepgram(): Promise<void> {
       socket.terminate();
       resolve();
     }, 10_000);
-    socket.on('open', () => socket.send(JSON.stringify(DEEPGRAM_AGENT_CONFIG)));
+    socket.on('open', () => socket.send(agentConfig()));
     socket.on('message', (data: Buffer, isBinary: boolean) => {
       if (isBinary) return;
       const text = data.toString();
