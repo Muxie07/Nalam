@@ -4,6 +4,9 @@
 [functions.media-stream]
 verify_jwt = false
 
+[functions.deepgram-stream]
+verify_jwt = false
+
 [functions.get-advisory]
 verify_jwt = false
 
