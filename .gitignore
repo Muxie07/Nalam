@@ -12,3 +12,9 @@ test-results/
 .supabase/
 supabase/.temp/
 supabase/.branches/
+
+# Python voice-agent service
+__pycache__/
+*.py[oc]
+.venv
+services/deepgram-voice-agent/.venv/
