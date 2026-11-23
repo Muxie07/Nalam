@@ -13,12 +13,16 @@ py -3.13 -m venv .venv
 .venv\Scripts\python -m pip install websockets==15.0.1 python-dotenv==1.1.1
 copy .env.example .env   # then add DEEPGRAM_API_KEY
 
-# run (from the repo root)
+# run the NALAM entry point (from the repo root; needs STREAM_SIGNING_SECRET in .env)
 npm run voice-agent
+
+# run the original reference, unmodified (parity comparison only; no auth, leaks sessions)
+npm run voice-agent:reference
 
 # tests (from the repo root)
 npm run test:python
 ```
 
-Do not edit the reference files; the tests in `tests/` check parity against them. See
+`nalam_server.py` imports the reference and adds NALAM's security, lifecycle and limits as documented
+deviations. Do not edit the reference files; the tests in `tests/` check parity against them. See
 `docs/DEEPGRAM_PIPELINE.md` for the parity checklist, known behaviour and blockers.

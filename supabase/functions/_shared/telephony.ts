@@ -73,11 +73,19 @@ export function xmlEscape(value: string): string {
     .replaceAll("'", '&apos;');
 }
 
-export function buildStreamTwiML(streamUrl: string, callId: string, signature: string): string {
+export function buildStreamTwiML(
+  streamUrl: string,
+  callId: string,
+  signature: string,
+  streamToken?: string,
+): string {
   const url = xmlEscape(streamUrl);
   const id = xmlEscape(callId);
   const sig = xmlEscape(signature);
-  return `<Response><Connect><Stream url="${url}"><Parameter name="callId" value="${id}"/><Parameter name="signature" value="${sig}"/></Stream></Connect></Response>`;
+  const token = streamToken
+    ? `<Parameter name="streamToken" value="${xmlEscape(streamToken)}"/>`
+    : '';
+  return `<Response><Connect><Stream url="${url}"><Parameter name="callId" value="${id}"/><Parameter name="signature" value="${sig}"/>${token}</Stream></Connect></Response>`;
 }
 
 export async function verifyTwilioSignature(

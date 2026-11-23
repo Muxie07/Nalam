@@ -17,8 +17,9 @@
     "test:trial-db": "tsx scripts/test-trial-gather-db.ts",
     "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test:unit && npm run test:integration && npm run test:python && npm run test:e2e && npm run build",
     "preflight": "tsx --env-file=.env scripts/preflight.ts",
-    "voice-agent": "node scripts/py.mjs main.py",
-    "test:python": "node scripts/py.mjs -m unittest discover -s tests"
+    "voice-agent": "node scripts/py.mjs nalam_server.py",
+    "test:python": "node scripts/py.mjs -m unittest discover -s tests",
+    "voice-agent:reference": "node scripts/py.mjs main.py"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

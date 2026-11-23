@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { isValidGeminiApiKey, positiveInteger } from '../../supabase/functions/_shared/env';
 import { buildModelSetup, modelSocketUrl } from '../../supabase/functions/_shared/relay-core';
-import { signStreamCall, verifyStreamCall } from '../../supabase/functions/_shared/security';
+import {
+  signStreamCall,
+  signStreamToken,
+  verifyStreamCall,
+} from '../../supabase/functions/_shared/security';
 
 describe('relay setup and credential guards', () => {
   it('accepts opaque Gemini key types and rejects clearly malformed values', () => {
@@ -92,5 +96,29 @@ describe('signed stream parameters', () => {
     expect(await verifyStreamCall('another-call', signature, 'platform-secret')).toBe(false);
     expect(await verifyStreamCall('call-id', signature, 'wrong-secret')).toBe(false);
     expect(await verifyStreamCall('', signature, 'platform-secret')).toBe(false);
+  });
+});
+
+describe('Deepgram stream tokens', () => {
+  it('matches the Python verifier test vector (shared with test_nalam_server.py)', async () => {
+    const token = await signStreamToken(
+      '123e4567-e89b-42d3-a456-426614174000',
+      'test-secret',
+      600,
+      1_700_000_000_000,
+    );
+    expect(token).toBe(
+      '1700000600.a80460d11e3cfdb6b4479cd911d343b231cc7b7b82ff879f397a8b6666f7bee4',
+    );
+  });
+
+  it('is bound to the call and rejects unusable inputs', async () => {
+    const a = await signStreamToken('call-a', 'secret', 60, 0);
+    const b = await signStreamToken('call-b', 'secret', 60, 0);
+    expect(a).not.toBe(b);
+    await expect(signStreamToken('call-a', '', 60)).rejects.toThrow();
+    await expect(signStreamToken('', 'secret', 60)).rejects.toThrow();
+    await expect(signStreamToken('call-a', 'secret', 0)).rejects.toThrow(RangeError);
+    await expect(signStreamToken('call-a', 'secret', 7200)).rejects.toThrow(RangeError);
   });
 });

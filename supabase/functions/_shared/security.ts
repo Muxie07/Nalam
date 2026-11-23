@@ -28,3 +28,34 @@ export async function verifyStreamCall(
   }
   return mismatch === 0;
 }
+
+/**
+ * Short-lived, call-bound token for the Deepgram stream service (services/deepgram-voice-agent).
+ * Format: `<expiresEpochSeconds>.<hmacSha256Hex>` over `deepgram-stream:<callId>:<expires>`.
+ * The Python service verifies the same format (nalam_server.check_stream_token) and accepts each
+ * token once.
+ */
+export async function signStreamToken(
+  callId: string,
+  secret: string,
+  ttlSeconds: number,
+  nowMs = Date.now(),
+): Promise<string> {
+  if (!secret || !callId) throw new Error('A call id and signing secret are required.');
+  if (!Number.isInteger(ttlSeconds) || ttlSeconds < 1 || ttlSeconds > 3600)
+    throw new RangeError('ttlSeconds must be between 1 and 3600.');
+  const expires = Math.floor(nowMs / 1000) + ttlSeconds;
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const mac = await crypto.subtle.sign(
+    'HMAC',
+    key,
+    new TextEncoder().encode(`deepgram-stream:${callId}:${expires}`),
+  );
+  return `${expires}.${toHex(mac)}`;
+}
