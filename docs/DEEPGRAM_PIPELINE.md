@@ -56,9 +56,14 @@ reference's own functions.
   subprotocol is documented only for the Listen and Speak endpoints, as a way to authenticate from browsers.
 - A live probe on 2026-11-23 with a **fake** key returned the same `401 INVALID_AUTH` for no credentials, a fake
   header key and a fake subprotocol key. So the probe could not show whether the subprotocol method works with a real key.
-- **Conclusion:** the documented header is the default. Whether the reference's subprotocol method still works is
-  unknown. `npm run preflight` with `--deepgram` (needs a real key) opens a session with each method and reports which
-  one passes; set `DEEPGRAM_AUTH_METHOD` to match. Not run yet.
+- **Live result (2026-11-23, real key):** `npx tsx --env-file=services/deepgram-voice-agent/.env scripts/preflight.ts --deepgram`
+  opened a real Voice Agent session with **each** method and got `SettingsApplied` both times, using the reference
+  `config.json` unchanged. So both the documented header and the reference's `["token", key]` subprotocol work today.
+  This was a handshake only: no audio was sent and no phone call was made.
+- **Decision:** the documented header stays the default (it is what Deepgram documents for this endpoint, so it is the less
+  likely to be withdrawn); `DEEPGRAM_AUTH_METHOD=subprotocol` keeps the reference method. Both are covered by tests.
+- Side finding: the server accepted the reference Settings message as written, including the deprecated `agent.language`
+  and `aura-2-thalia-en` with mulaw 8000 output. That shows the settings are valid today; it does not show how the audio sounds.
 
 ## Audio flow (item 4)
 
@@ -79,8 +84,8 @@ Limitations and unknowns:
 - **No playback tracking.** No `mark` events are used, so the service cannot tell when Twilio finished playing audio.
 - **Message order.** The reference sends `Settings` immediately and starts sending audio at once; Deepgram's docs say to
   wait for `Welcome` and `SettingsApplied`. Whether Deepgram tolerates this was not tested live.
-- **Aura mulaw 8000.** Deepgram's docs confirm mulaw 8000/16000 for Flux TTS but I found no explicit statement for the
-  Aura voice in the reference config (`aura-2-thalia-en`).
+- **Aura mulaw 8000.** The docs confirm mulaw 8000/16000 for Flux TTS but not explicitly for Aura. Deepgram did accept the
+  reference settings (`aura-2-thalia-en`, mulaw 8000) on 2026-11-23; actual playback quality is untested.
 - **Not verified at all:** real audio quality, latency, echo, jitter, packet loss, or any live Twilio or Deepgram
   behaviour.
 
