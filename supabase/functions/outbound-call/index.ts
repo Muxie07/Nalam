@@ -79,7 +79,8 @@ serveEdge(async (request) => {
     return jsonResponse({ error: 'telephony_configuration_incomplete' }, 503, request);
 
   const base = publicBase.replace(/\/$/, '');
-  const streamUrl = `${base.replace(/^https:/, 'wss:')}/media-stream`;
+  // Live audio runs through the Deepgram Voice Agent bridge (see deepgram-stream).
+  const streamUrl = `${base.replace(/^https:/, 'wss:')}/deepgram-stream`;
   const statusUrl = `${base}/call-status`;
   const settings = await db.selectOne<
     { voice: string; call_time_limit_seconds: number } & Record<string, unknown>

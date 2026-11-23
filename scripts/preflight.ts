@@ -3,14 +3,14 @@
  * prints secret values.
  *
  *   npx tsx --env-file=.env scripts/preflight.ts              # offline checks only
- *   npx tsx --env-file=.env scripts/preflight.ts --all        # plus Gemini, Supabase, Twilio
- *   flags: --gemini  --supabase  --twilio
+ *   npx tsx --env-file=.env scripts/preflight.ts --all        # plus Deepgram, Supabase, Twilio
+ *   flags: --deepgram  --supabase  --twilio
  */
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import { WebSocket } from 'ws';
 import { isValidGeminiApiKey } from '../supabase/functions/_shared/env.ts';
-import { buildModelSetup, modelSocketUrl } from '../supabase/functions/_shared/relay-core.ts';
+import { DEEPGRAM_AGENT_CONFIG } from '../supabase/functions/_shared/deepgram-agent-config.ts';
 import { isE164 } from '../supabase/functions/_shared/telephony.ts';
 
 type Level = 'PASS' | 'WARN' | 'FAIL';
@@ -22,25 +22,7 @@ const env = (name: string): string => process.env[name]?.trim() ?? '';
 const args = new Set(process.argv.slice(2));
 const all = args.has('--all');
 
-const DOCUMENTED_SETUP_FIELDS = new Set([
-  'model',
-  'generationConfig',
-  'systemInstruction',
-  'tools',
-  'realtimeInputConfig',
-  'sessionResumption',
-  'contextWindowCompression',
-  'inputAudioTranscription',
-  'outputAudioTranscription',
-  'proactivity',
-  'historyConfig',
-  'labels',
-]);
-const ENDPOINT =
-  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
-const modelName = () => env('GEMINI_MODEL') || 'gemini-3.8-live';
-const testSetup = () =>
-  buildModelSetup({ callId: 'preflight', name: 'Test', voice: 'Aoede' }, modelName());
+const DEEPGRAM_AGENT_URL = 'wss://agent.deepgram.com/v1/agent/converse';
 
 function keyKind(key: string): string {
   if (key.startsWith('sb_secret_')) return 'sb_secret key';
@@ -50,11 +32,11 @@ function keyKind(key: string): string {
 
 function offlineChecks(): void {
   if (isValidGeminiApiKey(env('GEMINI_API_KEY')))
-    record('PASS', 'GEMINI_API_KEY', 'present, plausible format');
-  else record('FAIL', 'GEMINI_API_KEY', 'missing or malformed');
+    record('PASS', 'GEMINI_API_KEY', 'present (post-call analysis only)');
+  else record('WARN', 'GEMINI_API_KEY', 'missing: post-call analysis will be unavailable');
 
-  if (env('GEMINI_MODEL')) record('PASS', 'GEMINI_MODEL', env('GEMINI_MODEL'));
-  else record('WARN', 'GEMINI_MODEL', 'unset; the relay falls back to its built-in default');
+  if (env('DEEPGRAM_API_KEY').length >= 16) record('PASS', 'DEEPGRAM_API_KEY', 'present');
+  else record('FAIL', 'DEEPGRAM_API_KEY', 'missing (the live call bridge needs it)');
 
   const secret = env('STREAM_SIGNING_SECRET');
   if (!secret)
@@ -89,35 +71,38 @@ function offlineChecks(): void {
 
   if (env('MOCK_MODE') === 'false') record('PASS', 'MOCK_MODE', 'false (live)');
   else record('FAIL', 'MOCK_MODE', 'must be exactly "false" for live calls');
-
-  const setup = testSetup() as { setup: Record<string, unknown> };
-  const unknown = Object.keys(setup.setup).filter((key) => !DOCUMENTED_SETUP_FIELDS.has(key));
-  if (unknown.length) record('FAIL', 'setup message fields', `undocumented: ${unknown.join(', ')}`);
-  else record('PASS', 'setup message fields', 'all documented');
 }
 
-async function checkGemini(): Promise<void> {
-  const key = env('GEMINI_API_KEY');
-  if (!isValidGeminiApiKey(key)) {
-    record('FAIL', 'Gemini Live handshake', 'no usable key');
+async function checkDeepgram(): Promise<void> {
+  const key = env('DEEPGRAM_API_KEY');
+  const name = 'Deepgram Voice Agent handshake';
+  if (!key) {
+    record('FAIL', name, 'no key');
     return;
   }
-  const name = 'Gemini Live handshake';
   await new Promise<void>((resolve) => {
-    const socket = new WebSocket(modelSocketUrl(ENDPOINT, key));
+    // Same endpoint and ['token', key] subprotocol as the reference bridge.
+    const socket = new WebSocket(DEEPGRAM_AGENT_URL, ['token', key]);
     const timer = setTimeout(() => {
-      record('FAIL', name, 'no setupComplete within 10 s');
+      record('FAIL', name, 'no SettingsApplied within 10 s');
       socket.terminate();
       resolve();
     }, 10_000);
-    socket.on('open', () => socket.send(JSON.stringify(testSetup())));
-    socket.on('message', (data: Buffer) => {
-      clearTimeout(timer);
+    socket.on('open', () => socket.send(JSON.stringify(DEEPGRAM_AGENT_CONFIG)));
+    socket.on('message', (data: Buffer, isBinary: boolean) => {
+      if (isBinary) return;
       const text = data.toString();
-      if (text.includes('setupComplete')) record('PASS', name, 'setupComplete received');
-      else record('FAIL', name, `unexpected first message: ${text.slice(0, 200)}`);
-      socket.close();
-      resolve();
+      if (text.includes('"SettingsApplied"')) {
+        clearTimeout(timer);
+        record('PASS', name, 'SettingsApplied received with the reference Settings message');
+        socket.close();
+        resolve();
+      } else if (text.includes('"Error"')) {
+        clearTimeout(timer);
+        record('FAIL', name, text.slice(0, 300));
+        socket.close();
+        resolve();
+      }
     });
     socket.on('close', (code: number, reason: Buffer) => {
       clearTimeout(timer);
@@ -207,7 +192,7 @@ async function checkTwilio(): Promise<void> {
 }
 
 offlineChecks();
-if (all || args.has('--gemini')) await checkGemini();
+if (all || args.has('--deepgram')) await checkDeepgram();
 if (all || args.has('--supabase')) await checkSupabase();
 if (all || args.has('--twilio')) await checkTwilio();
 
