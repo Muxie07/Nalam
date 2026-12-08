@@ -73,6 +73,11 @@ export interface PhoneBridgeOptions {
   intro?: { clip: Uint8Array; text: string; next: (recipientName?: string) => string };
   /** Passes only the caller's close voice, not the TV or street behind them. On by default. */
   noiseGate?: boolean;
+  /**
+   * Optional noise removal (RNNoise, see denoiser.ts), created once per call. It cleans 16 kHz
+   * caller audio before the noise gate. Off unless given: too costly for Supabase Edge.
+   */
+  createDenoiser?: () => { clean(pcm: Uint8Array): Uint8Array; close(): void };
 }
 
 interface TwilioMessage {
@@ -114,6 +119,7 @@ export function handlePhoneStream(
 
   // One gate per call: it learns this caller's background.
   const noiseGate = options.noiseGate === false ? undefined : new NoiseGate();
+  const denoiser = options.createDenoiser?.();
   let batch: Uint8Array[] = [];
   /** Caller audio heard after the opening but before the voice model is ready (about 6 s). */
   let early: Uint8Array[] = [];
@@ -196,6 +202,9 @@ export function handlePhoneStream(
   const done = new Promise<void>((resolve) => {
     finishDone = resolve;
   });
+  // Frees the noise remover's memory once the call is over, whichever way it ended.
+  void done.then(() => denoiser?.close());
+  if (denoiser) gate('info', 'phone.denoise', 'started');
 
   const toTwilio = (message: Record<string, unknown>) => {
     if (twilio.readyState === OPEN) twilio.send(JSON.stringify({ ...message, streamSid }));
@@ -358,7 +367,8 @@ export function handlePhoneStream(
       void start({ ...message.start, streamSid });
     } else if (message.event === 'media' && message.media?.payload && (running || greeted)) {
       // The engine drops audio until the model is ready, so nothing stale is replayed.
-      const pcm = convertTwilioAudio(decodeBase64(message.media.payload));
+      const raw = convertTwilioAudio(decodeBase64(message.media.payload));
+      const pcm = denoiser ? denoiser.clean(raw) : raw;
       const gated = noiseGate ? noiseGate.process(pcm, Date.now() < agentPlaysUntil) : pcm;
       // The model must not hear the "hello" that the recorded introduction already answers.
       const muted = hearHello(pcm);
