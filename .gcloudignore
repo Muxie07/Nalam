@@ -1,0 +1,10 @@
+# Upload only what the phone-relay container needs (see Dockerfile, docs/CLOUD_RUN.md).
+/*
+!Dockerfile
+!.dockerignore
+!supabase/
+/supabase/*
+!/supabase/functions/
+/supabase/functions/*
+!/supabase/functions/_shared/
+!/supabase/functions/phone-stream/
