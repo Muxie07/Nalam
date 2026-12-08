@@ -1,0 +1,11 @@
+disease,year,cases,deaths,source_file
+japanese_encephalitis,2012,33,5,raw/tn-dph/dph-je.html.snapshot
+japanese_encephalitis,2013,33,0,raw/tn-dph/dph-je.html.snapshot
+japanese_encephalitis,2014,36,3,raw/tn-dph/dph-je.html.snapshot
+japanese_encephalitis,2015,53,0,raw/tn-dph/dph-je.html.snapshot
+japanese_encephalitis,2016,51,0,raw/tn-dph/dph-je.html.snapshot
+japanese_encephalitis,2017,127,2,raw/tn-dph/dph-je.html.snapshot
+japanese_encephalitis,2018,147,0,raw/tn-dph/dph-je.html.snapshot
+japanese_encephalitis,2019,231,1,raw/tn-dph/dph-je.html.snapshot
+japanese_encephalitis,2020,47,1,raw/tn-dph/dph-je.html.snapshot
+japanese_encephalitis,2021 (Dec' 2021),38,2,raw/tn-dph/dph-je.html.snapshot

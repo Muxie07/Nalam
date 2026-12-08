@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nalam.example/schemas/public-health-advisory.json",
+  "title": "NALAM verified public-health advisory",
+  "description": "DRAFT. One official advisory for one area. NALAM may say a disease is spreading in an area ONLY when an advisory matching that exact area is verified, current (valid on the call date) and not marked sample. Otherwise it gives general prevention and says there is no special alert. Extends the existing `advisories` table (scope, scope_value, disease names, severity, key_symptoms_ta, prevention_ta, issued_on, valid_until, source_url, is_sample).",
+  "type": "object",
+  "required": [
+    "advisory_id",
+    "geography",
+    "health_concern",
+    "issuing_authority",
+    "publication_date",
+    "valid_from",
+    "valid_until",
+    "verification",
+    "prevention_ta"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "advisory_id": { "type": "string" },
+    "geography": {
+      "type": "object",
+      "required": ["scope", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "scope": { "enum": ["state", "district", "ward", "pincode"] },
+        "value": {
+          "type": "string",
+          "description": "Exact key; matched exactly, never fuzzily. Use the official English spelling, e.g. 'Chennai'."
+        },
+        "state": { "type": "string", "default": "Tamil Nadu" }
+      }
+    },
+    "health_concern": {
+      "type": "object",
+      "required": ["name_en", "name_ta", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "name_en": { "type": "string" },
+        "name_ta": { "type": "string", "description": "Everyday Tamil name as people say it." },
+        "kind": {
+          "enum": [
+            "outbreak",
+            "seasonal_alert",
+            "water_quality",
+            "heat",
+            "vaccination_drive",
+            "general"
+          ]
+        },
+        "icd10": { "type": ["string", "null"] }
+      }
+    },
+    "severity": { "enum": ["info", "watch", "alert"] },
+    "issuing_authority": {
+      "type": "object",
+      "required": ["name", "level"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "e.g. Directorate of Public Health and Preventive Medicine, Tamil Nadu; Greater Chennai Corporation; NCDC; NCVBDC; MoHFW."
+        },
+        "level": { "enum": ["national", "state", "district", "municipal"] },
+        "document_reference": {
+          "type": "string",
+          "description": "Order, circular or press-release number."
+        }
+      }
+    },
+    "source_url": { "type": "string", "format": "uri" },
+    "publication_date": { "type": "string", "format": "date" },
+    "valid_from": { "type": "string", "format": "date" },
+    "valid_until": {
+      "type": "string",
+      "format": "date",
+      "description": "Required. Expired advisories are never spoken."
+    },
+    "review_by": { "type": "string", "format": "date" },
+    "verification": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["verified", "pending", "rejected", "sample"] },
+        "verified_by": {
+          "type": "string",
+          "description": "Name and role of the official who checked it against the source."
+        },
+        "verified_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "key_symptoms_ta": {
+      "type": "string",
+      "description": "Symptoms to ask about first, in everyday Tamil. Used to order questions, never to diagnose."
+    },
+    "prevention_ta": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": { "type": "string", "maxLength": 160 },
+      "description": "Short spoken sentences, copied from or approved against the source."
+    },
+    "spoken_summary_ta": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "Optional approved one-sentence announcement."
+    },
+    "case_counts": {
+      "not": {},
+      "description": "Deliberately forbidden: NALAM never states case numbers."
+    }
+  },
+  "examples": [
+    {
+      "advisory_id": "SAMPLE-CHN-DENGUE-0001",
+      "geography": { "scope": "district", "value": "Chennai", "state": "Tamil Nadu" },
+      "health_concern": {
+        "name_en": "Dengue",
+        "name_ta": "டெங்கு",
+        "kind": "seasonal_alert",
+        "icd10": "A90"
+      },
+      "severity": "watch",
+      "issuing_authority": { "name": "SAMPLE ONLY - not a real advisory", "level": "district" },
+      "source_url": "https://example.invalid/sample",
+      "publication_date": "2026-11-01",
+      "valid_from": "2026-11-01",
+      "valid_until": "2026-12-31",
+      "verification": { "status": "sample" },
+      "key_symptoms_ta": "காய்ச்சல், கண்ணுக்குப் பின்னாடி வலி, உடம்பு வலி, தடிப்பு",
+      "prevention_ta": [
+        "வீட்ல தண்ணி தேங்குற பாத்திரம், டயர், பூந்தொட்டி எல்லாம் வாரம் ஒருமுறை காலி பண்ணுங்க.",
+        "தண்ணி சேமிக்கிற டிரம்ம மூடி வையுங்க.",
+        "பகல்லயும் கொசு கடிக்காம முழுக்கை சட்டை போடுங்க."
+      ]
+    }
+  ]
+}

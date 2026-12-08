@@ -1,22 +1,31 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   isWithinCallingHours,
   parseCallingWindow,
 } from '../../../supabase/functions/_shared/telephony';
 import { parseCsvRows, takeBatch, validateContactsCsv } from '../../../src/domain/data';
+import { buildMonitoringRows, type MonitoringSymptom, sampleMonitoringRows } from './monitoring';
+import ReportsPage from './ReportsPage';
 import VoiceTestPage from './VoiceTestPage';
+import WebVoicePage from './WebVoicePage';
+
+// Loaded on demand: it brings the map library.
+const HospitalDirectoryPage = lazy(() => import('./HospitalDirectoryPage'));
 
 type Page =
   | 'overview'
   | 'contacts'
   | 'calls'
+  | 'reports'
   | 'urgent'
   | 'advisories'
   | 'facilities'
+  | 'hospitals'
   | 'surveillance'
   | 'settings'
-  | 'voice-test';
+  | 'voice-test'
+  | 'web-voice';
 type Contact = {
   id: string;
   name: string;
@@ -86,11 +95,7 @@ type Cluster = {
   window_start: string;
   window_end: string;
 };
-type Symptom = {
-  call_id: string;
-  anyone_with_fever: boolean;
-  affected_people: Array<{ symptoms?: string[] }>;
-};
+type Symptom = MonitoringSymptom;
 type Report = {
   call_id: string;
   transcript: string | null;
@@ -101,6 +106,11 @@ type Report = {
 };
 
 const mockMode = import.meta.env.VITE_MOCK_MODE !== 'false';
+// Phone calling is inactive by default: campaigns are simulated and no provider is contacted.
+const telephonyEnabled = !mockMode && import.meta.env.VITE_TELEPHONY_ENABLED === 'true';
+// The older Gemini voice test page is kept but hidden; the browser voice demo (Voice demo page)
+// uses Gemini Live by default, with Deepgram as the fallback.
+const geminiVoiceTestEnabled = import.meta.env.VITE_GEMINI_VOICE_TEST === 'true';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL ?? '';
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY ?? '';
 const supabase: SupabaseClient | null =
@@ -109,34 +119,43 @@ const pages: Page[] = [
   'overview',
   'contacts',
   'calls',
+  'reports',
   'urgent',
   'advisories',
   'facilities',
+  'hospitals',
   'surveillance',
   'settings',
   'voice-test',
+  'web-voice',
 ];
 const labels: Record<Page, [string, string]> = {
   overview: ['Overview', 'கண்ணோட்டம்'],
   contacts: ['Contacts', 'தொடர்புகள்'],
   calls: ['Calls & campaigns', 'அழைப்புகள்'],
+  reports: ['Reports', 'அறிக்கைகள்'],
   urgent: ['Urgent queue', 'அவசர வரிசை'],
   advisories: ['Advisories', 'ஆலோசனைகள்'],
   facilities: ['Facilities', 'மருத்துவ நிலையங்கள்'],
+  hospitals: ['Hospital directory', 'மருத்துவமனை பட்டியல்'],
   surveillance: ['Surveillance', 'கண்காணிப்பு'],
   settings: ['Settings', 'அமைப்புகள்'],
   'voice-test': ['Voice test', 'குரல் சோதனை'],
+  'web-voice': ['Voice demo', 'குரல் டெமோ'],
 };
 const symbols: Record<Page, string> = {
   overview: '⌂',
   contacts: '♧',
   calls: '◷',
+  reports: '▦',
   urgent: '⚑',
   advisories: '＋',
   facilities: '⌖',
+  hospitals: '✚',
   surveillance: '◉',
   settings: '⚙',
   'voice-test': '♫',
+  'web-voice': '◎',
 };
 const text = (ta: boolean, en: string, tamil: string) => (ta ? tamil : en);
 const indiaTime = () =>
@@ -156,6 +175,13 @@ const withinCallWindow = () => isWithinCallingHours(new Date(), callingWindow);
 const localId = () =>
   globalThis.crypto?.randomUUID?.() ?? `demo-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
+/** Access token for the browser voice relay. Demo mode has no real session. */
+async function webVoiceAccessToken(): Promise<string | null> {
+  if (mockMode) return 'mock-session';
+  const session = await supabase?.auth.getSession();
+  return session?.data.session?.access_token ?? null;
+}
+
 export default function App() {
   const [userId, setUserId] = useState<string | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
@@ -168,6 +194,8 @@ export default function App() {
   const [isTamil, setIsTamil] = useState(false);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [calls, setCalls] = useState<Call[]>([]);
+  // Campaign simulations live only in this tab, apart from telephone records and statistics.
+  const [simulations, setSimulations] = useState<Call[]>([]);
   const [symptoms, setSymptoms] = useState<Symptom[]>([]);
   const [reports, setReports] = useState<Report[]>([]);
   const [advisories, setAdvisories] = useState<Advisory[]>([]);
@@ -276,6 +304,14 @@ export default function App() {
   useEffect(() => {
     if (loggedIn && !mockMode) void refresh();
   }, [loggedIn, refresh]);
+  // Calls end and save their records after the page was loaded: keep the call pages current.
+  const watching = page === 'calls' || page === 'reports' || Boolean(selectedCall);
+  useEffect(() => {
+    if (!loggedIn || mockMode || !watching) return;
+    void refresh();
+    const timer = setInterval(() => void refresh(), 10_000);
+    return () => clearInterval(timer);
+  }, [loggedIn, refresh, watching]);
   useEffect(() => {
     if (!loggedIn || mockMode || !supabase || !userId) return;
     const channel = supabase
@@ -301,6 +337,14 @@ export default function App() {
       )
     : 0;
   const openUrgent = urgentFlags.filter((flag) => !flag.acknowledged_at).length;
+  const monitoring = useMemo(
+    // Demo mode has no database: it shows clearly marked SAMPLE rows instead.
+    () =>
+      mockMode
+        ? sampleMonitoringRows()
+        : buildMonitoringRows(calls, symptoms, urgentFlags, reports),
+    [calls, symptoms, urgentFlags, reports],
+  );
   const reportForCall = selectedCall
     ? reports.find((report) => report.call_id === selectedCall.id)
     : undefined;
@@ -337,6 +381,7 @@ export default function App() {
     setIsAdmin(false);
     setUserId(null);
     setSelectedCall(null);
+    setSimulations([]);
     setPage('overview');
   }
 
@@ -495,14 +540,14 @@ export default function App() {
     const remainingNote = remaining.length
       ? ` ${remaining.length} more contact(s) stay selected; start again after these finish.`
       : '';
-    if (!mockMode && !withinCallWindow()) {
+    if (telephonyEnabled && !withinCallWindow()) {
       setNotice(
         `Live calls are allowed only between ${clock(callingWindow.startMinutes)} and ${clock(callingWindow.endMinutes)} India time.`,
       );
       return;
     }
     setBusy(true);
-    if (mockMode) {
+    if (!telephonyEnabled) {
       await new Promise((resolve) => window.setTimeout(resolve, 300));
       const newCalls = batch.map((contact) => ({
         id: localId(),
@@ -515,11 +560,11 @@ export default function App() {
         started_at: new Date().toISOString(),
         isMock: true,
       }));
-      setCalls((current) => [...newCalls, ...current]);
+      setSimulations((current) => [...newCalls, ...current]);
       setSelectedCall(null);
       setPage('calls');
       setNotice(
-        `${newCalls.length} local call simulation${newCalls.length === 1 ? '' : 's'} created. No calls were placed.${remainingNote}`,
+        `${newCalls.length} campaign simulation${newCalls.length === 1 ? '' : 's'} created. No phone calls were placed.${remainingNote}`,
       );
     } else if (supabase) {
       const { data } = await supabase.auth.getSession();
@@ -551,7 +596,7 @@ export default function App() {
             ?.filter((item) => item.status === 'failed')
             .map((item) => {
               if (item.failure_code === 'twilio_trial_parameters_restricted') {
-                return 'Twilio Trial blocks the custom <Connect><Stream> audio connection required for Gemini Live. Upgrade the Twilio account before retrying; no call was placed.';
+                return 'The telephony provider does not allow the audio-stream connection for this account (twilio_trial_parameters_restricted). No call was placed.';
               }
               return item.failure_code
                 ? `${item.failure_code}${item.failure_stage ? ` at ${item.failure_stage}` : ''}${item.failure_message ? `: ${item.failure_message}` : ''}`
@@ -573,7 +618,7 @@ export default function App() {
       await refresh();
     }
     setBusy(false);
-    if (mockMode) setSelectedContacts(remaining.map((contact) => contact.id));
+    if (!telephonyEnabled) setSelectedContacts(remaining.map((contact) => contact.id));
   }
 
   async function acknowledgeUrgent(flag: UrgentFlag) {
@@ -846,7 +891,8 @@ export default function App() {
   async function openCall(call: Call) {
     setSelectedCall(call);
     setRecordingUrl('');
-    if (call.isMock || mockMode || !supabase) return;
+    // Recordings are held by the telephony provider, so they are not fetched while it is inactive.
+    if (call.isMock || !telephonyEnabled || !supabase) return;
     const { data } = await supabase.auth.getSession();
     const response = await fetch(
       `${supabaseUrl.replace(/\/$/, '')}/functions/v1/download-recording`,
@@ -876,8 +922,10 @@ export default function App() {
       />
     );
   const localHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const webVoiceAvailable = localHost || Boolean(import.meta.env.VITE_WEB_VOICE_URL);
   const nav = pages
-    .filter((item) => item !== 'voice-test' || localHost)
+    .filter((item) => item !== 'voice-test' || (localHost && geminiVoiceTestEnabled))
+    .filter((item) => item !== 'web-voice' || webVoiceAvailable)
     .map((item) => (
       <button
         key={item}
@@ -934,8 +982,8 @@ export default function App() {
               <div>
                 <strong>DEMO MODE</strong>
                 <span>
-                  Dashboard demo data stays in this browser session. Local Voice Test streams audio
-                  to Gemini and may incur Gemini API usage charges.
+                  Dashboard demo data stays in this browser session and no phone calls are placed. A
+                  real Voice demo conversation needs a signed-in workspace.
                 </span>
               </div>
               <button onClick={() => setNotice('Demo mode uses synthetic local data only.')}>
@@ -943,7 +991,8 @@ export default function App() {
               </button>
             </div>
           )}
-          {notice && (
+          {/* Notices come from phone and data actions; the browser demo reports its own status. */}
+          {notice && page !== 'web-voice' && (
             <div className="notice" role="status">
               <span>{notice}</span>
               <button aria-label="Dismiss notice" onClick={() => setNotice('')}>
@@ -953,7 +1002,7 @@ export default function App() {
           )}
           {selectedCall ? (
             <CallDetail
-              call={selectedCall}
+              call={calls.find((item) => item.id === selectedCall.id) ?? selectedCall}
               report={reportForCall}
               symptom={symptomsForCall}
               recordingUrl={recordingUrl}
@@ -991,14 +1040,18 @@ export default function App() {
               {page === 'calls' && (
                 <CallsPage
                   calls={calls}
+                  simulations={simulations}
                   contacts={contacts}
                   selected={selectedContacts}
                   setSelected={setSelectedContacts}
                   busy={busy}
                   startCalls={startCalls}
                   openCall={openCall}
-                  mockMode={mockMode}
+                  openVoiceDemo={webVoiceAvailable ? () => setPage('web-voice') : undefined}
                 />
+              )}
+              {page === 'reports' && (
+                <ReportsPage rows={monitoring} ta={isTamil} sample={mockMode} />
               )}
               {page === 'urgent' && (
                 <UrgentPage flags={urgentFlags} acknowledge={acknowledgeUrgent} />
@@ -1022,11 +1075,24 @@ export default function App() {
                   importFacilities={importFacilities}
                 />
               )}
+              {page === 'hospitals' && (
+                <Suspense fallback={<section className="panel">Loading…</section>}>
+                  <HospitalDirectoryPage
+                    supabase={supabase}
+                    mockMode={mockMode}
+                    admin={isAdmin}
+                    ta={isTamil}
+                  />
+                </Suspense>
+              )}
               {page === 'surveillance' && (
                 <SurveillancePage clusters={clusters} acknowledge={acknowledgeCluster} />
               )}
               {page === 'settings' && <SettingsPage save={saveSetting} />}
-              {page === 'voice-test' && localHost && <VoiceTestPage />}
+              {page === 'voice-test' && localHost && geminiVoiceTestEnabled && <VoiceTestPage />}
+              {page === 'web-voice' && webVoiceAvailable && (
+                <WebVoicePage getAccessToken={webVoiceAccessToken} />
+              )}
             </>
           )}
         </div>
@@ -1202,7 +1268,7 @@ function Overview(props: {
         <StatCard
           label="Calls placed"
           value={props.calls.length}
-          note={`${answered} answered`}
+          note={`${answered} answered · phone records only`}
           tone="mint"
           icon="◷"
         />
@@ -1558,21 +1624,27 @@ function ContactsPage(props: {
 
 function CallsPage(props: {
   calls: Call[];
+  simulations: Call[];
   contacts: Contact[];
   selected: string[];
   setSelected: (ids: string[]) => void;
   busy: boolean;
   startCalls: () => void;
   openCall: (call: Call) => void;
-  mockMode: boolean;
+  openVoiceDemo?: () => void;
 }) {
   const eligible = props.contacts.filter((contact) => contact.consent_to_call);
+  const rows = [...props.simulations, ...props.calls];
   return (
     <>
       <PageHeading
         eyebrow="OUTREACH"
         title="Campaigns & calls"
-        description="Each campaign uses the same single-call path. Only contacts with recorded permission are eligible."
+        description={
+          telephonyEnabled
+            ? 'Each campaign uses the same single-call path. Only contacts with recorded permission are eligible.'
+            : 'Campaigns are simulated. Only contacts with recorded permission are eligible.'
+        }
         action={
           <button
             data-testid="start-batch"
@@ -1582,25 +1654,46 @@ function CallsPage(props: {
           >
             {props.busy
               ? 'Preparing…'
-              : props.mockMode
-                ? '▶  Start mock batch'
-                : '▶  Start campaign'}
+              : telephonyEnabled
+                ? '▶  Start campaign'
+                : '▶  Start mock batch'}
           </button>
         }
       />
-      <div className="campaign-notice">
-        <span>◷</span>
-        <div>
-          <strong>Calling hours: 09:00–23:00 India time</strong>
-          <p>
-            Live campaigns are blocked outside the calling window.{' '}
-            {props.mockMode
-              ? 'The local demo never places external calls.'
-              : 'Live campaigns send calls through Twilio to the selected consented contacts.'}
-          </p>
+      {telephonyEnabled ? (
+        <div className="campaign-notice">
+          <span>◷</span>
+          <div>
+            <strong>
+              Calling hours: {clock(callingWindow.startMinutes)}–{clock(callingWindow.endMinutes)}{' '}
+              India time
+            </strong>
+            <p>
+              Live campaigns are blocked outside the calling window. Live campaigns send calls
+              through the configured telephony provider to the selected consented contacts.
+            </p>
+          </div>
+          <span className="time-window">
+            {withinCallWindow() ? 'WINDOW OPEN' : 'WINDOW CLOSED'}
+          </span>
         </div>
-        <span className="time-window">{withinCallWindow() ? 'WINDOW OPEN' : 'WINDOW CLOSED'}</span>
-      </div>
+      ) : (
+        <div className="campaign-notice">
+          <span>◎</span>
+          <div>
+            <strong>Simulation only — no phone calls are placed</strong>
+            <p>
+              Real telephone calling is a future feature that requires a separately configured
+              telephony provider. To talk with NALAM now, use the browser Voice demo.
+            </p>
+          </div>
+          {props.openVoiceDemo && (
+            <button className="outline-button small" onClick={props.openVoiceDemo}>
+              Open Voice demo
+            </button>
+          )}
+        </div>
+      )}
       <div className="campaign-grid">
         <section className="panel target-panel">
           <div className="panel-heading">
@@ -1648,23 +1741,27 @@ function CallsPage(props: {
         </section>
         <section className="panel campaign-settings">
           <span className="eyebrow">CAMPAIGN SAFEGUARDS</span>
-          <h2>Before a call starts</h2>
+          <h2>{telephonyEnabled ? 'Before a call starts' : 'What a simulation does'}</h2>
           <ul>
-            <li>
-              <span>✓</span> Contact opted in to receiving a call
-            </li>
-            <li>
-              <span>✓</span> One fresh voice session per call
-            </li>
-            <li>
-              <span>✓</span> Recording only after spoken consent
-            </li>
-            <li>
-              <span>✓</span> Maximum batch size: 25 contacts
-            </li>
-            <li>
-              <span>✓</span> Maximum concurrent calls: 3
-            </li>
+            {(telephonyEnabled
+              ? [
+                  'Contact opted in to receiving a call',
+                  'One fresh voice session per call',
+                  'Recording only after spoken consent',
+                  'Maximum batch size: 25 contacts',
+                  'Maximum concurrent calls: 3',
+                ]
+              : [
+                  'Uses only contacts with recorded call permission',
+                  'Places no call and contacts no telephony provider',
+                  'Stays in this browser tab and is left out of statistics',
+                  'Maximum batch size: 25 contacts',
+                ]
+            ).map((item) => (
+              <li key={item}>
+                <span>✓</span> {item}
+              </li>
+            ))}
           </ul>
           <div className="campaign-boundary">No live listening is available in this dashboard.</div>
         </section>
@@ -1673,11 +1770,15 @@ function CallsPage(props: {
         <div className="table-toolbar">
           <div>
             <strong>Call history</strong>
-            <small>Open a call to review its report</small>
+            <small>
+              Open a call to review its report. Voice demo sessions are not listed here.
+            </small>
           </div>
-          <span className="muted-tag">{props.calls.length} calls</span>
+          <span className="muted-tag">
+            {props.calls.length} phone records · {props.simulations.length} simulations
+          </span>
         </div>
-        {props.calls.length ? (
+        {rows.length ? (
           <div className="table-scroll">
             <table>
               <thead>
@@ -1691,7 +1792,7 @@ function CallsPage(props: {
                 </tr>
               </thead>
               <tbody>
-                {props.calls.map((call) => (
+                {rows.map((call) => (
                   <tr key={call.id}>
                     <td>
                       <strong>{call.contact_name ?? 'Unknown contact'}</strong>
@@ -1807,8 +1908,9 @@ function CallDetail(props: {
                 {props.call.isMock ? 'No audio in a mock call' : 'No recording available'}
               </strong>
               <p>
-                Audio is available only when the caller agreed to recording and Twilio finished
-                processing it.
+                {telephonyEnabled
+                  ? 'Audio is available only when the caller agreed to recording and the telephony provider finished processing it.'
+                  : 'Phone recordings are not retrieved while phone calling is inactive.'}
               </p>
             </div>
           )}
@@ -2501,18 +2603,19 @@ function SettingsPage(props: { save: (event: React.FormEvent<HTMLFormElement>) =
           <label>
             Call time limit (seconds)
             <input name="limit" type="number" min="30" max="3600" defaultValue="240" />
-            <small>Live calls end at this limit.</small>
+            <small>Phone calls only. The Voice demo has its own limit.</small>
           </label>
           <label>
-            Voice
-            <select name="voice" defaultValue="Aoede">
-              <option>Aoede</option>
+            Phone-call voice
+            <select name="voice" defaultValue="Charon">
               <option>Charon</option>
+              <option>Aoede</option>
+              <option>Leda</option>
               <option>Fenrir</option>
               <option>Kore</option>
               <option>Puck</option>
             </select>
-            <small>Confirm Tamil voice quality before launch.</small>
+            <small>Phone calls only. The Voice demo does not use this setting.</small>
           </label>
         </div>
         <div className="settings-footer">

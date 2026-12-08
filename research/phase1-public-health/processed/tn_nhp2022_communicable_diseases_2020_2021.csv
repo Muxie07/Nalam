@@ -1,0 +1,36 @@
+disease,year,status,male_cases,male_deaths,female_cases,female_deaths,total_cases,total_deaths,source_file
+Cholera,2020,,0,0,0,0,0,0,raw/tn-nhm/national-health-profile-2022.pdf
+Cholera,2021,provisional,0,0,0,0,0,0,raw/tn-nhm/national-health-profile-2022.pdf
+Acute Diarrhoeal Diseases,2020,,134911,8,122407,15,257318,23,raw/tn-nhm/national-health-profile-2022.pdf
+Acute Diarrhoeal Diseases,2021,provisional,96329,18,87101,12,183430,30,raw/tn-nhm/national-health-profile-2022.pdf
+Enteric Fever (Typhoid),2020,,9608,7,7412,3,17020,10,raw/tn-nhm/national-health-profile-2022.pdf
+Enteric Fever(Typhoid),2021,provisional,11492,15,10429,11,21921,26,raw/tn-nhm/national-health-profile-2022.pdf
+Acute Respiratory Infection,2020,,758836,97,699625,35,1458461,132,raw/tn-nhm/national-health-profile-2022.pdf
+Acute Respiratory Infection,2021,provisional,476479,323,419539,219,896018,542,raw/tn-nhm/national-health-profile-2022.pdf
+Tetanus Neonatal,2020,,1,0,1,0,2,0,raw/tn-nhm/national-health-profile-2022.pdf
+Tetanus Neonatal,2021,provisional,0,0,0,0,0,0,raw/tn-nhm/national-health-profile-2022.pdf
+Tetanus Other than Neonatal,2020,,24,0,20,0,44,0,raw/tn-nhm/national-health-profile-2022.pdf
+Tetanus Other than Neonatal,2021,provisional,71,1,48,1,119,2,raw/tn-nhm/national-health-profile-2022.pdf
+Diphtheria,2020,,6,0,6,0,12,0,raw/tn-nhm/national-health-profile-2022.pdf
+Diphtheria,2021,provisional,7,0,6,0,13,0,raw/tn-nhm/national-health-profile-2022.pdf
+Whooping Cough,2020,,0,0,0,0,0,0,raw/tn-nhm/national-health-profile-2022.pdf
+Whooping Cough,2021,provisional,0,0,0,0,0,0,raw/tn-nhm/national-health-profile-2022.pdf
+Measles,2020,,19,0,15,0,34,0,raw/tn-nhm/national-health-profile-2022.pdf
+Measles,2021,provisional,14,0,9,0,23,0,raw/tn-nhm/national-health-profile-2022.pdf
+Viral Hepatitis (All Causes),2020,,800,9,526,0,1326,9,raw/tn-nhm/national-health-profile-2022.pdf
+Viral Hepatitis(All Causes),2021,provisional,726,29,432,12,1158,41,raw/tn-nhm/national-health-profile-2022.pdf
+Rabies,2020,,3,3,1,1,4,4,raw/tn-nhm/national-health-profile-2022.pdf
+Rabies,2021,provisional,17,17,2,2,19,19,raw/tn-nhm/national-health-profile-2022.pdf
+Pneumonia (All Causes),2020,,7351,369,4450,181,11801,550,raw/tn-nhm/national-health-profile-2022.pdf
+Pneumonia (All Causes),2021,provisional,8714,2406,7083,1295,15797,3701,raw/tn-nhm/national-health-profile-2022.pdf
+Meningococcal Meningitis,2020,,12,1,5,0,17,1,raw/tn-nhm/national-health-profile-2022.pdf
+Meningococcal Meningitis,2021,provisional,8,0,1,0,9,0,raw/tn-nhm/national-health-profile-2022.pdf
+Syphilis,2020,,177,0,98,0,275,0,raw/tn-nhm/national-health-profile-2022.pdf
+Syphilis,2021,provisional,109,0,854,0,963,0,raw/tn-nhm/national-health-profile-2022.pdf
+Gonococcal Infection,2020,,82,0,46,0,128,0,raw/tn-nhm/national-health-profile-2022.pdf
+Gonococcal Infection,2021,provisional,377,0,371,0,748,0,raw/tn-nhm/national-health-profile-2022.pdf
+Chicken Pox,2020,,128,0,117,0,245,0,raw/tn-nhm/national-health-profile-2022.pdf
+Chicken Pox,2021,provisional,328,0,238,0,566,0,raw/tn-nhm/national-health-profile-2022.pdf
+Encephalitis,2020,,0,0,0,0,0,0,raw/tn-nhm/national-health-profile-2022.pdf
+Viral Meningitis,2020,,79,2,42,0,121,2,raw/tn-nhm/national-health-profile-2022.pdf
+Viral Meningitis,2021,provisional,54,17,33,13,87,30,raw/tn-nhm/national-health-profile-2022.pdf

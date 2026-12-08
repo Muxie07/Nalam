@@ -1,0 +1,10 @@
+disease,year,cases,deaths,source_file
+dengue,2013,6122,0,raw/tn-dph/dph-dengue.html.snapshot
+dengue,2014,2804,3,raw/tn-dph/dph-dengue.html.snapshot
+dengue,2015,4535,12,raw/tn-dph/dph-dengue.html.snapshot
+dengue,2016,2531,5,raw/tn-dph/dph-dengue.html.snapshot
+dengue,2017,23294,65,raw/tn-dph/dph-dengue.html.snapshot
+dengue,2018,4486,13,raw/tn-dph/dph-dengue.html.snapshot
+dengue,2019,8527,5,raw/tn-dph/dph-dengue.html.snapshot
+dengue,2020,2410,0,raw/tn-dph/dph-dengue.html.snapshot
+dengue,2021 (Dec' 2021),6039,8,raw/tn-dph/dph-dengue.html.snapshot

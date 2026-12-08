@@ -41,6 +41,9 @@ export interface SymptomPayload {
   consent_given?: unknown;
   consent_only?: unknown;
   household_size?: unknown;
+  area?: unknown;
+  pincode?: unknown;
+  members?: unknown;
   anyone_with_fever?: unknown;
   affected_people?: unknown;
   travel_history?: unknown;
@@ -52,8 +55,12 @@ export interface SymptomPayload {
 export interface SymptomReportRecord {
   call_id: string;
   household_size: number | null;
+  area: string | null;
+  pincode: string | null;
+  members: Array<{ name?: string; age?: number }>;
   anyone_with_fever: boolean;
   affected_people: Array<{
+    name?: string;
     relation?: string;
     age_group?: string;
     fever_days?: number;
@@ -265,6 +272,7 @@ export async function logSymptomsTool(
     const fever_days =
       Number.isInteger(feverDays) && feverDays >= 0 && feverDays <= 365 ? feverDays : undefined;
     return {
+      name: normalizedText(person.name, 60),
       relation: normalizedText(person.relation, 80),
       age_group: normalizedText(person.age_group, 40),
       fever_days,
@@ -276,6 +284,18 @@ export async function logSymptomsTool(
       symptoms,
     };
   });
+  const members = (Array.isArray(payload.members) ? payload.members : [])
+    .slice(0, 20)
+    .map((item) => {
+      const member = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+      const age = Number(member.age);
+      return {
+        name: normalizedText(member.name, 60),
+        age: Number.isInteger(age) && age >= 0 && age <= 120 ? age : undefined,
+      };
+    });
+  // Spoken pincodes arrive as words or with spaces; keep only a valid six-digit Indian pincode.
+  const pincode = String(payload.pincode ?? '').replace(/\D/g, '');
   const householdSize = Number(payload.household_size);
   const report: SymptomReportRecord = {
     call_id: call.id,
@@ -283,6 +303,9 @@ export async function logSymptomsTool(
       Number.isInteger(householdSize) && householdSize >= 1 && householdSize <= 100
         ? householdSize
         : null,
+    area: normalizedText(payload.area, 80) ?? null,
+    pincode: /^[1-9][0-9]{5}$/.test(pincode) ? pincode : null,
+    members: members.filter((member) => member.name || member.age !== undefined),
     anyone_with_fever: payload.anyone_with_fever,
     affected_people: affectedPeople,
     travel_history: normalizedText(payload.travel_history, 500) ?? null,

@@ -1,3 +1,11 @@
+/**
+ * Phone calling is inactive unless TELEPHONY_ENABLED is exactly "true". NALAM currently runs as a
+ * browser voice demo; the telephone path is kept for later use.
+ */
+export function isTelephonyEnabled(value: string | undefined): boolean {
+  return value === 'true';
+}
+
 export function isE164(value: unknown): value is string {
   return typeof value === 'string' && /^\+[1-9]\d{7,14}$/.test(value);
 }
@@ -86,6 +94,28 @@ export function buildStreamTwiML(
     ? `<Parameter name="streamToken" value="${xmlEscape(streamToken)}"/>`
     : '';
   return `<Response><Connect><Stream url="${url}"><Parameter name="callId" value="${id}"/><Parameter name="signature" value="${sig}"/>${token}</Stream></Connect></Response>`;
+}
+
+/** Ends a live call at Twilio. Used by the phone stream when the conversation is over. */
+export async function hangupTwilioCall(
+  credentials: { accountSid: string; authToken: string },
+  callSid: string,
+  fetcher: typeof fetch = fetch,
+): Promise<void> {
+  if (!credentials.accountSid || !credentials.authToken || !/^CA[0-9a-zA-Z_]{1,64}$/.test(callSid))
+    throw new Error('Twilio hangup is not configured.');
+  const response = await fetcher(
+    `https://api.twilio.com/2010-04-01/Accounts/${credentials.accountSid}/Calls/${callSid}.json`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${btoa(`${credentials.accountSid}:${credentials.authToken}`)}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({ Status: 'completed' }),
+    },
+  );
+  if (!response.ok) throw new Error(`Twilio hangup failed with status ${response.status}.`);
 }
 
 export async function verifyTwilioSignature(

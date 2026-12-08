@@ -4,6 +4,9 @@
 [functions.media-stream]
 verify_jwt = false
 
+[functions.phone-stream]
+verify_jwt = false
+
 [functions.get-advisory]
 verify_jwt = false
 
@@ -26,6 +29,9 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.process-call]
+verify_jwt = false
+
+[functions.web-voice]
 verify_jwt = false
 
 [functions.download-recording]

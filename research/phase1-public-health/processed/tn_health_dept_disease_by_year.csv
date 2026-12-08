@@ -1,0 +1,94 @@
+disease,period,value,deaths,measure,source_file
+dengue,2021,6039,8,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+dengue,2022,6430,8,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+dengue,2023,9121,12,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+dengue,2024,27378,13,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+dengue,2025,25521,12,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+dengue,2026 (upto 06.05.2026),5610,2,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+chikungunya,2022,181,,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+chikungunya,2023,222,,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+chikungunya,2024,674,,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+chikungunya,2025,580,,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+malaria,2020,891,,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+malaria,2021,772,,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+malaria,2022,354,,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+malaria,2023,384,,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+malaria,2024,347,,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+malaria,2025,321,,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+malaria,2026 (upto 06.05.2026),41,,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+japanese_encephalitis,2020,47,1,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+japanese_encephalitis,2021,38,2,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+japanese_encephalitis,2022,28,0,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+japanese_encephalitis,2023,19,2,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+japanese_encephalitis,2024,47,0,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+japanese_encephalitis,2025,65,0,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+japanese_encephalitis,2026 (upto 06.05.2026),26,0,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+leptospirosis,2015,1284,0,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+leptospirosis,2016,1216,0,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+leptospirosis,2017,1080,1,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+leptospirosis,2018,693,2,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+leptospirosis,2019,849,0,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+leptospirosis,2020,376,0,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+leptospirosis,2021,1046,0,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+leptospirosis,2022,2612,1,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+leptospirosis,2023,3002,0,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+leptospirosis,2024,3918,0,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+leptospirosis,2025,2818,0,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+leptospirosis,2026 (upto 06.05.2026),966,1,cases,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+rabies,2015,41,,deaths (table title says deaths; column header says cases),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+rabies,2016,25,,deaths (table title says deaths; column header says cases),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+rabies,2017,16,,deaths (table title says deaths; column header says cases),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+rabies,2018,31,,deaths (table title says deaths; column header says cases),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+rabies,2019,23,,deaths (table title says deaths; column header says cases),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+rabies,2020,20,,deaths (table title says deaths; column header says cases),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+rabies,2021,19,,deaths (table title says deaths; column header says cases),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+rabies,2022,28,,deaths (table title says deaths; column header says cases),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+rabies,2023,18,,deaths (table title says deaths; column header says cases),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+rabies,2024,43,,deaths (table title says deaths; column header says cases),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+rabies,2025,34,,deaths (table title says deaths; column header says cases),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+rabies,2026 (upto 06.05.2026),17,,deaths (table title says deaths; column header says cases),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+dengue,2015,4535,12,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+dengue,2016,2531,5,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+dengue,2017,23294,65,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+dengue,2018,4486,13,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+dengue,2019,8527,5,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+dengue,2020,2410,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+dengue,2021,6039,8,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+dengue,2022,6430,8,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+dengue,2023,9121,12,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+dengue,2024,27378,13,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+dengue,2025 (Jan'25 to Mar'25),5535,3,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2015,1284,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2016,1216,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2017,1080,1,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2018,693,2,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2019,849,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2020,376,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2021,1046,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2022,2612,1,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2023,3002,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2024,3918,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2025 (Jan'25 to Mar'25),672,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2015,53,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2016,51,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2017,127,2,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2018,147,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2019,231,1,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2020,47,1,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2021,38,2,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2022,28,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2023,19,2,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2024,47,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+leptospirosis,2025 (Jan'25 to Mar'25),20,0,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+rabies,2024,2025,,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+rabies,2015,41,,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+rabies,2016,25,,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+rabies,2017,16,,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+rabies,2018,31,,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+rabies,2019,23,,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+rabies,2020,20,,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+rabies,2021,19,,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+rabies,2022,28,,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+rabies,2023,18,,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+rabies,2024,43,,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf
+rabies,2025 (Jan'25 to Mar'25),9,,cases,raw/tn-policy-notes/hfw_e_pb_2025_26.pdf

@@ -29,6 +29,25 @@ export async function verifyStreamCall(
   return mismatch === 0;
 }
 
+/** Checks a token from signStreamToken: right call, right secret and not expired. */
+export async function verifyStreamToken(
+  callId: string,
+  token: string,
+  secret: string,
+  nowMs = Date.now(),
+): Promise<boolean> {
+  const match = /^(\d{9,12})\.([0-9a-f]{64})$/.exec(token);
+  if (!callId || !secret || !match) return false;
+  const expires = Number(match[1]);
+  const now = Math.floor(nowMs / 1000);
+  if (expires <= now || expires > now + 3600) return false;
+  const expected = await signStreamToken(callId, secret, expires - now, now * 1000);
+  let mismatch = expected.length === token.length ? 0 : 1;
+  for (let index = 0; index < token.length; index += 1)
+    mismatch |= token.charCodeAt(index) ^ (expected.charCodeAt(index) || 0);
+  return mismatch === 0;
+}
+
 /**
  * Short-lived, call-bound token for the Deepgram stream service (services/deepgram-voice-agent).
  * Format: `<expiresEpochSeconds>.<hmacSha256Hex>` over `deepgram-stream:<callId>:<expires>`.

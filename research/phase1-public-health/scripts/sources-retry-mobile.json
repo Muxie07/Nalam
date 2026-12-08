@@ -1,0 +1,18 @@
+[
+  { "source": "idsp", "name": "idsp-home.html.snapshot", "url": "https://idsp.mohfw.gov.in/" },
+  {
+    "source": "idsp",
+    "name": "idsp-week38-2025.pdf",
+    "url": "https://idsp.mohfw.gov.in/WriteReadData/l892s/805895871763230500.pdf"
+  },
+  {
+    "source": "cbhi",
+    "name": "national-health-profile-page.html.snapshot",
+    "url": "https://cbhidghs.mohfw.gov.in/publications/national-health-profile"
+  },
+  {
+    "source": "cbhi",
+    "name": "national-health-profile-2023.pdf",
+    "url": "https://cbhidghs.mohfw.gov.in/WriteReadData/l892s/Final_Central%20Bureau%20of%20Health%20Intelligene%20July%202024.pdf"
+  }
+]

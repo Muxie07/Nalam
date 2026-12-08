@@ -1,0 +1,42 @@
+[
+  {
+    "source": "tn-nhm",
+    "name": "nhm-tn-idsp.html.snapshot",
+    "url": "https://nhm.tn.gov.in/integrated-disease-surveillance-programme-idsp/"
+  },
+  {
+    "source": "tn-nhm",
+    "name": "nhm-tn-idsp-nhm.html.snapshot",
+    "url": "https://nhm.tn.gov.in/idsp-nhm/"
+  },
+  {
+    "source": "tn-nhm",
+    "name": "nhm-tn-key-statistics.html.snapshot",
+    "url": "https://nhm.tn.gov.in/key-statistics/"
+  },
+  {
+    "source": "tn-nhm",
+    "name": "nhm-tn-vector-borne.html.snapshot",
+    "url": "https://nhm.tn.gov.in/vector-borne-disease-control-programme/"
+  },
+  {
+    "source": "tn-nhm",
+    "name": "nhm-tn-borne-disease-control.html.snapshot",
+    "url": "https://nhm.tn.gov.in/borene-disease-control/"
+  },
+  {
+    "source": "tn-nhm",
+    "name": "nhm-tn-family-welfare-reports.html.snapshot",
+    "url": "https://nhm.tn.gov.in/family-welfare-reports/"
+  },
+  {
+    "source": "ayushman-shivir",
+    "name": "ayushman-shivir-sample-352018.html.snapshot",
+    "url": "https://ayushmanshivir.mohfw.gov.in/Home/filteredData/352018"
+  },
+  {
+    "source": "ayushman-shivir",
+    "name": "ayushman-shivir-home.html.snapshot",
+    "url": "https://ayushmanshivir.mohfw.gov.in/"
+  }
+]

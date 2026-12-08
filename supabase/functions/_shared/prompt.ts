@@ -68,7 +68,16 @@ export const FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
     parameters: {
       type: 'OBJECT',
       properties: {
-        household_size: { type: 'INTEGER' },
+        household_size: { type: 'INTEGER', description: 'How many people live in the house.' },
+        area: { type: 'STRING', description: 'Area the caller named, in English letters.' },
+        members: {
+          type: 'ARRAY',
+          description: 'Everyone in the house the caller named, with age in years.',
+          items: {
+            type: 'OBJECT',
+            properties: { name: { type: 'STRING' }, age: { type: 'INTEGER' } },
+          },
+        },
         consent_given: {
           type: 'BOOLEAN',
           description: 'True only after the caller explicitly agrees to recording.',
@@ -84,9 +93,14 @@ export const FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
           items: {
             type: 'OBJECT',
             properties: {
+              name: { type: 'STRING', description: 'Name of the unwell person, if given.' },
               relation: { type: 'STRING' },
               age_group: { type: 'STRING' },
-              fever_days: { type: 'INTEGER' },
+              fever_days: {
+                type: 'INTEGER',
+                description:
+                  'Exactly the number of days the caller said (4 days is 4). Never rounded or capped.',
+              },
               severity_hint: {
                 type: 'STRING',
                 description: 'Caller-described severity only.',
