@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="Segoe UI, Arial, sans-serif">
+<rect width="760" height="360" fill="#ffffff"/>
+<text x="70" y="24" font-size="16" font-weight="600" fill="#1f2933">India: malaria positive cases by month</text>
+<text x="70" y="42" font-size="11" fill="#52606d">Source: NCVBDC MMIS country report, Dec 2024. All-India; no Tamil Nadu monthly series is published.</text>
+<line x1="70" x2="740" y1="290.0" y2="290.0" stroke="#d9e2ec"/>
+<text x="64" y="294.0" font-size="10" text-anchor="end" fill="#52606d">0</text>
+<line x1="70" x2="740" y1="231.5" y2="231.5" stroke="#d9e2ec"/>
+<text x="64" y="235.5" font-size="10" text-anchor="end" fill="#52606d">9,776</text>
+<line x1="70" x2="740" y1="173.0" y2="173.0" stroke="#d9e2ec"/>
+<text x="64" y="177.0" font-size="10" text-anchor="end" fill="#52606d">19,551</text>
+<line x1="70" x2="740" y1="114.5" y2="114.5" stroke="#d9e2ec"/>
+<text x="64" y="118.5" font-size="10" text-anchor="end" fill="#52606d">29,326</text>
+<line x1="70" x2="740" y1="56.0" y2="56.0" stroke="#d9e2ec"/>
+<text x="64" y="60.0" font-size="10" text-anchor="end" fill="#52606d">39,102</text>
+<rect x="78.4" y="231.8" width="17.5" height="58.2" fill="#2f6f8f"><title>Jan: 9,722</title></rect>
+<rect x="97.9" y="250.0" width="17.5" height="40.0" fill="#c96f2d"><title>Jan: 6,690</title></rect>
+<text x="97.9" y="306" font-size="10" text-anchor="end" transform="rotate(-35 97.9 306)" fill="#1f2933">Jan</text>
+<rect x="134.2" y="243.8" width="17.5" height="46.2" fill="#2f6f8f"><title>Feb: 7,725</title></rect>
+<rect x="153.8" y="256.4" width="17.5" height="33.6" fill="#c96f2d"><title>Feb: 5,612</title></rect>
+<text x="153.8" y="306" font-size="10" text-anchor="end" transform="rotate(-35 153.8 306)" fill="#1f2933">Feb</text>
+<rect x="190.0" y="235.1" width="17.5" height="54.9" fill="#2f6f8f"><title>Mar: 9,168</title></rect>
+<rect x="209.6" y="254.8" width="17.5" height="35.2" fill="#c96f2d"><title>Mar: 5,886</title></rect>
+<text x="209.6" y="306" font-size="10" text-anchor="end" transform="rotate(-35 209.6 306)" fill="#1f2933">Mar</text>
+<rect x="245.9" y="217.8" width="17.5" height="72.2" fill="#2f6f8f"><title>Apr: 12,059</title></rect>
+<rect x="265.4" y="247.3" width="17.5" height="42.7" fill="#c96f2d"><title>Apr: 7,139</title></rect>
+<text x="265.4" y="306" font-size="10" text-anchor="end" transform="rotate(-35 265.4 306)" fill="#1f2933">Apr</text>
+<rect x="301.7" y="196.1" width="17.5" height="93.9" fill="#2f6f8f"><title>May: 15,695</title></rect>
+<rect x="321.3" y="233.6" width="17.5" height="56.4" fill="#c96f2d"><title>May: 9,418</title></rect>
+<text x="321.3" y="306" font-size="10" text-anchor="end" transform="rotate(-35 321.3 306)" fill="#1f2933">May</text>
+<rect x="357.5" y="151.3" width="17.5" height="138.7" fill="#2f6f8f"><title>Jun: 23,175</title></rect>
+<rect x="377.1" y="202.3" width="17.5" height="87.7" fill="#c96f2d"><title>Jun: 14,658</title></rect>
+<text x="377.1" y="306" font-size="10" text-anchor="end" transform="rotate(-35 377.1 306)" fill="#1f2933">Jun</text>
+<rect x="413.4" y="56.0" width="17.5" height="234.0" fill="#2f6f8f"><title>Jul: 39,102</title></rect>
+<rect x="432.9" y="127.0" width="17.5" height="163.0" fill="#c96f2d"><title>Jul: 27,241</title></rect>
+<text x="432.9" y="306" font-size="10" text-anchor="end" transform="rotate(-35 432.9 306)" fill="#1f2933">Jul</text>
+<rect x="469.2" y="76.7" width="17.5" height="213.3" fill="#2f6f8f"><title>Aug: 35,643</title></rect>
+<rect x="488.8" y="125.8" width="17.5" height="164.2" fill="#c96f2d"><title>Aug: 27,444</title></rect>
+<text x="488.8" y="306" font-size="10" text-anchor="end" transform="rotate(-35 488.8 306)" fill="#1f2933">Aug</text>
+<rect x="525.0" y="89.9" width="17.5" height="200.1" fill="#2f6f8f"><title>Sep: 33,442</title></rect>
+<rect x="544.6" y="126.3" width="17.5" height="163.7" fill="#c96f2d"><title>Sep: 27,360</title></rect>
+<text x="544.6" y="306" font-size="10" text-anchor="end" transform="rotate(-35 544.6 306)" fill="#1f2933">Sep</text>
+<rect x="580.9" y="137.5" width="17.5" height="152.5" fill="#2f6f8f"><title>Oct: 25,486</title></rect>
+<rect x="600.4" y="163.8" width="17.5" height="126.2" fill="#c96f2d"><title>Oct: 21,085</title></rect>
+<text x="600.4" y="306" font-size="10" text-anchor="end" transform="rotate(-35 600.4 306)" fill="#1f2933">Oct</text>
+<rect x="636.7" y="122.3" width="17.5" height="167.7" fill="#2f6f8f"><title>Nov: 28,015</title></rect>
+<rect x="656.2" y="178.2" width="17.5" height="111.8" fill="#c96f2d"><title>Nov: 18,683</title></rect>
+<text x="656.2" y="306" font-size="10" text-anchor="end" transform="rotate(-35 656.2 306)" fill="#1f2933">Nov</text>
+<rect x="692.5" y="181.4" width="17.5" height="108.6" fill="#2f6f8f"><title>Dec: 18,151</title></rect>
+<rect x="712.1" y="199.2" width="17.5" height="90.8" fill="#c96f2d"><title>Dec: 15,172</title></rect>
+<text x="712.1" y="306" font-size="10" text-anchor="end" transform="rotate(-35 712.1 306)" fill="#1f2933">Dec</text>
+<rect x="540" y="8" width="10" height="10" fill="#2f6f8f"/><text x="555" y="17" font-size="11" fill="#1f2933">2024</text>
+<rect x="540" y="24" width="10" height="10" fill="#c96f2d"/><text x="555" y="33" font-size="11" fill="#1f2933">Average 2021–2023</text>
+</svg>

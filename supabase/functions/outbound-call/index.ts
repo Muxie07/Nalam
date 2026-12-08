@@ -6,6 +6,7 @@ import { signStreamCall, signStreamToken } from '../_shared/security.ts';
 import {
   buildStreamTwiML,
   isE164,
+  isTelephonyEnabled,
   isWithinCallingHours,
   parseCallingWindow,
 } from '../_shared/telephony.ts';
@@ -28,6 +29,9 @@ const db = new SupabaseRest({ url: supabaseUrl, serviceKey });
 const callingWindow = parseCallingWindow(env.get('CALL_WINDOW_START'), env.get('CALL_WINDOW_END'));
 
 serveEdge(async (request) => {
+  // First gate: nothing is read, written or sent to a provider while phone calling is inactive.
+  if (!isTelephonyEnabled(env.get('TELEPHONY_ENABLED')))
+    return jsonResponse({ error: 'telephony_disabled' }, 403, request);
   const input = (await request.json()) as { contact_ids?: unknown; contact_id?: unknown };
   const ids = Array.isArray(input.contact_ids)
     ? input.contact_ids
@@ -80,9 +84,10 @@ serveEdge(async (request) => {
   const signingSecret = env.get('STREAM_SIGNING_SECRET') ?? serviceKey;
   // The Deepgram stream service only accepts tokens signed with an explicitly configured secret.
   const streamSecret = env.get('STREAM_SIGNING_SECRET') ?? '';
-  // Live audio runs through the Deepgram Voice Agent bridge (services/deepgram-voice-agent),
-  // reachable at a public wss:// URL.
-  const streamUrl = env.get('DEEPGRAM_STREAM_URL') ?? '';
+  // Live audio runs through the stream service at VOICE_STREAM_URL: the phone-stream function
+  // (Gemini Live, the same conversation as the browser). DEEPGRAM_STREAM_URL, the older Deepgram
+  // bridge (services/deepgram-voice-agent), is used when it is not set. Both are wss:// URLs.
+  const streamUrl = env.get('VOICE_STREAM_URL') || (env.get('DEEPGRAM_STREAM_URL') ?? '');
   if (
     !accountSid ||
     !authToken ||
@@ -108,7 +113,7 @@ serveEdge(async (request) => {
       ? (settings?.call_time_limit_seconds as number)
       : 240) + 600,
   );
-  const voice = settings?.voice ?? env.get('GEMINI_VOICE') ?? 'Aoede';
+  const voice = settings?.voice ?? env.get('GEMINI_VOICE') ?? 'Charon';
   const results: Array<{
     contact_id: string;
     status: string;

@@ -21,6 +21,7 @@ test('operator imports contacts, starts a mock batch and opens an honest report'
     .locator('.sidebar nav')
     .getByRole('button', { name: /Calls & campaigns/ })
     .click();
+  await expect(page.getByText('Simulation only — no phone calls are placed')).toBeVisible();
   await page.getByTestId('start-batch').click();
   await expect(page.getByText('Mock simulation').first()).toBeVisible();
   await page

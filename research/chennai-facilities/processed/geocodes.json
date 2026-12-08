@@ -1,0 +1,1332 @@
+{
+ "TN-rgggh": {
+  "query": "Park Town, Chennai 600003",
+  "lat": 13.086573,
+  "lng": 80.272393,
+  "accuracy": "locality",
+  "osm": "node/254150702",
+  "display_name": "Park Town, Zone 5 Royapuram, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600003, India"
+ },
+ "TN-kcssh": {
+  "query": "Guindy, Chennai - 600032, Chennai",
+  "lat": 13.008669,
+  "lng": 80.212606,
+  "accuracy": "locality",
+  "osm": "node/3264712327",
+  "display_name": "Guindy, Anna Salai (Mount Road), Ward 160, Zone 12 Alandur, Chennai, Chennai Metropolitan Area, Guindy, Chennai District, Tamil Nadu, 600032, India"
+ },
+ "TN-imh": {
+  "query": "Kilpauk, Chennai - 600010, Chennai",
+  "lat": 13.083215,
+  "lng": 80.237986,
+  "accuracy": "locality",
+  "osm": "node/252300596",
+  "display_name": "Kilpauk, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600010, India"
+ },
+ "TN-itm-chetpet": {
+  "query": "Chetpet, Chennai - 600031, Chennai",
+  "lat": 13.074342,
+  "lng": 80.242421,
+  "accuracy": "locality",
+  "osm": "node/248467412",
+  "display_name": "Chetpet, McNichols Road, Ward 104, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600010, India"
+ },
+ "TN-gph-periyarnagar": {
+  "query": "Periyar Nagar, Chennai, Chennai",
+  "lat": 13.115991,
+  "lng": 80.225085,
+  "accuracy": "locality",
+  "osm": "node/293712223",
+  "display_name": "Periyar Nagar, Ward 66, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600082, India"
+ },
+ "TN-gph-saidapet": {
+  "query": "Saidapet, Chennai",
+  "lat": 13.020817,
+  "lng": 80.223954,
+  "accuracy": "locality",
+  "osm": "node/247689106",
+  "display_name": "Saidapet, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600015, India"
+ },
+ "TN-girm": {
+  "query": "K.K. Nagar, Chennai, Chennai",
+  "lat": 13.040797,
+  "lng": 80.20298,
+  "accuracy": "locality",
+  "osm": "node/12899837948",
+  "display_name": "K.K.Nagar, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600078, India"
+ },
+ "TN-ghtm-tambaram": {
+  "query": "Tambaram Sanatorium, Chennai - 600047, Chennai",
+  "lat": 12.936959,
+  "lng": 80.130703,
+  "accuracy": "locality",
+  "osm": "node/5311775880",
+  "display_name": "Tambaram Sanatorium, Railway Foot overbridge, East Tambaram, Tambaram, Chennai Metropolitan Area, Tambaram, Chengalpattu, Tamil Nadu, 600059, India"
+ },
+ "GCC-UPHC-001": {
+  "query": "Kathivakkam, Chennai 600057",
+  "lat": 13.204282,
+  "lng": 80.316931,
+  "accuracy": "locality",
+  "osm": "node/5311732516",
+  "display_name": "Kathivakkam, Kathivakkam Bridge, Sivakami Nagar, Ward 3, Zone 1 Tiruvottiyur, Chennai, Chennai Metropolitan Area, Thiruvottiyur, Chennai District, Tamil Nadu, 600057, India"
+ },
+ "GCC-UPHC-002": {
+  "query": "Ernavoor, Chennai 600057",
+  "lat": 13.190816,
+  "lng": 80.304078,
+  "accuracy": "locality",
+  "osm": "node/12458688678",
+  "display_name": "Ernavoor Annal Ambedkar Playground, Street Number 4, Ward 4, Zone 1 Tiruvottiyur, Chennai, Chennai Metropolitan Area, Thiruvottiyur, Chennai District, Tamil Nadu, 600057, India"
+ },
+ "GCC-UPHC-003": {
+  "query": "School Street, Jothi Nagar, Chennai, Chennai",
+  "lat": 12.968849,
+  "lng": 80.192086,
+  "accuracy": "street",
+  "osm": "node/4090239218",
+  "display_name": "Rajkumar Sulochana Matric Higher Secondary School, Arul Jothi Street, Balaji Nagar, Ward 169, Zone 14 Perungudi, Chennai, Chennai Metropolitan Area, Pallavaram, Chengalpattu, Tamil Nadu, 600031, India"
+ },
+ "GCC-UPHC-004": {
+  "query": "Thiruvottiyur High Road, Chennai, Chennai",
+  "lat": 13.154271,
+  "lng": 80.300596,
+  "accuracy": "locality",
+  "osm": "way/907799585",
+  "display_name": "Chennai Metro Line 1, Ennore High Road, Ward 7, Zone 1 Tiruvottiyur, Chennai, Chennai Metropolitan Area, Thiruvottiyur, Chennai District, Tamil Nadu, 600019, India"
+ },
+ "GCC-UPHC-005": {
+  "query": "Thiruvottiyur, Chennai",
+  "lat": 13.156567,
+  "lng": 80.300651,
+  "accuracy": "locality",
+  "osm": "relation/7885949",
+  "display_name": "Zone 1 Tiruvottiyur, Chennai, Chennai Metropolitan Area, Thiruvottiyur, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-006": {
+  "query": "Kaladipet, Chennai",
+  "lat": 13.151597,
+  "lng": 80.298777,
+  "accuracy": "locality",
+  "osm": "node/8430636724",
+  "display_name": "Kaladipet, Ward 12, Zone 1 Tiruvottiyur, Chennai, Chennai Metropolitan Area, Thiruvottiyur, Chennai District, Tamil Nadu, 600019, India"
+ },
+ "GCC-UPHC-007": {
+  "query": "Manali New Town, Chennai 600103",
+  "lat": 13.18756,
+  "lng": 80.272301,
+  "accuracy": "locality",
+  "osm": "node/14351693446",
+  "display_name": "Manali New Town, Ward 16, Zone 2 Manali, Chennai, Chennai Metropolitan Area, Thiruvottiyur, Chennai District, Tamil Nadu, 600103, India"
+ },
+ "GCC-UPHC-008": {
+  "query": "Manali, Chennai 600068",
+  "lat": 13.18106,
+  "lng": 80.269419,
+  "accuracy": "locality",
+  "osm": "relation/7886090",
+  "display_name": "Zone 2 Manali, Chennai, Chennai Metropolitan Area, Thiruvottiyur, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-009": {
+  "query": "Puzhal, Chennai 600066",
+  "lat": 13.159114,
+  "lng": 80.203115,
+  "accuracy": "locality",
+  "osm": "node/417915587",
+  "display_name": "Puzhal, Zone 3 Madhavaram, Chennai, Chennai Metropolitan Area, Madhavaram, Chennai District, Tamil Nadu, 600066, India"
+ },
+ "GCC-UPHC-010": {
+  "query": "Swamy Nagar, Madhavaram, Chennai, Chennai",
+  "lat": 13.1487,
+  "lng": 80.229802,
+  "accuracy": "locality",
+  "osm": "way/661178362",
+  "display_name": "Swamy Nagar Kulam, Ward 30, Zone 3 Madhavaram, Chennai, Chennai Metropolitan Area, Madhavaram, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-011": {
+  "query": "Kannabiran, Chennai 600060",
+  "lat": 12.986313,
+  "lng": 80.230546,
+  "accuracy": "locality",
+  "osm": "way/30029261",
+  "display_name": "Kannabiran Street, Seva Nagar, Ward 179, Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Velachery, Chennai District, Tamil Nadu, 600042, India"
+ },
+ "GCC-UPHC-012": {
+  "query": "Lakshmipuram, Chennai 600099",
+  "lat": 13.134833,
+  "lng": 80.198947,
+  "accuracy": "locality",
+  "osm": "node/14185617495",
+  "display_name": "Lakshmipuram, Zone 3 Madhavaram, Chennai, Chennai Metropolitan Area, Madhavaram, Chennai District, Tamil Nadu, 600099, India"
+ },
+ "GCC-UPHC-013": {
+  "query": "Kodungaiyur I, Chennai 600118",
+  "lat": 13.135378,
+  "lng": 80.245294,
+  "accuracy": "locality",
+  "osm": "node/282003246",
+  "display_name": "Kodungaiyur, Zone 4 Tondiarpet, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600118, India"
+ },
+ "GCC-UPHC-014": {
+  "query": "Vivekanandha, Chennai 600118",
+  "lat": 13.04071,
+  "lng": 80.264394,
+  "accuracy": "locality",
+  "osm": "node/5485650822",
+  "display_name": "Ramakrishna Mission Vivekanandha College, Karpagambal Nagar Road, CIT Colony, Ward 119, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600004, India"
+ },
+ "GCC-UPHC-015": {
+  "query": "Sharma Nagar, Chennai 600039",
+  "lat": 13.122985,
+  "lng": 80.253303,
+  "accuracy": "locality",
+  "osm": "node/304275581",
+  "display_name": "Sharma Nagar, Ward 36, Zone 4 Tondiarpet, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600039, India"
+ },
+ "GCC-UPHC-016": {
+  "query": "Vyasarpadi, Chennai 600039",
+  "lat": 13.113047,
+  "lng": 80.258722,
+  "accuracy": "locality",
+  "osm": "node/254151455",
+  "display_name": "Vyasarpadi, Zone 4 Tondiarpet, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600039, India"
+ },
+ "GCC-UPHC-017": {
+  "query": "R.K.Nagar, Chennai 600081",
+  "lat": 13.133881,
+  "lng": 80.238291,
+  "accuracy": "locality",
+  "osm": "way/388126967",
+  "display_name": "K K R Nagar Extension, Ward 31, Zone 3 Madhavaram, Chennai, Chennai Metropolitan Area, Madhavaram, Chennai District, Tamil Nadu, 600118, India"
+ },
+ "GCC-UPHC-018": {
+  "query": "PIN 600081",
+  "lat": 13.130271,
+  "lng": 80.282933,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600081, Zone 4 Tondiarpet, Chennai, Chennai Metropolitan Area, Tondiarpet, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-019": {
+  "query": "PIN 600081",
+  "lat": 13.130271,
+  "lng": 80.282933,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600081, Zone 4 Tondiarpet, Chennai, Chennai Metropolitan Area, Tondiarpet, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-020": {
+  "query": "Korukkupet, Chennai 600021",
+  "lat": 13.119425,
+  "lng": 80.278456,
+  "accuracy": "locality",
+  "osm": "node/5274761658",
+  "display_name": "Korukkupet, Korukkupet Station Road, Ward 47, Zone 4 Tondiarpet, Chennai, Chennai Metropolitan Area, Tondiarpet, Chennai District, Tamil Nadu, 600021, India"
+ },
+ "GCC-UPHC-021": {
+  "query": "Jeeva Nagar, Chennai 600081",
+  "lat": 13.139297,
+  "lng": 80.291589,
+  "accuracy": "locality",
+  "osm": "node/289968697",
+  "display_name": "Jeeva Nagar, Tollgate, Ward 39, Zone 4 Tondiarpet, Chennai, Chennai Metropolitan Area, Tondiarpet, Chennai District, Tamil Nadu, 600081, India"
+ },
+ "GCC-UPHC-022": {
+  "query": "PIN 600013",
+  "lat": 12.879996,
+  "lng": 80.132855,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600013, Chennai Metropolitan Area, Sriperumbudur, Kanchipuram, Tamil Nadu, India"
+ },
+ "GCC-UPHC-023": {
+  "query": "Perambur, Chennai 600039",
+  "lat": 13.112724,
+  "lng": 80.242016,
+  "accuracy": "locality",
+  "osm": "node/248560758",
+  "display_name": "Perambur, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600012, India"
+ },
+ "GCC-UPHC-024": {
+  "query": "DR. Ambedkar College Road, Vyasarpadi, Chennai, Chennai",
+  "lat": 13.113791,
+  "lng": 80.260539,
+  "accuracy": "locality",
+  "osm": "way/1154239162",
+  "display_name": "Ambedkar College Road, Ward 45, Zone 4 Tondiarpet, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600039, India"
+ },
+ "GCC-UPHC-025": {
+  "query": "Sathyamoorthy, Chennai 600039",
+  "lat": 13.117858,
+  "lng": 80.273904,
+  "accuracy": "locality",
+  "osm": "way/207144085",
+  "display_name": "Sathyamoorthy Street, Ward 47, Zone 4 Tondiarpet, Chennai, Chennai Metropolitan Area, Tondiarpet, Chennai District, Tamil Nadu, 600021, India"
+ },
+ "GCC-UPHC-026": {
+  "query": "Korukkupet, Chennai",
+  "lat": 13.119425,
+  "lng": 80.278456,
+  "accuracy": "locality",
+  "osm": "node/5274761658",
+  "display_name": "Korukkupet, Korukkupet Station Road, Ward 47, Zone 4 Tondiarpet, Chennai, Chennai Metropolitan Area, Tondiarpet, Chennai District, Tamil Nadu, 600021, India"
+ },
+ "GCC-UPHC-027": {
+  "query": "V.R. Nagar, Chennai 600081",
+  "lat": 13.030461,
+  "lng": 80.210916,
+  "accuracy": "locality",
+  "osm": "way/27347446",
+  "display_name": "R.V. Nagar 75th Street, Ward 139, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600083, India"
+ },
+ "GCC-UPHC-028": {
+  "query": "PIN 600021",
+  "lat": 13.110591,
+  "lng": 80.281165,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600021, Zone 5 Royapuram, Chennai, Chennai Metropolitan Area, Tondiarpet, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-029": {
+  "query": "Grace Garden, Chennai 600013",
+  "lat": 13.11809,
+  "lng": 80.291473,
+  "accuracy": "locality",
+  "osm": "node/289741257",
+  "display_name": "Grace Garden, Ward 49, Zone 5 Royapuram, Chennai, Chennai Metropolitan Area, Tondiarpet, Chennai District, Tamil Nadu, 600021, India"
+ },
+ "GCC-UPHC-030": {
+  "query": "ECR, Chennai 600021",
+  "lat": 12.947554,
+  "lng": 80.251309,
+  "accuracy": "locality",
+  "osm": "way/1546302031",
+  "display_name": "Radial Road extension to ECR, Ward 192, Zone 15 Sholinganallur, Chennai, Chennai Metropolitan Area, Sholinganallur, Chennai District, Tamil Nadu, 600115, India"
+ },
+ "GCC-UPHC-031": {
+  "query": "Kondithope, Chennai 600021",
+  "lat": 13.10004,
+  "lng": 80.279084,
+  "accuracy": "locality",
+  "osm": "node/258919089",
+  "display_name": "Kondithope, Ward 54, Zone 5 Royapuram, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600079, India"
+ },
+ "GCC-UPHC-032": {
+  "query": "P.K. Garden, Chennai 600079",
+  "lat": 13.038458,
+  "lng": 80.269912,
+  "accuracy": "locality",
+  "osm": "way/112621610",
+  "display_name": "P.N.K. Garden, Ward 124, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600004, India"
+ },
+ "GCC-UPHC-033": {
+  "query": "Amman Koil St, Chennai, Chennai",
+  "lat": 12.983903,
+  "lng": 80.211695,
+  "accuracy": "locality",
+  "osm": "way/30596539",
+  "display_name": "Amman Koil Street, Lakshmi Hayagriva Nagar, Ward 177, Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Velachery, Chennai District, Tamil Nadu, 600042, India"
+ },
+ "GCC-UPHC-034": {
+  "query": "Broadway Road,Chennai, Chennai",
+  "lat": 13.101158,
+  "lng": 80.286827,
+  "accuracy": "locality",
+  "osm": "way/1150624487",
+  "display_name": "Broadway Road, Ward 56, Zone 5 Royapuram, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600079, India"
+ },
+ "GCC-UPHC-035": {
+  "query": "Appu Maistry St, Chennai, Chennai",
+  "lat": 13.097016,
+  "lng": 80.285791,
+  "accuracy": "locality",
+  "osm": "way/47416293",
+  "display_name": "Appu Maistry Street, Ward 55, Zone 5 Royapuram, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600079, India"
+ },
+ "GCC-UPHC-036": {
+  "query": "Perumalpet, Chennai 600007",
+  "lat": 13.088787,
+  "lng": 80.256688,
+  "accuracy": "locality",
+  "osm": "node/7252333348",
+  "display_name": "Perumalpet PHC, Mukathal Street, Ward 78, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600007, India"
+ },
+ "GCC-UPHC-037": {
+  "query": "PIN 600007",
+  "lat": 12.781078,
+  "lng": 80.055806,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600007, Chennai Metropolitan Area, Sriperumbudur, Kanchipuram, Tamil Nadu, India"
+ },
+ "GCC-UPHC-038": {
+  "query": "4th Lane Beach Road, Chennai, Chennai",
+  "lat": 12.993359,
+  "lng": 80.265276,
+  "accuracy": "locality",
+  "osm": "way/23762165",
+  "display_name": "Beach Road, Nava Bharath Colony, Ward 181, Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Velachery, Chennai District, Tamil Nadu, 600090, India"
+ },
+ "GCC-UPHC-039": {
+  "query": "PIN 600002",
+  "lat": 13.034382,
+  "lng": 80.25488,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600002, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Guindy, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-040": {
+  "query": "Langs Garden St, Pudupet,Chennai, Chennai",
+  "lat": 13.068781,
+  "lng": 80.26853,
+  "accuracy": "locality",
+  "osm": "way/1216788266",
+  "display_name": "Langs Garden Road, Pudupet, Ward 63, Zone 5 Royapuram, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600003, India"
+ },
+ "GCC-UPHC-041": {
+  "query": "Chennai, Chennai",
+  "lat": 13.080091,
+  "lng": 80.280798,
+  "accuracy": "locality",
+  "osm": "relation/1766358",
+  "display_name": "Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-042": {
+  "query": "Kolathur, Chennai 600099",
+  "lat": 13.123655,
+  "lng": 80.212885,
+  "accuracy": "locality",
+  "osm": "node/402342603",
+  "display_name": "Kolathur, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600099, India"
+ },
+ "GCC-UPHC-043": {
+  "query": "Pallavan salai, Ch, Chennai",
+  "lat": 13.12166,
+  "lng": 80.235264,
+  "accuracy": "locality",
+  "osm": "way/1146171061",
+  "display_name": "Pallavan Salai, Sembium, Ward 68, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600082, India"
+ },
+ "GCC-UPHC-044": {
+  "query": "Agaram (S), Chennai 600082",
+  "lat": 13.114649,
+  "lng": 80.229756,
+  "accuracy": "locality",
+  "osm": "node/290646778",
+  "display_name": "Agaram, Ward 66, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600082, India"
+ },
+ "GCC-UPHC-045": {
+  "query": "Sembium, Chennai",
+  "lat": 13.122013,
+  "lng": 80.241216,
+  "accuracy": "locality",
+  "osm": "node/290645397",
+  "display_name": "Sembium, Ward 68, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600011, India"
+ },
+ "GCC-UPHC-046": {
+  "query": "Perambur, Chennai",
+  "lat": 13.112724,
+  "lng": 80.242016,
+  "accuracy": "locality",
+  "osm": "node/248560758",
+  "display_name": "Perambur, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600012, India"
+ },
+ "GCC-UPHC-047": {
+  "query": "N.N.Nagar, Chennai 600023",
+  "lat": 13.080002,
+  "lng": 80.217251,
+  "accuracy": "locality",
+  "osm": "way/112869309",
+  "display_name": "N.S.K. Nagar 19th Street, AG Block, Ward 100, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600106, India"
+ },
+ "GCC-UPHC-048": {
+  "query": "Otteri, Chennai",
+  "lat": 13.096958,
+  "lng": 80.248722,
+  "accuracy": "locality",
+  "osm": "node/344492756",
+  "display_name": "Otteri, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600023, India"
+ },
+ "GCC-UPHC-049": {
+  "query": "Pulianthope, Chennai 600012",
+  "lat": 13.100843,
+  "lng": 80.262625,
+  "accuracy": "locality",
+  "osm": "node/290352311",
+  "display_name": "Pulianthope, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600079, India"
+ },
+ "GCC-UPHC-050": {
+  "query": "PIN 600012",
+  "lat": 12.897268,
+  "lng": 80.031367,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600012, Chennai Metropolitan Area, Sriperumbudur, Kanchipuram, Tamil Nadu, India"
+ },
+ "GCC-UPHC-051": {
+  "query": "Otteri, Chennai, Chennai",
+  "lat": 13.096958,
+  "lng": 80.248722,
+  "accuracy": "locality",
+  "osm": "node/344492756",
+  "display_name": "Otteri, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600023, India"
+ },
+ "GCC-UPHC-052": {
+  "query": "C S Nagar, Chennai 600012",
+  "lat": 12.972965,
+  "lng": 80.183969,
+  "accuracy": "locality",
+  "osm": "way/25562282",
+  "display_name": "South BV Nagar 5th Street, Voltas Colony, Ward 167, Zone 12 Alandur, Chennai, Chennai Metropolitan Area, Alandur, Chennai District, Tamil Nadu, 600061, India"
+ },
+ "GCC-UPHC-053": {
+  "query": "Pulianthope, Chennai",
+  "lat": 13.100843,
+  "lng": 80.262625,
+  "accuracy": "locality",
+  "osm": "node/290352311",
+  "display_name": "Pulianthope, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600079, India"
+ },
+ "GCC-UPHC-054": {
+  "query": "V.V. Koil St, Choolai, Chennai, Chennai",
+  "lat": 13.091403,
+  "lng": 80.265025,
+  "accuracy": "locality",
+  "osm": "way/23499997",
+  "display_name": "V V koil Street 2, Ward 78, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600001, India"
+ },
+ "GCC-UPHC-055": {
+  "query": "Oragadam, Chennai 600053",
+  "lat": 13.130757,
+  "lng": 80.153283,
+  "accuracy": "locality",
+  "osm": "node/1516387651",
+  "display_name": "Oragadam, Ward 79, Zone 7 Ambattur, Chennai, Chennai Metropolitan Area, Ambattur, Chennai District, Tamil Nadu, 600053, India"
+ },
+ "GCC-UPHC-056": {
+  "query": "PIN 600053",
+  "lat": 13.118918,
+  "lng": 80.151398,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600053, Zone 7 Ambattur, Chennai, Chennai Metropolitan Area, Ambattur, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-057": {
+  "query": "South park Street,Chennai, Chennai",
+  "lat": 13.117693,
+  "lng": 80.154941,
+  "accuracy": "locality",
+  "osm": "way/34629628",
+  "display_name": "South Park Street, Venkatapuram, Ward 81, Zone 7 Ambattur, Chennai, Chennai Metropolitan Area, Ambattur, Chennai District, Tamil Nadu, 600053, India"
+ },
+ "GCC-UPHC-058": {
+  "query": "Korattur, Chennai 600050",
+  "lat": 13.111548,
+  "lng": 80.184627,
+  "accuracy": "locality",
+  "osm": "node/262308395",
+  "display_name": "Korattur, Zone 7 Ambattur, Chennai, Chennai Metropolitan Area, Ambattur, Chennai District, Tamil Nadu, 600076, India"
+ },
+ "GCC-UPHC-059": {
+  "query": "I, Station Road, Varadharajapuram, Ambattur,Chennai, Chennai",
+  "lat": 13.112976,
+  "lng": 80.153584,
+  "accuracy": "locality",
+  "osm": "way/438222327",
+  "display_name": "Station Road, Varadharajapuram, Ward 85, Zone 7 Ambattur, Chennai, Chennai Metropolitan Area, Ambattur, Chennai District, Tamil Nadu, 600053, India"
+ },
+ "GCC-UPHC-060": {
+  "query": "Athipet, Chennai 600053",
+  "lat": 13.092784,
+  "lng": 80.154558,
+  "accuracy": "locality",
+  "osm": "node/402302817",
+  "display_name": "Athipet, Zone 7 Ambattur, Chennai, Chennai Metropolitan Area, Ambattur, Chennai District, Tamil Nadu, 600058, India"
+ },
+ "GCC-UPHC-061": {
+  "query": "PIN 600101",
+  "lat": 13.09138,
+  "lng": 80.192994,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600101, Zone 7 Ambattur, Chennai, Chennai Metropolitan Area, Ambattur, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-062": {
+  "query": "Mugappair (W), Chennai 600037",
+  "lat": 13.083962,
+  "lng": 80.177207,
+  "accuracy": "locality",
+  "osm": "way/184728798",
+  "display_name": "Mugappair Road, Ward 92, Zone 7 Ambattur, Chennai, Chennai Metropolitan Area, Ambattur, Chennai District, Tamil Nadu, 600037, India"
+ },
+ "GCC-UPHC-063": {
+  "query": "Mugappair (E), Chennai 600037",
+  "lat": 13.083962,
+  "lng": 80.177207,
+  "accuracy": "locality",
+  "osm": "way/184728798",
+  "display_name": "Mugappair Road, Ward 92, Zone 7 Ambattur, Chennai, Chennai Metropolitan Area, Ambattur, Chennai District, Tamil Nadu, 600037, India"
+ },
+ "GCC-UPHC-064": {
+  "query": "PIN 600049",
+  "lat": 13.106136,
+  "lng": 80.206592,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600049, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-065": {
+  "query": "Villivakkam, Chennai",
+  "lat": 13.104048,
+  "lng": 80.209044,
+  "accuracy": "locality",
+  "osm": "node/248559761",
+  "display_name": "Villivakkam, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600049, India"
+ },
+ "GCC-UPHC-066": {
+  "query": "Villiwakkam, Chennai 600049",
+  "lat": 13.099977,
+  "lng": 80.201189,
+  "accuracy": "locality",
+  "osm": "node/7252333377",
+  "display_name": "Villiwakkam PHC, 35th Street, Ward 95, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600049, India"
+ },
+ "GCC-UPHC-067": {
+  "query": "N.A.(S), Chennai",
+  "lat": 12.877993,
+  "lng": 80.2157,
+  "accuracy": "locality",
+  "osm": "way/981341428",
+  "display_name": "Elegant's Pinnacle A-North Wing, Nookampalayam Link Road, Semmancheri, Zone 15 Sholinganallur, Chennai, Chennai Metropolitan Area, Sholinganallur, Chennai District, Tamil Nadu, 600097, India"
+ },
+ "GCC-UPHC-068": {
+  "query": "Ayanavaram, Chennai",
+  "lat": 13.094616,
+  "lng": 80.23541,
+  "accuracy": "locality",
+  "osm": "node/257937905",
+  "display_name": "Ayanavaram, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600023, India"
+ },
+ "GCC-UPHC-069": {
+  "query": "P.S.Nagar, Chennai 600010",
+  "lat": 13.074133,
+  "lng": 80.247016,
+  "accuracy": "locality",
+  "osm": "way/112716515",
+  "display_name": "M.S. Nagar 2nd Main Road, Ward 107, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600084, India"
+ },
+ "GCC-UPHC-070": {
+  "query": "PIN 600040",
+  "lat": 13.085386,
+  "lng": 80.205901,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600040, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-071": {
+  "query": "4th st,Shenoy Nagar, Chennai, Chennai",
+  "lat": 13.084567,
+  "lng": 80.226488,
+  "accuracy": "locality",
+  "osm": "way/241027992",
+  "display_name": "4th Street, D Block, Ward 102, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600102, India"
+ },
+ "GCC-UPHC-072": {
+  "query": "Pulla Avenue,Shenoy Nagar,Chennai, Chennai",
+  "lat": 13.079749,
+  "lng": 80.224876,
+  "accuracy": "locality",
+  "osm": "way/26748474",
+  "display_name": "Pulla Avenue, Bharathipuram, Ward 102, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600030, India"
+ },
+ "GCC-UPHC-073": {
+  "query": "New Avadi road,Kilpauk,Chennai, Chennai",
+  "lat": 13.082666,
+  "lng": 80.233745,
+  "accuracy": "locality",
+  "osm": "way/566547069",
+  "display_name": "New Avadi Road, Reserve Bank Staff Quarters, Ward 103, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600010, India"
+ },
+ "GCC-UPHC-074": {
+  "query": "Purusaiwakkam, Chennai",
+  "lat": null,
+  "error": "no result inside Chennai",
+  "second_pass": true
+ },
+ "GCC-UPHC-075": {
+  "query": "MMDA, Chennai 600106",
+  "lat": 13.06514,
+  "lng": 80.211294,
+  "accuracy": "locality",
+  "osm": "node/5400382522",
+  "display_name": "MMDA, Jawaharlal Nehru Road (100 Feet Road), Ward 105, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600106, India"
+ },
+ "GCC-UPHC-076": {
+  "query": "6th cross street, Aminjikarai,Chennai, Chennai",
+  "lat": 13.068426,
+  "lng": 80.220774,
+  "accuracy": "locality",
+  "osm": "way/33875940",
+  "display_name": "Collectorate Colony 6th Cross Street, Ward 106, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600029, India"
+ },
+ "GCC-UPHC-077": {
+  "query": "Chetpet, Chennai 600031",
+  "lat": 13.074342,
+  "lng": 80.242421,
+  "accuracy": "locality",
+  "osm": "node/248467412",
+  "display_name": "Chetpet, McNichols Road, Ward 104, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600010, India"
+ },
+ "GCC-UPHC-078": {
+  "query": "Mangalapuram, Chennai 600031",
+  "lat": 13.10285,
+  "lng": 80.168061,
+  "accuracy": "locality",
+  "osm": "node/14028363203",
+  "display_name": "Mangalapuram, Ward 85, Zone 7 Ambattur, Chennai, Chennai Metropolitan Area, Ambattur, Chennai District, Tamil Nadu, 600058, India"
+ },
+ "GCC-UPHC-079": {
+  "query": "Periyar nagar, Chennai 600094",
+  "lat": 13.115991,
+  "lng": 80.225085,
+  "accuracy": "locality",
+  "osm": "node/293712223",
+  "display_name": "Periyar Nagar, Ward 66, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600082, India"
+ },
+ "GCC-UPHC-080": {
+  "query": "Pushpa nagar, Chennai 600034",
+  "lat": 13.058936,
+  "lng": 80.240115,
+  "accuracy": "locality",
+  "osm": "node/13513843701",
+  "display_name": "Pushpa nagar, Tank Bund Road, Mahalinga Puram, Ward 110, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600034, India"
+ },
+ "GCC-UPHC-081": {
+  "query": "PIN 600006",
+  "lat": 13.062598,
+  "lng": 80.2493,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600006, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Guindy, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-082": {
+  "query": "PIN 600002",
+  "lat": 13.034382,
+  "lng": 80.25488,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600002, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Guindy, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-083": {
+  "query": "Community Nursing college, Chennai",
+  "lat": null,
+  "error": "no result inside Chennai",
+  "second_pass": true
+ },
+ "GCC-UPHC-084": {
+  "query": "Zam bazar, Chennai 600005",
+  "lat": 13.059296,
+  "lng": 80.271022,
+  "accuracy": "locality",
+  "osm": "node/2218064760",
+  "display_name": "Zam Bazaar, Ward 114, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600005, India"
+ },
+ "GCC-UPHC-085": {
+  "query": "Triplicane, Chennai 600005",
+  "lat": 13.060429,
+  "lng": 80.27507,
+  "accuracy": "locality",
+  "osm": "node/247689792",
+  "display_name": "Triplicane, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600005, India"
+ },
+ "GCC-UPHC-086": {
+  "query": "S.M.Nagar, Chennai 600017",
+  "lat": 13.073863,
+  "lng": 80.247594,
+  "accuracy": "locality",
+  "osm": "way/1541240462",
+  "display_name": "M.S. Nagar 3nd Main Road, Ward 107, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600084, India"
+ },
+ "GCC-UPHC-087": {
+  "query": "Royapettah, Chennai 600014",
+  "lat": 13.055472,
+  "lng": 80.263971,
+  "accuracy": "locality",
+  "osm": "node/247689739",
+  "display_name": "Royapettah, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600014, India"
+ },
+ "GCC-UPHC-088": {
+  "query": "PIN 600014",
+  "lat": 13.054421,
+  "lng": 80.266083,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600014, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Guindy, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-089": {
+  "query": "Krishnampet, Chennai 600005",
+  "lat": 13.052888,
+  "lng": 80.262137,
+  "accuracy": "locality",
+  "osm": "node/7252333324",
+  "display_name": "Krishnampet UPHC, Ammai Appan Street, Ganapathy Colony, Ward 118, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600005, India"
+ },
+ "GCC-UPHC-090": {
+  "query": "Teynampet, Chennai 600018",
+  "lat": 13.0368,
+  "lng": 80.246419,
+  "accuracy": "locality",
+  "osm": "node/6285857242",
+  "display_name": "தேனாம்பேட்டை, Teynampet - Saidapet steel flyover, Lotus Colony, Ward 122, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Guindy, Chennai District, Tamil Nadu, 600035, India"
+ },
+ "GCC-UPHC-091": {
+  "query": "PIN 600001",
+  "lat": 13.084181,
+  "lng": 80.27247,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600001, Zone 5 Royapuram, Chennai, Chennai Metropolitan Area, Tondiarpet, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-092": {
+  "query": "Mylapore, Chennai 600004",
+  "lat": 13.031647,
+  "lng": 80.270017,
+  "accuracy": "locality",
+  "osm": "node/247677540",
+  "display_name": "Mylapore, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600004, India"
+ },
+ "GCC-UPHC-093": {
+  "query": "Santhome, Chennai 600004",
+  "lat": 13.029837,
+  "lng": 80.275738,
+  "accuracy": "locality",
+  "osm": "node/247689726",
+  "display_name": "Santhome, Ward 125, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600004, India"
+ },
+ "GCC-UPHC-094": {
+  "query": "R A Puram, Chennai 600028",
+  "lat": 13.027289,
+  "lng": 80.254263,
+  "accuracy": "locality",
+  "osm": "node/1067520553",
+  "display_name": "R.A. Puram, RA Puram 2nd Main Road, Abhiramapuram, Ward 123, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600018, India"
+ },
+ "GCC-UPHC-095": {
+  "query": "Koyambedu, Chennai",
+  "lat": 13.071519,
+  "lng": 80.199809,
+  "accuracy": "locality",
+  "osm": "node/14074374537",
+  "display_name": "Koyambedu, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600107, India"
+ },
+ "GCC-UPHC-096": {
+  "query": "Virugambakkam, Chennai",
+  "lat": 13.052264,
+  "lng": 80.191693,
+  "accuracy": "locality",
+  "osm": "node/300218898",
+  "display_name": "Virugambakkam, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600092, India"
+ },
+ "GCC-UPHC-097": {
+  "query": "Dasarathapuram, Chennai 600093",
+  "lat": 13.057147,
+  "lng": 80.202224,
+  "accuracy": "locality",
+  "osm": "way/26527285",
+  "display_name": "Dasarathapuram Main Road, Kaveri Rangan Colony, Ward 129, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600093, India"
+ },
+ "GCC-UPHC-098": {
+  "query": "Vadapalani (W), Chennai 600026",
+  "lat": 13.050937,
+  "lng": 80.212065,
+  "accuracy": "locality",
+  "osm": "node/5319972798",
+  "display_name": "Vadapalani, Jawaharlal Nehru Road (100 Feet Road), Ward 130, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600026, India"
+ },
+ "GCC-UPHC-099": {
+  "query": "Saligramam, Chennai 600093",
+  "lat": 13.056989,
+  "lng": 80.20373,
+  "accuracy": "locality",
+  "osm": "node/248420921",
+  "display_name": "Saligramam, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600093, India"
+ },
+ "GCC-UPHC-100": {
+  "query": "34, 35th street, Ashok Nagar, Chennai, Chennai",
+  "lat": 13.041143,
+  "lng": 80.214693,
+  "accuracy": "locality",
+  "osm": "way/27346876",
+  "display_name": "35th Street, Ward 132, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600083, India"
+ },
+ "GCC-UPHC-101": {
+  "query": "Corporation Colony, Kodambakkam, Chennai, Chennai",
+  "lat": 13.045805,
+  "lng": 80.225922,
+  "accuracy": "locality",
+  "osm": "way/26525766",
+  "display_name": "Corporation Colony Road, Aziz Nagar, Ward 134, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600024, India"
+ },
+ "GCC-UPHC-102": {
+  "query": "Nallan Kuppam, Chennai 600083",
+  "lat": 13.034029,
+  "lng": 80.218408,
+  "accuracy": "locality",
+  "osm": "way/25459955",
+  "display_name": "Nallan Kuppam Street, Ward 133, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600033, India"
+ },
+ "GCC-UPHC-103": {
+  "query": "T.Nagar, Chennai 600017",
+  "lat": 13.038595,
+  "lng": 80.233579,
+  "accuracy": "locality",
+  "osm": "node/12255801857",
+  "display_name": "Thiyagaraya Nagar, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Guindy, Chennai District, Tamil Nadu, 600017, India"
+ },
+ "GCC-UPHC-104": {
+  "query": "Nesapakkam, Chennai 600078",
+  "lat": 13.03449,
+  "lng": 80.191301,
+  "accuracy": "locality",
+  "osm": "node/290747272",
+  "display_name": "Nesapakkam, Ward 128, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600078, India"
+ },
+ "GCC-UPHC-105": {
+  "query": "Jafferkhanpet, Chennai 600083",
+  "lat": 13.02995,
+  "lng": 80.20542,
+  "accuracy": "locality",
+  "osm": "node/290741806",
+  "display_name": "Jafferkhanpet, Ward 138, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600083, India"
+ },
+ "GCC-UPHC-106": {
+  "query": "Saidapet West, Chennai 600083",
+  "lat": 13.025258,
+  "lng": 80.220424,
+  "accuracy": "locality",
+  "osm": "node/256031797",
+  "display_name": "West Saidapet, Ward 140, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600015, India"
+ },
+ "GCC-UPHC-107": {
+  "query": "Kumaran Nagar, Chennai 600033",
+  "lat": 13.128209,
+  "lng": 80.202394,
+  "accuracy": "locality",
+  "osm": "node/14185617497",
+  "display_name": "Kumaran Nagar, Ward 65, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600099, India"
+ },
+ "GCC-UPHC-108": {
+  "query": "PIN 600035",
+  "lat": 13.029504,
+  "lng": 80.240289,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600035, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Guindy, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-109": {
+  "query": "51,Jones Road, Saidapet, Chennai, Chennai",
+  "lat": 13.025004,
+  "lng": 80.221613,
+  "accuracy": "locality",
+  "osm": "way/25460661",
+  "display_name": "Jones Road, West Saidapet, Ward 140, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600015, India"
+ },
+ "GCC-UPHC-110": {
+  "query": "Chennai, Chennai",
+  "lat": 13.080091,
+  "lng": 80.280798,
+  "accuracy": "locality",
+  "osm": "relation/1766358",
+  "display_name": "Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-111": {
+  "query": "Nerkundram, Chennai 600107",
+  "lat": 13.068839,
+  "lng": 80.183899,
+  "accuracy": "locality",
+  "osm": "node/294073574",
+  "display_name": "Nerkundram, Zone 11 Valasaravakkam, Chennai, Chennai Metropolitan Area, Maduravoyal, Chennai District, Tamil Nadu, 600105, India"
+ },
+ "GCC-UPHC-112": {
+  "query": "Kamarajar Salai, Chennai",
+  "lat": 13.055821,
+  "lng": 80.281668,
+  "accuracy": "locality",
+  "osm": "way/369656802",
+  "display_name": "Kamarajar Salai, Mattankuppam, Ward 116, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600005, India"
+ },
+ "GCC-UPHC-113": {
+  "query": "Sakthi Nagar,Porur, Chennai",
+  "lat": 13.03231,
+  "lng": 80.163203,
+  "accuracy": "locality",
+  "osm": "node/3264825519",
+  "display_name": "Sakthi Nagar, Mount - Poonamallee - Avadi Road, Ward 153, Zone 11 Valasaravakkam, Chennai, Chennai Metropolitan Area, Maduravoyal, Chennai District, Tamil Nadu, 600116, India"
+ },
+ "GCC-UPHC-114": {
+  "query": "Ramapuram, Chennai",
+  "lat": 13.031419,
+  "lng": 80.178914,
+  "accuracy": "locality",
+  "osm": "node/290747585",
+  "display_name": "Ramapuram, Zone 11 Valasaravakkam, Chennai, Chennai Metropolitan Area, Maduravoyal, Chennai District, Tamil Nadu, 600089, India"
+ },
+ "GCC-UPHC-115": {
+  "query": "Mugalivakkam, Chennai 600125",
+  "lat": 13.02058,
+  "lng": 80.168516,
+  "accuracy": "locality",
+  "osm": "relation/7888807",
+  "display_name": "Mugalivakkam, Zone 12 Alandur, Chennai, Chennai Metropolitan Area, Alandur, Chennai District, Tamil Nadu, 600125, India"
+ },
+ "GCC-UPHC-116": {
+  "query": "Pazhavanthangal, Chennai 600114",
+  "lat": 12.988352,
+  "lng": 80.189132,
+  "accuracy": "locality",
+  "osm": "node/310910972",
+  "display_name": "Pazhavanthangal, Zone 12 Alandur, Chennai, Chennai Metropolitan Area, Alandur, Chennai District, Tamil Nadu, 600114, India"
+ },
+ "GCC-UPHC-117": {
+  "query": "Alandur, Chennai 600016",
+  "lat": 13.004256,
+  "lng": 80.201453,
+  "accuracy": "locality",
+  "osm": "node/5308690568",
+  "display_name": "Alandur, Grand Southern Trunk Road, St. Thomas Mount Cantonment, Chennai Metropolitan Area, Alandur, Chennai District, Tamil Nadu, 600016, India"
+ },
+ "GCC-UPHC-118": {
+  "query": "Adambakkam,1, Chennai 600088",
+  "lat": 12.991369,
+  "lng": 80.20564,
+  "accuracy": "locality",
+  "osm": "node/12571350701",
+  "display_name": "Star Pharmacy Adambakkam, 64/1, Kakkan Nagar Main Road, Ward 163, Zone 12 Alandur, Chennai, Chennai Metropolitan Area, Kanchipuram, Chennai District, Tamil Nadu, 600088, India"
+ },
+ "GCC-UPHC-119": {
+  "query": "K.K.Nagar main road,Chennai, Chennai",
+  "lat": 13.075659,
+  "lng": 80.216164,
+  "accuracy": "street",
+  "osm": "way/355601169",
+  "display_name": "Chennai Primary School, 21, N.S.K. Nagar Main Road, NSK Nagar, Ward 100, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600106, India"
+ },
+ "GCC-UPHC-120": {
+  "query": "PIN 600075",
+  "lat": 12.972849,
+  "lng": 80.137498,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600075, Chennai Metropolitan Area, Sriperumbudur, Kanchipuram, Tamil Nadu, India"
+ },
+ "GCC-UPHC-121": {
+  "query": "PIN 600017",
+  "lat": 13.04261,
+  "lng": 80.234853,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600017, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-122": {
+  "query": "Kotturpuram, Chennai 600085",
+  "lat": 13.01937,
+  "lng": 80.243551,
+  "accuracy": "locality",
+  "osm": "node/249497870",
+  "display_name": "Kotturpuram, Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Guindy, Chennai District, Tamil Nadu, 600085, India"
+ },
+ "GCC-UPHC-123": {
+  "query": "Mandaveli, Chennai 600028",
+  "lat": 13.025844,
+  "lng": 80.262788,
+  "accuracy": "locality",
+  "osm": "node/247677647",
+  "display_name": "Mandaveli, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600028, India"
+ },
+ "GCC-UPHC-124": {
+  "query": "Maduvankarai,Chennai, Chennai",
+  "lat": 13.002022,
+  "lng": 80.210656,
+  "accuracy": "locality",
+  "osm": "node/401769780",
+  "display_name": "Maduvankarai, Ward 174, Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Velachery, Chennai District, Tamil Nadu, 600032, India"
+ },
+ "GCC-UPHC-125": {
+  "query": "Adyar, Chennai 600090",
+  "lat": 13.00645,
+  "lng": 80.257779,
+  "accuracy": "locality",
+  "osm": "relation/7880736",
+  "display_name": "Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Velachery, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-126": {
+  "query": "Sastri nagar, Chennai",
+  "lat": 12.977815,
+  "lng": 80.227679,
+  "accuracy": "locality",
+  "osm": "way/27370267",
+  "display_name": "Sastri Road, Baby Nagar, Ward 179, Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Velachery, Chennai District, Tamil Nadu, 600042, India"
+ },
+ "GCC-UPHC-127": {
+  "query": "Adambakkam, Chennai",
+  "lat": 12.982221,
+  "lng": 80.209121,
+  "accuracy": "locality",
+  "osm": "node/256202991",
+  "display_name": "Adambakkam, Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Velachery, Chennai District, Tamil Nadu, 600088, India"
+ },
+ "GCC-UPHC-128": {
+  "query": "Velachery, Chennai 600042",
+  "lat": 12.977261,
+  "lng": 80.220918,
+  "accuracy": "locality",
+  "osm": "node/14306417136",
+  "display_name": "Velachery, Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Velachery, Chennai District, Tamil Nadu, 600042, India"
+ },
+ "GCC-UPHC-129": {
+  "query": "Tharamani, Chennai",
+  "lat": 12.985157,
+  "lng": 80.240975,
+  "accuracy": "locality",
+  "osm": "way/661100677",
+  "display_name": "Tharamani Pond, Ward 180, Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Velachery, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-130": {
+  "query": "Thiruvanmiyur, Chennai 600041",
+  "lat": 12.985895,
+  "lng": 80.264421,
+  "accuracy": "locality",
+  "osm": "node/249497808",
+  "display_name": "Thiruvanmiyur, Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Velachery, Chennai District, Tamil Nadu, 600041, India"
+ },
+ "GCC-UPHC-131": {
+  "query": "Puzhuthivakkam, Chennai 600091",
+  "lat": 12.969143,
+  "lng": 80.206263,
+  "accuracy": "locality",
+  "osm": "node/280518793",
+  "display_name": "Puzhuthivakkam, Zone 14 Perungudi, Chennai, Chennai Metropolitan Area, Sholinganallur, Chennai District, Tamil Nadu, 600091, India"
+ },
+ "GCC-UPHC-132": {
+  "query": "East coast road, Palavakkam, Chennai, Chennai",
+  "lat": 12.962149,
+  "lng": 80.256307,
+  "accuracy": "locality",
+  "osm": "way/131889967",
+  "display_name": "East Coast Road, Paavakkam, Ward 185, Zone 14 Perungudi, Chennai, Chennai Metropolitan Area, Sholinganallur, Chennai District, Tamil Nadu, 600115, India"
+ },
+ "GCC-UPHC-133": {
+  "query": "Madipakkam, Chennai 600091",
+  "lat": 12.961135,
+  "lng": 80.200129,
+  "accuracy": "locality",
+  "osm": "node/278544356",
+  "display_name": "Madipakkam, Zone 14 Perungudi, Chennai, Chennai Metropolitan Area, Sholinganallur, Chennai District, Tamil Nadu, 600091, India"
+ },
+ "GCC-UPHC-134": {
+  "query": "Chennai, Chennai",
+  "lat": 13.080091,
+  "lng": 80.280798,
+  "accuracy": "locality",
+  "osm": "relation/1766358",
+  "display_name": "Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-135": {
+  "query": "PIN 600101",
+  "lat": 13.09138,
+  "lng": 80.192994,
+  "accuracy": "postcode",
+  "osm": "None/None",
+  "display_name": "600101, Zone 7 Ambattur, Chennai, Chennai Metropolitan Area, Ambattur, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-136": {
+  "query": "Neelangarai, Chennai",
+  "lat": 12.947597,
+  "lng": 80.2615,
+  "accuracy": "locality",
+  "osm": "way/1373821452",
+  "display_name": "Neelangarai Beach, Ward 192, Zone 15 Sholinganallur, Chennai, Chennai Metropolitan Area, Sholinganallur, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-137": {
+  "query": "Thoraipakkam, Chennai 600097",
+  "lat": 12.950193,
+  "lng": 80.24071,
+  "accuracy": "locality",
+  "osm": "relation/18689942",
+  "display_name": "Thuraipakkam, Chennai, Chennai Metropolitan Area, Sholinganallur, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UPHC-138": {
+  "query": "Kannagi nagar, Chennai 600097",
+  "lat": 12.927645,
+  "lng": 80.239667,
+  "accuracy": "locality",
+  "osm": "node/401654480",
+  "display_name": "Kannagi Nagar, Ward 195, Zone 15 Sholinganallur, Chennai, Chennai Metropolitan Area, Sholinganallur, Chennai District, Tamil Nadu, 600115, India"
+ },
+ "GCC-UPHC-139": {
+  "query": "Shozhinganallur address (new site), Chennai",
+  "lat": null,
+  "error": "no result inside Chennai",
+  "second_pass": true
+ },
+ "GCC-UPHC-140": {
+  "query": "bus stop, Chennai",
+  "lat": 13.029002,
+  "lng": 80.253739,
+  "accuracy": "locality",
+  "osm": "node/6057945756",
+  "display_name": "Bus Stop, St. Mary's Road, Abhiramapuram, Ward 123, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600018, India"
+ },
+ "GCC-UCHC-D4": {
+  "query": "Thiruvottiyur, Chennai",
+  "lat": 13.156567,
+  "lng": 80.300651,
+  "accuracy": "locality",
+  "osm": "relation/7885949",
+  "display_name": "Zone 1 Tiruvottiyur, Chennai, Chennai Metropolitan Area, Thiruvottiyur, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UCHC-D15": {
+  "query": "Manali, Chennai 600068",
+  "lat": 13.18106,
+  "lng": 80.269419,
+  "accuracy": "locality",
+  "osm": "relation/7886090",
+  "display_name": "Zone 2 Manali, Chennai, Chennai Metropolitan Area, Thiruvottiyur, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UCHC-D26": {
+  "query": "Madhavaram, Chennai",
+  "lat": 13.141356,
+  "lng": 80.232514,
+  "accuracy": "locality",
+  "osm": "relation/7886220",
+  "display_name": "Zone 3 Madhavaram, Chennai, Chennai Metropolitan Area, Madhavaram, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UCHC-D53": {
+  "query": "Tondiarpet, Chennai 600021",
+  "lat": 13.12752,
+  "lng": 80.281924,
+  "accuracy": "locality",
+  "osm": "node/5311732458",
+  "display_name": "Tondiarpet, Vaidhyanathan Bridge, Ward 38, Zone 4 Tondiarpet, Chennai, Chennai Metropolitan Area, Tondiarpet, Chennai District, Tamil Nadu, 600081, India"
+ },
+ "GCC-UCHC-D49": {
+  "query": "194, Solaiappan Street, Old Washermanpet, Chennai, Chennai",
+  "lat": 13.119002,
+  "lng": 80.287255,
+  "accuracy": "locality",
+  "osm": "way/1188069808",
+  "display_name": "Solaiappan Street, Grace Garden, Ward 49, Zone 5 Royapuram, Chennai, Chennai Metropolitan Area, Tondiarpet, Chennai District, Tamil Nadu, 600021, India"
+ },
+ "GCC-UCHC-D73": {
+  "query": "TVK Nagar, Chennai 600012",
+  "lat": 12.978426,
+  "lng": 80.260407,
+  "accuracy": "locality",
+  "osm": "way/218162628",
+  "display_name": "TVK Koil 3rd Street Ext, Kannappa Nagar, Ward 182, Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Velachery, Chennai District, Tamil Nadu, 600041, India"
+ },
+ "GCC-UCHC-D87": {
+  "query": "Ambattur, Chennai 600050",
+  "lat": 13.105565,
+  "lng": 80.163959,
+  "accuracy": "locality",
+  "osm": "relation/7888246",
+  "display_name": "Zone 7 Ambattur, Chennai, Chennai Metropolitan Area, Ambattur, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-UCHC-D96": {
+  "query": "Ayanavaram, Chennai 600023",
+  "lat": 13.094616,
+  "lng": 80.23541,
+  "accuracy": "locality",
+  "osm": "node/257937905",
+  "display_name": "Ayanavaram, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600023, India"
+ },
+ "GCC-UCHC-D119": {
+  "query": "Royapettah, Chennai",
+  "lat": 13.055472,
+  "lng": 80.263971,
+  "accuracy": "locality",
+  "osm": "node/247689739",
+  "display_name": "Royapettah, Zone 9 Teynampet, Chennai, Chennai Metropolitan Area, Mylapore, Chennai District, Tamil Nadu, 600014, India"
+ },
+ "GCC-UCHC-D134": {
+  "query": "65/119, NSK Salai, Kodambakkam, Chennai, Chennai",
+  "lat": 13.051935,
+  "lng": 80.218432,
+  "accuracy": "locality",
+  "osm": "way/588367501",
+  "display_name": "NSK Salai, Ward 133, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600024, India"
+ },
+ "GCC-UCHC-D153": {
+  "query": "Porur, Chennai 600116",
+  "lat": 13.032458,
+  "lng": 80.158286,
+  "accuracy": "locality",
+  "osm": "node/243327790",
+  "display_name": "Porur, Zone 11 Valasaravakkam, Chennai, Chennai Metropolitan Area, Maduravoyal, Chennai District, Tamil Nadu, 600116, India"
+ },
+ "GCC-UCHC-D160": {
+  "query": "Sowri Street, Alandur, Chennai, Chennai",
+  "lat": 13.003504,
+  "lng": 80.205317,
+  "accuracy": "locality",
+  "osm": "way/218167002",
+  "display_name": "Sowri street, Ward 160, Zone 12 Alandur, Chennai, Chennai Metropolitan Area, Alandur, Chennai District, Tamil Nadu, 600016, India"
+ },
+ "GCC-UCHC-D175": {
+  "query": "2, Venkatarathnam Nagar, Adyar, Chennai, Chennai",
+  "lat": 13.0002,
+  "lng": 80.254113,
+  "accuracy": "locality",
+  "osm": "way/28405735",
+  "display_name": "Venkatarathnam Nagar Road, Bakthavatchalam Nagar, Ward 175, Zone 13 Adyar, Chennai, Chennai Metropolitan Area, Velachery, Chennai District, Tamil Nadu, 600020, India"
+ },
+ "GCC-UCHC-D198": {
+  "query": "Chemmancherry, Chennai",
+  "lat": 12.874543,
+  "lng": 80.210662,
+  "accuracy": "locality",
+  "osm": "way/1066925630",
+  "display_name": "Chemmancherry Park, Semmancheri, Zone 15 Sholinganallur, Chennai, Chennai Metropolitan Area, Sholinganallur, Chennai District, Tamil Nadu, India"
+ },
+ "GCC-MAT-D58": {
+  "query": "Perumalpet, Chennai 600007",
+  "lat": 13.088787,
+  "lng": 80.256688,
+  "accuracy": "locality",
+  "osm": "node/7252333348",
+  "display_name": "Perumalpet PHC, Mukathal Street, Ward 78, Zone 6 Thiru. Vi. Ka. Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600007, India"
+ },
+ "GCC-MAT-D102": {
+  "query": "Shenoy Nagar, Chennai 600030",
+  "lat": 13.078941,
+  "lng": 80.225133,
+  "accuracy": "locality",
+  "osm": "way/393560244",
+  "display_name": "Shenoy Nagar Metro, Pulla Avenue, Bharathipuram, Ward 102, Zone 8 Anna Nagar, Chennai, Chennai Metropolitan Area, Chennai District, Tamil Nadu, 600030, India"
+ },
+ "GCC-MAT-D142": {
+  "query": "51, Jeenis Road, Saidapet, Chennai, Chennai",
+  "lat": 13.020853,
+  "lng": 80.224428,
+  "accuracy": "locality",
+  "osm": "way/23634661",
+  "display_name": "Jeenis Road, Ward 142, Zone 10 Kodambakkam, Chennai, Chennai Metropolitan Area, Mambalam, Chennai District, Tamil Nadu, 600015, India"
+ },
+ "GCC-MAT-D156": {
+  "query": "Mugalivakkam, Chennai 600125",
+  "lat": 13.02058,
+  "lng": 80.168516,
+  "accuracy": "locality",
+  "osm": "relation/7888807",
+  "display_name": "Mugalivakkam, Zone 12 Alandur, Chennai, Chennai Metropolitan Area, Alandur, Chennai District, Tamil Nadu, 600125, India"
+ },
+ "GCC-MAT-D193": {
+  "query": "Thoraipakkam, Chennai 600097",
+  "lat": 12.950193,
+  "lng": 80.24071,
+  "accuracy": "locality",
+  "osm": "relation/18689942",
+  "display_name": "Thuraipakkam, Chennai, Chennai Metropolitan Area, Sholinganallur, Chennai District, Tamil Nadu, India"
+ }
+}

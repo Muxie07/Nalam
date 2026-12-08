@@ -1,0 +1,53 @@
+disease,period,cases,source_file
+Chickenpox,2023,12,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Chickenpox,2024,12,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Chickenpox,2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),46,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Chickenpox,2026 (to May),123,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Cholera,2023,28,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Cholera,2024,73,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Cholera,2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),3,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Cholera,2026 (to May),4,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Diphtheria,2023,1,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Diphtheria,2024,13,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Diphtheria,2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),0,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Diphtheria,2026 (to May),3,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Measles,2023,1137,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Measles,2024,792,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Measles,2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),33,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Measles,2026 (to May),312,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Rubella,2023,65,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Rubella,2024,55,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Rubella,2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),23,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Rubella,2026 (to May),0,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Yellow Fever,2023,0,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Yellow Fever,2024,0,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Yellow Fever,2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),0,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Yellow Fever,2026 (to May),0,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Enteric Fever,2023,29920,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Enteric Fever,2024,26094,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Enteric Fever,2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),4862,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Enteric Fever,2026 (to May),5804,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Whooping Cough / Pertussis,2023,15,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Whooping Cough / Pertussis,2024,10,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Whooping Cough / Pertussis,2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),2,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Whooping Cough / Pertussis,2026 (to May),3,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+"Infectious Hepatitis (Hep.A,)",2023,1652,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+"Infectious Hepatitis (Hep.A,)",2024,3740,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+"Infectious Hepatitis (Hep.A,)",2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),786,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+"Infectious Hepatitis (Hep.A,)",2026 (to May),669,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+"Infectious Hepatitis (Hep.E,)",2023,171,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+"Infectious Hepatitis (Hep.E,)",2024,137,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+"Infectious Hepatitis (Hep.E,)",2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),63,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+"Infectious Hepatitis (Hep.E,)",2026 (to May),41,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Epidemics Influenza (AH1N1),2023,3544,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Epidemics Influenza (AH1N1),2024,1777,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Epidemics Influenza (AH1N1),2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),734,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Epidemics Influenza (AH1N1),2026 (to May),595,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+COVID-19,2023,1185,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+COVID-19,2024,488,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+COVID-19,2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),4,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+COVID-19,2026 (to May),128,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Snake Bite,2023,19795,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Snake Bite,2024,16144,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Snake Bite,2025 (column labelled 2025; values equal Jan-Mar 2025 in the 2025-26 edition),3155,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf
+Snake Bite,2026 (to May),5494,raw/tn-policy-notes/hfw_e_pb_2026_27.pdf

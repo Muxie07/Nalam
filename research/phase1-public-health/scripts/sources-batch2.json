@@ -1,0 +1,37 @@
+[
+  {
+    "source": "cbhi",
+    "name": "national-health-profile-page.html.snapshot",
+    "url": "https://cbhidghs.mohfw.gov.in/publications/national-health-profile"
+  },
+  {
+    "source": "cbhi",
+    "name": "national-health-profile-2023.pdf",
+    "url": "https://cbhidghs.mohfw.gov.in/WriteReadData/l892s/Final_Central%20Bureau%20of%20Health%20Intelligene%20July%202024.pdf"
+  },
+  {
+    "source": "tn-dph",
+    "name": "dph-chikungunya.html.snapshot",
+    "url": "https://tnhealth.tn.gov.in/tngovin/dph/dphdbchik.php"
+  },
+  {
+    "source": "tn-dph",
+    "name": "dph-je.html.snapshot",
+    "url": "https://tnhealth.tn.gov.in/tngovin/dph/dphdbje.php"
+  },
+  {
+    "source": "tn-dph",
+    "name": "dph-vector.html.snapshot",
+    "url": "https://tnhealth.tn.gov.in/tngovin/vector.php"
+  },
+  {
+    "source": "tn-open-data",
+    "name": "madurai-phc-list-2017-18.html.snapshot",
+    "url": "https://www.data.gov.in/resource/list-primary-health-centres-and-its-sub-centres-madurai-district-dhb-2017-18"
+  },
+  {
+    "source": "datagovin",
+    "name": "hospital-directory-catalog.html.snapshot",
+    "url": "https://data.gov.in/catalog/hospital-directory-national-health-portal"
+  }
+]

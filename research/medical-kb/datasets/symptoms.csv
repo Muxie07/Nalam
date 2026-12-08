@@ -1,0 +1,54 @@
+id,category,name_en,phrases_ta_unreviewed,urgency_alone,urgency_with_fever,sources,source_status,nalam_key
+SYM-GEN-FEVER,general,Fever,காய்ச்சல்|ஃபீவர்|உடம்பு சுடுது,CONTEXT,,S05;S06;S10;S25,read,fever
+SYM-GEN-CHILLS,general,Chills or shivering,குளிர் காய்ச்சல்|நடுக்கம்,CONTEXT,CONTEXT,S06,read,
+SYM-GEN-SWEATS,general,Sweating after fever or night sweats,ராத்திரி வியர்க்குது,CONTEXT,CONTEXT,S06;S16,read,
+SYM-GEN-FATIGUE,general,Fatigue,சோர்வு|டயர்டா இருக்கு,CONTEXT,CONTEXT,S06;S16,read,
+SYM-GEN-WEAKNESS-SEVERE,general,Severe weakness,எழுந்திருக்கவே முடியல,ORANGE,RED,S05;S06,read,
+SYM-GEN-BODYPAIN,general,Body or muscle pain,உடம்பு வலி|கை கால் வலி,CONTEXT,CONTEXT,S05;S15;S17,read,joint_pain
+SYM-GEN-HEADACHE,general,Headache,தலைவலி,CONTEXT,CONTEXT,S05;S06;S19,read,headache
+SYM-GEN-APPETITE,general,Loss of appetite,பசி இல்ல|சாப்பிட பிடிக்கல,CONTEXT,CONTEXT,S12;S13,read,
+SYM-GEN-WEIGHTLOSS,general,Unintended weight loss,எடை குறைஞ்சிருச்சு,ORANGE,ORANGE,S16;S23,read,
+SYM-GEN-COLD-EXTREMITIES,general,Cold pale hands and feet,கை கால் சில்லுனு இருக்கு,RED,RED,S05;S19,read,
+SYM-GEN-THIRST,general,Extreme thirst,ரொம்ப தாகமா இருக்கு,CONTEXT,CONTEXT,S05;S18,read,
+SYM-RESP-COUGH,respiratory,Cough,இருமல்,CONTEXT,CONTEXT,S16;S23;S25,read,cough
+SYM-RESP-COUGH-2WK,respiratory,Cough for more than 2 weeks,ரெண்டு வாரத்துக்கு மேல இருமல்,ORANGE,ORANGE,S23;S25,read_in_part,cough
+SYM-RESP-HAEMOPTYSIS,respiratory,Coughing blood,இருமும்போது ரத்தம்,ORANGE,ORANGE,S16,read,bleeding
+SYM-RESP-BREATHLESS,respiratory,Difficulty breathing,மூச்சு விட கஷ்டம்|மூச்சு வாங்குது,RED,RED,S05;S06,read,breathlessness
+SYM-RESP-FASTBREATH,respiratory,Fast breathing,வேகமா மூச்சு விடுறாங்க,ORANGE,RED,S05;S19,read,breathlessness
+SYM-RESP-CHEST,respiratory,Chest pain or tightness,நெஞ்சு வலி|நெஞ்சு அடைக்குது,ORANGE,ORANGE,,source_pending,
+SYM-RESP-THROAT,respiratory,Sore throat,தொண்டை வலி,CONTEXT,CONTEXT,S15,read,
+SYM-RESP-RUNNYNOSE,respiratory,Runny nose,மூக்கு ஒழுகுது|சளி,CONTEXT,CONTEXT,S14;S15,read,
+SYM-GI-DIARRHOEA,gastrointestinal,Diarrhoea,பேதி|லூஸ் மோஷன்,CONTEXT,CONTEXT,S18,read,loose_stools
+SYM-GI-WATERY-PROFUSE,gastrointestinal,Large-volume watery diarrhoea,தண்ணி மாதிரி நிறைய போகுது,ORANGE,ORANGE,S11;S18,read,loose_stools
+SYM-GI-DYSENTERY,gastrointestinal,Blood or mucus in stool,மலத்துல ரத்தம்|சீதபேதி,ORANGE,ORANGE,S18,read,loose_stools
+SYM-GI-PERSISTENT-DIARRHOEA,gastrointestinal,Persistent diarrhoea,பல நாளா பேதி நிக்கல,ORANGE,ORANGE,S18,read,loose_stools
+SYM-GI-VOMIT,gastrointestinal,Vomiting,வாந்தி,CONTEXT,CONTEXT,S05,read,vomiting
+SYM-GI-VOMIT-PERSISTENT,gastrointestinal,Repeated vomiting or cannot keep fluids down,எது குடுத்தாலும் வாந்தி,RED,RED,S04;S05;S22,read,vomiting
+SYM-GI-BLOOD-VOMIT,gastrointestinal,Blood in vomit,வாந்தியில ரத்தம்,RED,RED,S05,read,bleeding
+SYM-GI-ABDPAIN,gastrointestinal,Abdominal pain,வயிறு வலி,CONTEXT,CONTEXT,S10,read,
+SYM-GI-ABDPAIN-SEVERE,gastrointestinal,Severe abdominal pain,வயிறு ரொம்ப வலிக்குது,ORANGE,RED,S04;S05,read,
+SYM-GI-DEHYDRATION-SOME,gastrointestinal,Some dehydration,வாய் வறண்டு போச்சு|ரொம்ப தாகம்,ORANGE,ORANGE,S18;S20,read,
+SYM-GI-DEHYDRATION-SEVERE,gastrointestinal,Severe dehydration (2+ of lethargy/unconscious; sunken eyes; drinks poorly; slow skin pinch),சோர்ந்து கிடக்காங்க|தண்ணி குடிக்க முடியல,RED,RED,S18,read,
+SYM-NEURO-CONFUSION,neurological,Confusion,குழப்பமா பேசுறாங்க,RED,RED,S05;S06;S19,read,unusual_sleepiness
+SYM-NEURO-SEIZURE,neurological,Seizure,வலிப்பு|ஃபிட்ஸ்,RED,RED,S06;S19;S22,read,
+SYM-NEURO-UNCONSCIOUS,neurological,Unconscious or cannot be woken,மயங்கிட்டாங்க,RED,RED,S06;S22,read,unusual_sleepiness
+SYM-NEURO-DROWSY,neurological,Unusual sleepiness or lethargy,ரொம்ப தூக்கமா இருக்காங்க,ORANGE,RED,S04;S22,read,unusual_sleepiness
+SYM-NEURO-NECKSTIFF,neurological,Neck stiffness,கழுத்து விறைப்பா இருக்கு,ORANGE,RED,S19,read,
+SYM-NEURO-HEADACHE-SEVERE,neurological,Severe headache,தலை வெடிக்கிற மாதிரி வலி,ORANGE,ORANGE,S19,read,headache
+SYM-NEURO-DIZZY,neurological,Dizziness or faintness,தலை சுத்துது,CONTEXT,CONTEXT,S18,read,
+SYM-NEURO-LIMB-WEAKNESS-CHILD,neurological,Sudden limb weakness in a child under 15,கை கால் திடீர்னு தளர்ந்து போச்சு,RED,RED,S25,read_in_part,
+SYM-SKIN-RASH,skin,Rash,தடிப்பு|சிவப்பு புள்ளிகள்,CONTEXT,CONTEXT,S05;S14;S17,read,rash
+SYM-SKIN-RASH-NONBLANCH,skin,Non-blanching or purple rash,அழுத்தினாலும் மறையாத ஊதா புள்ளிகள்,ORANGE,RED,S19,read,rash
+SYM-SKIN-BRUISE,skin,Unusual bruising,ஊதா நிறத் திட்டு,ORANGE,ORANGE,S05,verify,bleeding
+SYM-SKIN-ITCH,skin,Itching,அரிப்பு,CONTEXT,CONTEXT,S13,read,
+SYM-OTH-JAUNDICE,other,Yellow eyes or skin,மஞ்சள் காமாலை|கண் மஞ்சளா இருக்கு,ORANGE,ORANGE,S12;S13;S25,read,
+SYM-OTH-DARKURINE,other,Dark or bloody urine,யூரின் கருப்பா போகுது,ORANGE,RED,S06;S12,read,
+SYM-OTH-LOWURINE,other,Very little urine,யூரின் ரொம்ப குறைவா போகுது,ORANGE,ORANGE,S04,read,
+SYM-OTH-REDEYE,other,Red or watery eyes,கண் சிவப்பு|மெட்ராஸ் ஐ,CONTEXT,CONTEXT,S14,read,eye_pain
+SYM-OTH-RETROORBITAL,other,Pain behind the eyes,கண்ணுக்குப் பின்னாடி வலி,CONTEXT,CONTEXT,S05,read,eye_pain
+SYM-OTH-JOINT-SEVERE,other,Severe joint pain or swelling,மூட்டு வலி|மூட்டு வீக்கம்,CONTEXT,CONTEXT,S17,read,joint_pain
+SYM-OTH-BLEEDING,other,Bleeding from gums nose or elsewhere,ஈறுல ரத்தம்|மூக்குல ரத்தம்,ORANGE,RED,S04;S05;S06,read,bleeding
+SYM-CHILD-NOTDRINK,child,Child not able to drink or breastfeed,பால் குடிக்கல|தண்ணி கூட குடிக்க முடியல,RED,RED,S22,read_in_part,
+SYM-CHILD-VOMITALL,child,Child vomits everything,எது குடுத்தாலும் வாந்தி,RED,RED,S22,read_in_part,vomiting
+SYM-INFANT-FEVER,child,Fever in infant under 3 months,கைக்குழந்தைக்கு காய்ச்சல்,RED,RED,,source_pending,fever
+SYM-PREG-FEVER,pregnancy,Fever in pregnancy,கர்ப்பமா இருக்காங்க காய்ச்சல்,RED,RED,,source_pending,fever

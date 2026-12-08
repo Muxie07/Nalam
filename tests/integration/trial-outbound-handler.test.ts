@@ -26,6 +26,7 @@ async function setup(
     PUBLIC_BASE_URL: 'https://project.supabase.co/functions/v1',
     STREAM_SIGNING_SECRET: 'local-signing-secret',
     MOCK_MODE: 'false',
+    TELEPHONY_ENABLED: 'true',
   };
   Object.assign(envs, options.trialCredentials);
   let route: ((request: Request) => Response | Promise<Response>) | undefined;

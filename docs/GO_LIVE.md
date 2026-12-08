@@ -1,5 +1,9 @@
 # Go-live guide
 
+> **Phone calling is inactive.** NALAM currently runs as a browser voice demo
+> ([WEB_VOICE_DEMO.md](WEB_VOICE_DEMO.md)). This guide applies only if telephone calling is deliberately turned on
+> later, which requires `TELEPHONY_ENABLED=true`, `VITE_TELEPHONY_ENABLED=true` and a configured telephony provider.
+
 Live calling is off by default. Use a separate Supabase/Twilio project for staging. Replace every sample advisory and facility with current, verified official records before inviting a citizen.
 
 ## Required secrets and settings

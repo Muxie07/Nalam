@@ -1,0 +1,16 @@
+district malaria 2024 indigenous_cases: sum 139 vs total row 139 -> OK
+district malaria 2024 imported_cases: sum 208 vs total row 208 -> OK
+district malaria 2024 total_cases: sum 347 vs total row 347 -> OK
+district malaria 2024: 38 districts (expected 38) -> OK
+district malaria 2025 indigenous_cases: sum 192 vs total row 189 -> MISMATCH
+district malaria 2025 imported_cases: sum 132 vs total row 135 -> MISMATCH
+district malaria 2025 total_cases: sum 324 vs total row 324 -> OK
+district malaria 2025: 38 districts (expected 38) -> OK
+note: 2025 local/imported mismatch is in the source: every district row is internally consistent and district P. vivax columns sum to 142 local / 76 imported, while the printed total row shows 139 / 79. Total cases agree (324). Treat the 2025 local/imported split as +/-3 uncertain.
+monthly malaria 2020: months sum to 0
+monthly malaria 2021: months sum to 0
+monthly malaria 2022: months sum to 0
+monthly malaria 2023: months sum to 270
+monthly malaria 2024: months sum to 347
+monthly malaria 2025: months sum to 286
+monthly malaria 2026: months sum to 0
