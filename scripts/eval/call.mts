@@ -181,7 +181,26 @@ const TV_LINES = [
   'காய்கறி விலை இன்னைக்கு கொஞ்சம் குறைஞ்சிருக்கு, தக்காளி கிலோ முப்பது ரூபாய்',
 ];
 let background = new Int16Array(0);
-if (noiseLevel > 0) {
+if (noiseLevel > 0 && process.env.NOISE_KIND === 'street') {
+  // Steady street-like noise (pink noise that swells like passing traffic), as loud as the
+  // caller's speech before NOISE scales it. Fixed seed, so every run hears the same noise.
+  const speech = speechFiles.flatMap((f) => Array.from(audio.decodeMulaw(f) as Int16Array));
+  const voiced = speech.filter((s) => Math.abs(s) > 300);
+  const speechRms = Math.sqrt(voiced.reduce((a, s) => a + s * s, 0) / Math.max(1, voiced.length));
+  const raw = new Float64Array(8000 * 30);
+  let seed = 12345;
+  let [b0, b1, b2] = [0, 0, 0];
+  for (let i = 0; i < raw.length; i += 1) {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    const white = seed / 2 ** 31 - 0.5;
+    b0 = 0.99765 * b0 + white * 0.099046;
+    b1 = 0.963 * b1 + white * 0.2965164;
+    b2 = 0.57 * b2 + white * 1.0526913;
+    raw[i] = (b0 + b1 + b2 + white * 0.1848) * (0.7 + 0.3 * Math.sin((2 * Math.PI * i) / 8000 / 6));
+  }
+  const rawRms = Math.sqrt(raw.reduce((a, s) => a + s * s, 0) / raw.length);
+  background = Int16Array.from(raw, (s) => Math.round((s / rawRms) * speechRms));
+} else if (noiseLevel > 0) {
   const parts: Int16Array[] = [];
   for (const line of TV_LINES)
     parts.push(audio.decodeMulaw(await callerMulaw(line)), new Int16Array(4000));
@@ -263,8 +282,16 @@ const authorizedOrg = process.env.EVAL_ORG || undefined;
 const directory = StaticFacilityDirectory.fromDataset(
   readFileSync(join(root, 'research/chennai-facilities/data/chennai_gov_facilities.json'), 'utf8'),
 );
+// DENOISE=rnnoise: the same RNNoise noise remover the Cloud Run relay uses.
+const createDenoiser =
+  process.env.DENOISE === 'rnnoise'
+    ? await (
+        await load(shared + 'denoiser.ts')
+      ).loadRnnoise(() => import('@shiguredo/rnnoise-wasm'))
+    : undefined;
 const handle = handlePhoneStream(twilio, {
   openingClip: new Uint8Array(Buffer.from(HELLO_CLIP_BASE64, 'base64')),
+  createDenoiser,
   verify: async () => true,
   prepare: async (start: any) => {
     const call = await loadPhoneCall(db, CALL, start.callSid);

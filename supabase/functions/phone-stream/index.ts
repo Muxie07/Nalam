@@ -17,6 +17,7 @@ import { buildGeminiLiveSetup, withoutOpening } from '../_shared/gemini-live-set
 import { SupabaseFacilityDirectory } from '../_shared/hospital-finder.ts';
 import { createHospitalFinder } from '../_shared/hospital-finder-setup.ts';
 import { decodeBase64 } from '../_shared/base64.ts';
+import { loadRnnoise } from '../_shared/denoiser.ts';
 import { HELLO_CLIP_BASE64 } from '../_shared/hello-clip.ts';
 import { INTRO_CLIP_BASE64, INTRO_CLIP_ORG, INTRO_CLIP_TEXT } from '../_shared/intro-clip.ts';
 import { handlePhoneStream } from '../_shared/phone-bridge.ts';
@@ -47,6 +48,16 @@ const hospitals = createHospitalFinder({
 // Supabase ends a function connection after 150 s (free plan) or 400 s (paid). Calls wrap up
 // before that, leaving time to save. Raise PHONE_STREAM_MAX_SECONDS on a paid plan.
 const platformMaxSeconds = positiveInteger(env.get('PHONE_STREAM_MAX_SECONDS'), 130);
+// RNNoise noise removal, only where there is CPU for it (Cloud Run: NOISE_SUPPRESSION=rnnoise).
+// On Supabase Edge it would exceed the ~2 s CPU budget per call, so it stays off there.
+const createRnnoise =
+  env.get('NOISE_SUPPRESSION') === 'rnnoise'
+    ? await loadRnnoise(
+        // Deno resolves `npm:` imports; the Node type check cannot (the package is typed in tests).
+        // @ts-expect-error npm: specifier
+        () => import('npm:@shiguredo/rnnoise-wasm@2025.1.5'),
+      )
+    : undefined;
 /** One conversation per call; a second stream for the same call is refused. */
 const liveCalls = new Set<string>();
 
@@ -62,6 +73,7 @@ deno.serve((request) => {
   socket.onopen = () => {
     const { done } = handlePhoneStream(socket as unknown as RelaySocket, {
       openingClip: decodeBase64(HELLO_CLIP_BASE64),
+      createDenoiser: createRnnoise,
       intro:
         env.get('WEB_VOICE_AUTHORIZED_ORG')?.trim() === INTRO_CLIP_ORG
           ? { clip: decodeBase64(INTRO_CLIP_BASE64), text: INTRO_CLIP_TEXT, next: afterIntro }

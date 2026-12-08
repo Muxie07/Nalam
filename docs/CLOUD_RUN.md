@@ -1,8 +1,16 @@
 # Running the phone relay on Google Cloud Run
 
-**Status: prepared, not deployed.** The container runs locally (plain Deno 2.9.8: WebSocket upgrade
-accepted, bad stream signature refused with code 1008). It has not run on Cloud Run because that
-needs a Google Cloud billing account, which is the owner's decision.
+**Status: deployed (2026-12-09), live phone calls route here.** Service `nalam-phone-stream` in
+`asia-south1` (Mumbai), 1 vCPU, 512 MiB, 0–3 instances, 600 s request timeout, calls up to 4
+minutes. Checked live: a plain request gets `426`, a WebSocket opens in ~340 ms, and a stream with a
+bad signature is refused with code 1008. A real phone call through it has not been made yet. The
+Supabase function stays deployed as the fallback.
+
+**RNNoise: built and tested, not switched on.** The live service runs without
+`NOISE_SUPPRESSION=rnnoise`. The code loads and runs in the container (unit tests pass, and it
+removes most of a steady hiss), but the A/B evaluation in street noise (`NOISE=0.5
+NOISE_KIND=street`, with and without `DENOISE=rnnoise`) has not finished, so it is not yet known
+whether it helps Gemini understand callers. Turn it on only if that comparison shows a gain.
 
 ## Why move it
 
@@ -34,33 +42,42 @@ vCPU-seconds with 1 vCPU, so on the order of 1,500 calls a month fit in the free
 a cold start (about 1–3 s) before "Hello?" plays. A warm instance (`--min-instances 1`) removes
 that but is billed all the time.
 
-## Deploy (owner runs these)
+## Deploy
 
 ```bash
 # 1. One-time: a Google Cloud project with billing, and the gcloud CLI signed in.
 gcloud config set project YOUR_PROJECT
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com secretmanager.googleapis.com   artifactregistry.googleapis.com billingbudgets.googleapis.com
 
-# 2. Build from the repo root (uses ./Dockerfile) and deploy. Mumbai region is closest to callers.
-gcloud run deploy nalam-phone-stream --source . --region asia-south1 \
-  --port 8000 --timeout 600 --concurrency 8 --cpu 1 --memory 512Mi \
-  --min-instances 0 --max-instances 3 --allow-unauthenticated \
-  --set-env-vars TELEPHONY_ENABLED=true,MOCK_MODE=false,PHONE_STREAM_MAX_SECONDS=300,CALL_TIME_LIMIT_SECONDS=240 \
-  --set-secrets GEMINI_API_KEY=gemini-key:latest,SUPABASE_SERVICE_ROLE_KEY=supabase-service-key:latest,STREAM_SIGNING_SECRET=stream-signing-secret:latest,TWILIO_AUTH_TOKEN=twilio-auth-token:latest \
-  --set-env-vars SUPABASE_URL=https://YOUR_PROJECT.supabase.co,TWILIO_ACCOUNT_SID=AC...
+# 2. Secrets in Secret Manager (values from stdin, never on the command line), readable by the
+#    Cloud Run service account. STREAM_SIGNING_SECRET must be the same value as in Supabase,
+#    because outbound-call signs each stream with it.
+printf %s "$VALUE" | gcloud secrets create gemini-key --data-file=-   # likewise the other three
+gcloud secrets add-iam-policy-binding gemini-key   --member=serviceAccount:PROJECT_NUMBER-compute@developer.gserviceaccount.com   --role=roles/secretmanager.secretAccessor
+
+# 3. New projects only: the build runs as the same account and needs the Cloud Build role, or the
+#    first deploy fails with "storage.objects.get access denied".
+gcloud projects add-iam-policy-binding YOUR_PROJECT   --member=serviceAccount:PROJECT_NUMBER-compute@developer.gserviceaccount.com   --role=roles/cloudbuild.builds.builder
+
+# 4. Build from the repo root (./Dockerfile; .gcloudignore uploads only the relay) and deploy.
+gcloud run deploy nalam-phone-stream --source . --region asia-south1   --port 8000 --timeout 600 --concurrency 4 --cpu 1 --memory 512Mi   --min-instances 0 --max-instances 3 --allow-unauthenticated   --set-env-vars TELEPHONY_ENABLED=true,MOCK_MODE=false,PHONE_STREAM_MAX_SECONDS=300,CALL_TIME_LIMIT_SECONDS=240,NOISE_SUPPRESSION=rnnoise   --set-env-vars SUPABASE_URL=https://YOUR_PROJECT.supabase.co,TWILIO_ACCOUNT_SID=AC...   --set-secrets GEMINI_API_KEY=gemini-key:latest,SUPABASE_SERVICE_ROLE_KEY=supabase-service-key:latest,STREAM_SIGNING_SECRET=stream-signing-secret:latest,TWILIO_AUTH_TOKEN=twilio-auth-token:latest
+
+# 5. A budget alert (emails at 50%, 90% and 100%).
+gcloud billing budgets create --billing-account=BILLING_ACCOUNT   --display-name="Nalam budget alert" --budget-amount=500INR   --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0
 ```
 
-Secrets go in Google Secret Manager (`gcloud secrets create gemini-key --data-file=-`), never in
-the command line or the image. `--allow-unauthenticated` is needed because Twilio cannot send a
-Google identity token; every stream is still refused unless it carries the call id signature and
-short-lived token that `outbound-call` creates (same check as on Supabase).
+`--allow-unauthenticated` is needed because Twilio cannot send a Google identity token; every
+stream is still refused unless it carries the call id signature and short-lived token that
+`outbound-call` creates (same check as on Supabase). `--concurrency 4` leaves CPU headroom for
+RNNoise (~12% of a vCPU per call while the caller speaks).
 
 ```bash
-# 3. Point outbound calls at the new relay (wss, same path-less URL Cloud Run prints).
-supabase secrets set VOICE_STREAM_URL=wss://nalam-phone-stream-XXXX.a.run.app
+# 6. Point outbound calls at the new relay.
+supabase secrets set VOICE_STREAM_URL=wss://nalam-phone-stream-XXXX.asia-south1.run.app
 ```
 
-To go back, set `VOICE_STREAM_URL` to the Supabase function URL again; both can run side by side.
+To go back: `supabase secrets set VOICE_STREAM_URL=wss://YOUR_PROJECT.supabase.co/functions/v1/phone-stream`.
+Both relays can run side by side.
 
 ## Check after deploying
 
