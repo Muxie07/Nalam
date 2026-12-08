@@ -21,3 +21,10 @@ services/deepgram-voice-agent/.venv/
 
 # stray tsx temp output
 undefined/
+
+# Evaluation: cached caller voices and per-call logs (rebuilt by npm run eval)
+scripts/eval/voice-cache/
+scripts/eval/logs/
+
+# Local Claude Code settings
+.claude/

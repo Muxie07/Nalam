@@ -1,0 +1,181 @@
+state,year,tested,positive,pf,deaths,source_file
+Andaman And Nicobar Islands,2022,31737,50,20,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Andaman And Nicobar Islands,2023,38986,42,11,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Andaman And Nicobar Islands,2024,47413,96,46,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Andaman And Nicobar Islands,2025,55701,48,25,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Andaman And Nicobar Islands,2026_to_Oct,43982,73,51,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Andhra Pradesh,2022,8653048,2022,1457,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Andhra Pradesh,2023,10294202,5268,4437,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Andhra Pradesh,2024,12364281,7866,6201,3,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Andhra Pradesh,2025,12898436,7878,6356,8,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Andhra Pradesh,2026_to_Oct,10744052,8866,7553,5,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Arunachal Pradesh,2022,136563,18,3,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Arunachal Pradesh,2023,168521,11,5,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Arunachal Pradesh,2024,158497,19,2,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Arunachal Pradesh,2025,185359,32,11,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Arunachal Pradesh,2026_to_Oct,143423,14,6,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Assam,2022,4139536,280,118,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Assam,2023,4712599,567,283,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Assam,2024,6510331,5036,1130,7,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Assam,2025,6022592,3995,519,3,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Assam,2026_to_Oct,4852006,2545,465,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Bihar,2022,176335,578,208,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Bihar,2023,225722,1257,519,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Bihar,2024,225687,906,380,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Bihar,2025,354214,1041,403,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Bihar,2026_to_Oct,330470,964,327,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Chandigarh,2022,51828,2,0,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Chandigarh,2023,56066,2,0,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Chandigarh,2024,70924,2,0,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Chandigarh,2025,100102,65,5,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Chandigarh,2026_to_Oct,81408,40,5,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Chhattisgarh,2022,5815212,30029,25902,20,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Chhattisgarh,2023,6891223,31706,28167,15,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Chhattisgarh,2024,7835708,31373,27300,18,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Chhattisgarh,2025,6987642,28836,25304,12,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Chhattisgarh,2026_to_Oct,6038834,25206,21385,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Delhi,2022,46299,263,43,1,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Delhi,2023,65633,344,41,1,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Delhi,2024,224373,910,82,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Delhi,2025,328650,941,118,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Delhi,2026_to_Oct,44904,394,57,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Goa,2022,249449,587,244,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Goa,2023,319859,1346,488,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Goa,2024,406527,884,286,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Goa,2025,457621,448,104,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Goa,2026_to_Oct,429717,717,136,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Gujarat,2022,15192658,4785,518,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Gujarat,2023,17442857,4311,662,1,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Gujarat,2024,18109327,4365,698,1,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Gujarat,2025,18120556,3813,789,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Gujarat,2026_to_Oct,15395985,1601,180,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Haryana,2022,3323816,52,1,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Haryana,2023,3708401,85,5,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Haryana,2024,3775769,522,30,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Haryana,2025,3628970,515,25,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Haryana,2026_to_Oct,2559321,246,23,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Himachal Pradesh,2022,226943,12,2,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Himachal Pradesh,2023,274839,23,0,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Himachal Pradesh,2024,281499,28,2,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Himachal Pradesh,2025,303334,28,4,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Himachal Pradesh,2026_to_Oct,249974,8,2,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Jammu And Kashmir,2022,450767,35,1,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Jammu And Kashmir,2023,485729,44,14,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Jammu And Kashmir,2024,461482,108,21,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Jammu And Kashmir,2025,425359,127,20,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Jammu And Kashmir,2026_to_Oct,370306,140,25,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Jharkhand,2022,9778246,19167,14963,4,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Jharkhand,2023,5731625,34087,28990,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Jharkhand,2024,6127645,42352,35016,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Jharkhand,2025,6978492,42236,32761,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Jharkhand,2026_to_Oct,6625368,40179,30836,9,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Karnataka,2022,11573428,289,34,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Karnataka,2023,13349842,275,61,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Karnataka,2024,14657160,740,114,3,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Karnataka,2025,15621201,694,208,1,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Karnataka,2026_to_Oct,11988217,708,191,1,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Kerala,2022,2576921,439,206,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Kerala,2023,3076673,569,301,7,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Kerala,2024,3331487,954,494,6,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Kerala,2025,3762263,1144,571,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Kerala,2026_to_Oct,3130731,1132,650,5,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Ladakh,2022,2,2,0,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Ladakh,2023,160,10,1,1,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Ladakh,2024,247,9,1,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Ladakh,2025,501,10,6,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Ladakh,2026_to_Oct,599,10,1,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Lakshadweep,2022,1893,0,0,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Lakshadweep,2023,1400,0,0,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Lakshadweep,2024,1455,1,1,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Lakshadweep,2025,2033,0,0,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Lakshadweep,2026_to_Oct,1179,1,0,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Madhya Pradesh,2022,11031117,3826,2452,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Madhya Pradesh,2023,11530451,3794,2625,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Madhya Pradesh,2024,11899664,3247,2041,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Madhya Pradesh,2025,9927398,2347,1343,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Madhya Pradesh,2026_to_Oct,6848640,3840,3013,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Maharashtra,2022,17353964,15451,8983,26,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Maharashtra,2023,18931780,16159,6297,19,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Maharashtra,2024,21623801,21078,8832,26,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Maharashtra,2025,31619647,23821,9199,28,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Maharashtra,2026_to_Oct,21101995,22826,7004,9,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Manipur,2022,170729,30,10,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Manipur,2023,77627,34,12,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Manipur,2024,148178,43,11,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Manipur,2025,209323,78,10,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Manipur,2026_to_Oct,186763,227,27,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Meghalaya,2022,586579,479,446,8,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Meghalaya,2023,662339,1755,1679,14,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Meghalaya,2024,789799,673,602,4,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Meghalaya,2025,838217,418,356,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Meghalaya,2026_to_Oct,704881,229,153,1,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Mizoram,2022,461929,11156,8252,10,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Mizoram,2023,367855,18077,11628,13,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Mizoram,2024,307934,16899,8950,7,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Mizoram,2025,289387,9330,5490,6,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Mizoram,2026_to_Oct,260592,7732,4717,4,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Nagaland,2022,258973,9,4,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Nagaland,2023,249433,10,5,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Nagaland,2024,306539,12,3,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Nagaland,2025,256810,210,5,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Nagaland,2026_to_Oct,209887,169,14,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Odisha,2022,8160202,23770,19295,5,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Odisha,2023,9509933,41973,33684,4,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Odisha,2024,10468801,68693,50501,8,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Odisha,2025,10832023,62137,43153,6,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Odisha,2026_to_Oct,8963670,45566,34787,7,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Puducherry,2022,103037,0,0,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Puducherry,2023,147431,6,0,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Puducherry,2024,165198,4,3,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Puducherry,2025,166891,17,7,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Puducherry,2026_to_Oct,135361,24,8,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Punjab,2022,2942145,119,8,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Punjab,2023,2823429,75,7,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Punjab,2024,2842710,379,33,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Punjab,2025,2823401,420,10,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Punjab,2026_to_Oct,2146662,186,12,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Rajasthan,2022,10339992,1565,112,1,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Rajasthan,2023,10085307,2263,248,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Rajasthan,2024,10558402,2213,665,1,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Rajasthan,2025,11935188,1756,689,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Rajasthan,2026_to_Oct,8751574,1023,307,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Sikkim,2022,7920,8,3,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Sikkim,2023,9743,6,1,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Sikkim,2024,21985,7,2,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Sikkim,2025,19202,14,5,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Sikkim,2026_to_Oct,18356,11,2,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Tamil Nadu,2022,11274448,354,71,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Tamil Nadu,2023,12649263,385,84,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Tamil Nadu,2024,12646221,347,96,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Tamil Nadu,2025,12664972,324,106,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Tamil Nadu,2026_to_Oct,9706567,323,133,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Telangana,2022,4952745,611,540,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Telangana,2023,4868195,420,368,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Telangana,2024,5081050,269,231,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Telangana,2025,5288213,259,191,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Telangana,2026_to_Oct,3633761,155,120,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+The Dadra And Nagar Haveli And Daman And Diu,2022,131198,111,16,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+The Dadra And Nagar Haveli And Daman And Diu,2023,146190,128,36,1,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+The Dadra And Nagar Haveli And Daman And Diu,2024,129983,207,29,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+The Dadra And Nagar Haveli And Daman And Diu,2025,130760,212,48,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+The Dadra And Nagar Haveli And Daman And Diu,2026_to_Oct,151177,239,53,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Tripura,2022,1181946,12771,9374,3,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Tripura,2023,1584800,22412,12413,1,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Tripura,2024,1185735,9738,4801,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Tripura,2025,864631,6094,3644,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Tripura,2026_to_Oct,714549,4073,2160,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Uttar Pradesh,2022,8322741,7039,503,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Uttar Pradesh,2023,10672898,13603,1305,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Uttar Pradesh,2024,14512288,13477,998,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Uttar Pradesh,2025,18697953,14593,650,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Uttar Pradesh,2026_to_Oct,15528413,4288,283,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Uttarakhand,2022,695700,19,4,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Uttarakhand,2023,706891,24,3,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Uttarakhand,2024,721555,241,29,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Uttarakhand,2025,544830,196,56,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+Uttarakhand,2026_to_Oct,493320,135,60,0,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+West Bengal,2022,11649846,40594,7277,3,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+West Bengal,2023,12870741,26493,3565,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+West Bengal,2024,13653675,21802,3841,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+West Bengal,2025,13183059,19840,3592,2,raw/ncvbdc/malaria-situation-india-from-2022.pdf
+West Bengal,2026_to_Oct,11183182,21595,3959,3,raw/ncvbdc/malaria-situation-india-from-2022.pdf

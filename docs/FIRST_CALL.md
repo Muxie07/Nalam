@@ -1,11 +1,15 @@
 # First real call: deploy and smoke test
 
+> **Phone calling is inactive.** NALAM currently runs as a browser voice demo
+> ([WEB_VOICE_DEMO.md](WEB_VOICE_DEMO.md)). This guide applies only if telephone calling is deliberately turned on
+> later, which requires `TELEPHONY_ENABLED=true`, `VITE_TELEPHONY_ENABLED=true` and a configured telephony provider.
+
 > **Live audio now runs through the Deepgram Voice Agent bridge** (`services/deepgram-voice-agent`, see
 > `docs/DEEPGRAM_PIPELINE.md`). Steps below that mention Gemini Live, `GEMINI_MODEL` or the `media-stream`
 > logs describe the earlier path and are out of date for live calls. Additionally set `DEEPGRAM_API_KEY`
 > and `DEEPGRAM_STREAM_URL`, run the bridge, and read its console output instead of the `media-stream` logs.
 
-Use this once the Twilio account is upgraded. It places one call, to your own phone. Do not call anyone else until this passes.
+This guide places one call, to your own phone. Do not call anyone else until this passes.
 
 ## 1. Before you start
 

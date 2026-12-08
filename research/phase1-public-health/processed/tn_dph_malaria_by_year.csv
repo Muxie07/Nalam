@@ -1,0 +1,13 @@
+disease,year,state_cases,rural_cases,chennai_cases,chennai_pct,other_urban_cases,other_urban_pct,source_file
+malaria,2010,17086,6031,9789,57.20,1266,12.90,raw/tn-dph/dph-malaria.html.snapshot
+malaria,2011,22171,6602,14927,67.30,642,4.30,raw/tn-dph/dph-malaria.html.snapshot
+malaria,2012,18869,7146,11090,58.80,633,3.40,raw/tn-dph/dph-malaria.html.snapshot
+malaria,2013,15081,5893,8537,56.60,651,4.30,raw/tn-dph/dph-malaria.html.snapshot
+malaria,2014,8729,3708,4669,53.50,352,4.00,raw/tn-dph/dph-malaria.html.snapshot
+malaria,2015,5587,2045,3338,59.75,204,3.60,raw/tn-dph/dph-malaria.html.snapshot
+malaria,2016,4340,1409,2743,62.40,224,5.20,raw/tn-dph/dph-malaria.html.snapshot
+malaria,2017,5449,1360,3895,71.5,194,3.6,raw/tn-dph/dph-malaria.html.snapshot
+malaria,2018,3758,806,2823,75.1,129,3.4,raw/tn-dph/dph-malaria.html.snapshot
+malaria,2019,2088,596,1452,69.5,40,1.9,raw/tn-dph/dph-malaria.html.snapshot
+malaria,2020,891,117,728,81.7,46,5.2,raw/tn-dph/dph-malaria.html.snapshot
+malaria,2021 (Dec '21),772,146,585,75.8,42,5.4,raw/tn-dph/dph-malaria.html.snapshot

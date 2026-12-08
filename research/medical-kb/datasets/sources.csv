@@ -1,0 +1,28 @@
+id,organisation,title,date,url,status
+S01,WHO,"WHO guidelines for clinical management of arboviral diseases: dengue, chikungunya, Zika and yellow fever",2025-07-10,https://www.who.int/publications/i/item/9789240111110,located
+S02,MoHFW/NCVBDC,National Guidelines for Clinical Management of Dengue Fever 2023,2023,https://ncvbdc.mohfw.gov.in/Doc/National%20Guidelines%20for%20Clinical%20Management%20of%20Dengue%20Fever%202023.pdf,located
+S03,MoHFW/NCVBDC,National Guidelines for Clinical Management of Chikungunya Fever 2023,2023,https://ncvbdc.mohfw.gov.in/Doc/National-Guidelines-for-Clinical-Management-of-Chikungunya-Fever-2023.pdf,located
+S04,CDC,Clinical Care of Dengue,2026-04-15,https://www.cdc.gov/dengue/hcp/clinical-care/,read
+S05,WHO,Dengue and severe dengue (fact sheet),2025-08-21,https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue,read
+S06,WHO,Malaria (fact sheet),2025-12-04,https://www.who.int/news-room/fact-sheets/detail/malaria,read
+S07,MoHFW/NCVBDC,Malaria Training Module for ASHA 2025,2025,https://ncvbdc.mohfw.gov.in/Doc/Malaria-Training-Module-ASHA-2025.pdf,located
+S08,MoHFW/NCVBDC,National Strategic Plan for Malaria Elimination 2023-27,2023,https://ncvbdc.mohfw.gov.in/Doc/National-Strategic-Plan-Malaria-2023-27.pdf,located
+S09,MoHFW/NVBDCP,Guidelines for Diagnosis and Treatment of Malaria in India 2011,2011,https://ncvbdc.mohfw.gov.in/WriteReadData/l892s/Guidelines%20for%20Diagnosis2011.pdf,located
+S10,WHO,Typhoid (fact sheet),2023-03-30,https://www.who.int/news-room/fact-sheets/detail/typhoid,read
+S11,WHO,Cholera (fact sheet),2026-09-29,https://www.who.int/news-room/fact-sheets/detail/cholera,read
+S12,WHO,Hepatitis A (fact sheet),2026-07-28,https://www.who.int/news-room/fact-sheets/detail/hepatitis-a,read
+S13,WHO,Hepatitis E (fact sheet),2026-07-28,https://www.who.int/news-room/fact-sheets/detail/hepatitis-e,read
+S14,WHO,Measles (fact sheet),2026-07-15,https://www.who.int/news-room/fact-sheets/detail/measles,read
+S15,WHO,Influenza (seasonal) (fact sheet),2025-02-28,https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal),read
+S16,WHO,Tuberculosis (fact sheet),2026-11-12,https://www.who.int/news-room/fact-sheets/detail/tuberculosis,read
+S17,WHO,Chikungunya (fact sheet),2025-04-14,https://www.who.int/news-room/fact-sheets/detail/chikungunya,read
+S18,WHO,Diarrhoeal disease (fact sheet),2024-03-07,https://www.who.int/news-room/fact-sheets/detail/diarrhoeal-disease,read
+S19,WHO,Meningitis (fact sheet),2026-09-29,https://www.who.int/news-room/fact-sheets/detail/meningitis,read
+S20,WHO,"The treatment of diarrhoea: a manual for physicians and other senior health workers, 4th revision",2005,https://www.who.int/publications/i/item/the-treatment-of-diarrhoea,located
+S21,MoHFW/NCDC,"National Guidelines: Diagnosis, Case Management, Prevention and Control of Leptospirosis",2015,https://ncdc.mohfw.gov.in/wp-content/uploads/2024/04/File558.pdf,not_found
+S22,MoHFW (IMNCI),IMNCI general danger signs (state NHM training module),,https://nhm.hp.gov.in/storage/app/media/uploaded-files/Training%20Module%201-%2016.pdf,read_in_part
+S23,MoHFW/NTEP,Presumptive pulmonary TB (NTEP web content),,https://ntep.in/node/498,read_in_part
+S24,MoHFW/NTEP,Paediatric TB Management Guideline,2022-08-22,https://tbcindia.mohfw.gov.in/wp-content/uploads/2023/05/9534339438Paediatric_TB_Mangement_Guideline_22082022_V1.pdf,located
+S25,MoHFW/IDSP,IDSP syndromic reporting Form S,,https://idsp.mohfw.gov.in/WriteReadData/OldSite/Form_S.pdf,read_in_part
+S26,WHO,Leptospirosis (fact sheet),,https://www.who.int/news-room/fact-sheets/detail/leptospirosis,not_found
+S27,NCDC,Programme for Prevention and Control of Leptospirosis,,https://ncdc.mohfw.gov.in/?p=22905,located

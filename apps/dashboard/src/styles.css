@@ -1687,3 +1687,304 @@ textarea:focus-visible {
   border-top: 1px solid #edf1ee;
   padding-top: 12px;
 }
+
+.web-voice-urgent {
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  border: 2px solid #b42318;
+  border-radius: 12px;
+  background: #fef3f2;
+  color: #7a271a;
+}
+.web-voice-result {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: #fff6e0;
+  color: #7a5a10;
+}
+.web-voice-result-green {
+  background: #e8f6ee;
+  color: #1d6b45;
+}
+.web-voice-result-see_doctor_today,
+.web-voice-result-urgent {
+  background: #fdecea;
+  color: #8c2f25;
+}
+
+/* Hospital directory and facility results */
+.directory-page {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.directory-page > * {
+  min-width: 0;
+}
+.directory-table-wrap {
+  overflow-x: auto;
+}
+.directory-kpis {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.directory-kpis .panel {
+  display: grid;
+  gap: 2px;
+}
+.directory-kpis strong {
+  font-size: 1.6rem;
+}
+.directory-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr);
+}
+@media (max-width: 860px) {
+  .directory-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.directory-map {
+  height: 420px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  z-index: 0;
+}
+.directory-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.directory-filters input[type='text'],
+.directory-filters input:not([type]) {
+  min-width: 220px;
+}
+.directory-flag {
+  color: #8a4b00;
+  font-size: 0.9rem;
+}
+.directory-edit {
+  display: grid;
+  gap: 8px;
+  max-width: 420px;
+}
+.directory-edit label {
+  display: grid;
+  gap: 4px;
+}
+.directory-status {
+  font-size: 0.85rem;
+}
+.directory-status-needs_review,
+.directory-status-ownership_secondary {
+  color: #8a4b00;
+  font-weight: 600;
+}
+.data-table tr.selected {
+  background: rgba(29, 111, 66, 0.08);
+}
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: left;
+}
+.web-voice-facilities {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+}
+.web-voice-facilities ol {
+  margin: 8px 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+.web-voice-facilities li {
+  display: grid;
+  gap: 2px;
+}
+.web-voice-facilities .facility-name {
+  font-weight: 600;
+}
+.directory-edit input,
+.directory-edit select,
+.directory-filters input:not([type='checkbox']),
+.directory-filters select {
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font: inherit;
+  background: #fff;
+}
+.directory-filters label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.voice-transcript-tamil {
+  display: block;
+  margin-top: 4px;
+  color: #1d6f42;
+}
+
+/* Household monitoring: fever and emergency colours (same as the Excel file). */
+.tone-chip {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tone-chip.tone-orange {
+  background: #ffc000;
+  color: #3d2c00;
+}
+.tone-chip.tone-green {
+  background: #92d050;
+  color: #173300;
+}
+.tone-chip.tone-red {
+  background: #e53935;
+  color: #ffffff;
+  white-space: normal;
+}
+.tone-chip.tone-none {
+  background: #f2f4f2;
+  color: #5f6b64;
+}
+
+/* Reports: spreadsheet-style sheet. */
+.report-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.report-summary > div {
+  background: #ffffff;
+  border: 1px solid #e4ebe6;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 4px;
+}
+.report-summary strong {
+  font-size: 24px;
+}
+.report-summary span {
+  font-size: 11px;
+  color: #6b786f;
+}
+.report-summary .summary-orange {
+  border-left: 5px solid #ffc000;
+}
+.report-summary .summary-red {
+  border-left: 5px solid #e53935;
+}
+.report-toolbar {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.table-toolbar > .report-filters,
+.report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filter-chip {
+  border: 1px solid #d5ded8;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.filter-chip.active {
+  background: #1f5f3f;
+  border-color: #1f5f3f;
+  color: #ffffff;
+}
+.report-search {
+  min-width: 240px;
+  max-width: 100%;
+  border: 1px solid #d5ded8;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.sheet-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 19px;
+  border-bottom: 1px solid #edf1ee;
+}
+.sheet-scroll {
+  max-height: 70vh;
+}
+table.sheet {
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 1200px;
+}
+table.sheet th,
+table.sheet td {
+  border: 1px solid #dfe5e1;
+  padding: 7px 9px;
+  vertical-align: top;
+  text-align: left;
+}
+table.sheet thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #d9e1f2;
+  font-weight: 700;
+  white-space: nowrap;
+}
+table.sheet .sheet-index {
+  background: #f3f5f4;
+  color: #7a867f;
+  text-align: center;
+  width: 36px;
+}
+table.sheet .nowrap {
+  white-space: nowrap;
+}
+table.sheet .numeric {
+  text-align: right;
+}
+table.sheet .wide {
+  min-width: 220px;
+}
+table.sheet td.sheet-cell {
+  font-weight: 700;
+}
+table.sheet td.tone-orange {
+  background: #ffc000;
+  color: #3d2c00;
+}
+table.sheet td.tone-green {
+  background: #92d050;
+  color: #173300;
+}
+table.sheet td.tone-red {
+  background: #e53935;
+  color: #ffffff;
+}
+table.sheet tr.sheet-transcript td {
+  background: #fafbfa;
+}

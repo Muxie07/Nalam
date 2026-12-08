@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nalam.example/schemas/structured-symptom-memory.json",
+  "title": "NALAM structured symptom memory (one conversation)",
+  "description": "DRAFT for clinician and privacy review. Holds what was reported in one call, kept separate from what the AI inferred. Never merged across calls (no person profiles). Every value carries its provenance.",
+  "type": "object",
+  "required": [
+    "conversation_id",
+    "protocol_version",
+    "consent",
+    "household_members",
+    "symptom_records",
+    "assessments"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "provenance": {
+      "description": "Where a value came from. 'explicit': the caller said it. 'confirmed': the caller confirmed a read-back. 'inferred': AI interpretation, never treated as a patient fact. 'not_collected': not asked or not answered. 'uncertain': the caller was unsure or the speech was unclear.",
+      "type": "string",
+      "enum": ["explicit", "confirmed", "inferred", "uncertain", "not_collected"]
+    },
+    "fact": {
+      "description": "A value with its provenance and the caller's own words.",
+      "type": "object",
+      "required": ["provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {},
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "original_words": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Transcript fragment, in the language spoken."
+        },
+        "turn_ref": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Index of the transcript turn."
+        }
+      }
+    },
+    "household_member": {
+      "type": "object",
+      "required": ["member_id", "relation"],
+      "additionalProperties": false,
+      "properties": {
+        "member_id": { "type": "string", "pattern": "^M[0-9]+$" },
+        "relation": {
+          "$ref": "#/$defs/fact",
+          "description": "Relation to the caller, e.g. self, brother, daughter."
+        },
+        "age_group": {
+          "$ref": "#/$defs/fact",
+          "description": "Only if volunteered or asked for a reason (e.g. infant). One of: under_3_months, 3_to_23_months, 2_to_4_years, 5_to_14_years, 15_to_64_years, 65_plus, unknown."
+        },
+        "pregnant": { "$ref": "#/$defs/fact" },
+        "risk_notes": {
+          "type": "array",
+          "description": "Caller-reported risk information (e.g. diabetes, lives alone). Free text, sensitive.",
+          "items": { "$ref": "#/$defs/fact" }
+        }
+      }
+    },
+    "symptom_record": {
+      "type": "object",
+      "required": ["record_id", "member_id", "symptom_id", "presence"],
+      "additionalProperties": false,
+      "properties": {
+        "record_id": { "type": "string" },
+        "member_id": { "type": "string", "pattern": "^M[0-9]+$" },
+        "symptom_id": { "type": "string", "description": "ID from datasets/symptoms.csv." },
+        "presence": {
+          "description": "present, absent (explicitly denied) or unknown. 'unknown' is never the same as 'absent'.",
+          "type": "object",
+          "required": ["value", "provenance"],
+          "properties": {
+            "value": { "enum": ["present", "absent", "unknown"] },
+            "provenance": { "$ref": "#/$defs/provenance" },
+            "original_words": { "type": "string" },
+            "turn_ref": { "type": "integer" }
+          }
+        },
+        "onset": { "$ref": "#/$defs/fact", "description": "ISO date or relative phrase as said." },
+        "duration_days": {
+          "$ref": "#/$defs/fact",
+          "description": "Integer days. 'more than 3 days' is stored as 3 with provenance explicit and a note."
+        },
+        "severity": {
+          "$ref": "#/$defs/fact",
+          "description": "Caller's words only: mild, moderate, severe, unknown. Never AI-graded."
+        },
+        "frequency": { "$ref": "#/$defs/fact", "description": "e.g. vomiting 5 times today." },
+        "progression": { "$ref": "#/$defs/fact", "description": "better, same, worse, unknown." },
+        "status": { "$ref": "#/$defs/fact", "description": "ongoing or resolved." },
+        "notes": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "required": [
+        "assessment_id",
+        "category",
+        "triggered_by",
+        "protocol_rule_ids",
+        "protocol_version",
+        "human_review_required"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "assessment_id": { "type": "string" },
+        "member_id": {
+          "type": ["string", "null"],
+          "description": "Null for household-level (GREEN)."
+        },
+        "category": { "enum": ["GREEN", "YELLOW", "ORANGE", "RED"] },
+        "triggered_by": {
+          "type": "array",
+          "description": "record_ids of the facts that caused the category. Only explicit or confirmed facts may raise a category to ORANGE or RED, except that an uncertain RED sign is treated as RED (safety first).",
+          "items": { "type": "string" }
+        },
+        "protocol_rule_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "e.g. C11 from datasets/combinations.csv."
+        },
+        "warning_signs_asked": { "type": "boolean" },
+        "recommended_next_step": {
+          "enum": ["none", "monitor_with_warning_signs", "see_doctor_today", "emergency_now"]
+        },
+        "reason_spoken": {
+          "type": "string",
+          "description": "The reason given to the caller, e.g. 'fever for three days'."
+        },
+        "protocol_version": { "type": "string" },
+        "human_review_required": { "type": "boolean" },
+        "ai_interpretation": {
+          "type": ["string", "null"],
+          "description": "Free-text AI reasoning for reviewers. Never shown to the caller and never used as a patient fact."
+        },
+        "decided_by": { "enum": ["rules_engine", "language_model", "rules_engine_overrode_model"] }
+      }
+    }
+  },
+  "properties": {
+    "conversation_id": { "type": "string" },
+    "channel": { "enum": ["browser_demo", "phone"] },
+    "protocol_version": { "type": "string" },
+    "language": { "type": "string", "default": "ta" },
+    "consent": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["given", "declined", "unknown"] },
+        "turn_ref": { "type": "integer" }
+      }
+    },
+    "area": {
+      "type": "object",
+      "description": "Only what the caller stated or the contact record holds. Never guessed.",
+      "properties": {
+        "district": { "$ref": "#/$defs/fact" },
+        "ward": { "$ref": "#/$defs/fact" },
+        "pincode": { "$ref": "#/$defs/fact" }
+      }
+    },
+    "household_size": { "$ref": "#/$defs/fact" },
+    "household_members": { "type": "array", "items": { "$ref": "#/$defs/household_member" } },
+    "symptom_records": { "type": "array", "items": { "$ref": "#/$defs/symptom_record" } },
+    "exposures": {
+      "type": "array",
+      "description": "e.g. flood water, travel, animal bite, stagnant water near home.",
+      "items": { "$ref": "#/$defs/fact" }
+    },
+    "assessments": { "type": "array", "items": { "$ref": "#/$defs/assessment" } },
+    "household_category": {
+      "enum": ["GREEN", "YELLOW", "ORANGE", "RED", null],
+      "description": "Highest member category. Never lowered within a call."
+    },
+    "advisories_used": {
+      "type": "array",
+      "description": "advisory_id values from the advisory store that were spoken in this call.",
+      "items": { "type": "string" }
+    },
+    "open_questions": {
+      "type": "array",
+      "description": "Facts still not_collected that the protocol needs, so the agent asks only these.",
+      "items": { "type": "string" }
+    }
+  },
+  "examples": [
+    {
+      "conversation_id": "example-scenario-c",
+      "channel": "browser_demo",
+      "protocol_version": "draft-0.1",
+      "language": "ta",
+      "consent": { "status": "given", "turn_ref": 2 },
+      "area": {
+        "district": {
+          "value": "Chennai",
+          "provenance": "explicit",
+          "original_words": "சென்னை",
+          "turn_ref": 6
+        }
+      },
+      "household_size": {
+        "value": 4,
+        "provenance": "explicit",
+        "original_words": "நாலு பேர்",
+        "turn_ref": 8
+      },
+      "household_members": [
+        {
+          "member_id": "M1",
+          "relation": {
+            "value": "brother",
+            "provenance": "explicit",
+            "original_words": "என் தம்பிக்கு",
+            "turn_ref": 12
+          },
+          "age_group": { "provenance": "not_collected" },
+          "pregnant": { "value": false, "provenance": "inferred" }
+        }
+      ],
+      "symptom_records": [
+        {
+          "record_id": "R1",
+          "member_id": "M1",
+          "symptom_id": "SYM-GEN-FEVER",
+          "presence": {
+            "value": "present",
+            "provenance": "explicit",
+            "original_words": "மூணு நாளா ஃபீவர்",
+            "turn_ref": 12
+          },
+          "duration_days": {
+            "value": 3,
+            "provenance": "explicit",
+            "original_words": "மூணு நாளா",
+            "turn_ref": 12
+          },
+          "progression": { "provenance": "not_collected" }
+        },
+        {
+          "record_id": "R2",
+          "member_id": "M1",
+          "symptom_id": "SYM-GI-ABDPAIN-SEVERE",
+          "presence": {
+            "value": "present",
+            "provenance": "explicit",
+            "original_words": "வயிறு ரொம்ப வலிக்குதுன்னு சொல்றான்",
+            "turn_ref": 14
+          },
+          "severity": { "value": "severe", "provenance": "explicit", "original_words": "ரொம்ப" }
+        },
+        {
+          "record_id": "R3",
+          "member_id": "M1",
+          "symptom_id": "SYM-GI-VOMIT-PERSISTENT",
+          "presence": {
+            "value": "present",
+            "provenance": "explicit",
+            "original_words": "காலையிலிருந்து அஞ்சு தடவ வாந்தி",
+            "turn_ref": 14
+          },
+          "frequency": { "value": "5 times since morning", "provenance": "explicit" }
+        },
+        {
+          "record_id": "R4",
+          "member_id": "M1",
+          "symptom_id": "SYM-RESP-BREATHLESS",
+          "presence": { "value": "unknown", "provenance": "not_collected" }
+        }
+      ],
+      "exposures": [],
+      "assessments": [
+        {
+          "assessment_id": "A1",
+          "member_id": "M1",
+          "category": "RED",
+          "triggered_by": ["R1", "R2", "R3"],
+          "protocol_rule_ids": ["C11"],
+          "warning_signs_asked": false,
+          "recommended_next_step": "emergency_now",
+          "reason_spoken": "three days of fever with severe stomach pain and repeated vomiting",
+          "protocol_version": "draft-0.1",
+          "human_review_required": true,
+          "ai_interpretation": null,
+          "decided_by": "rules_engine"
+        }
+      ],
+      "household_category": "RED",
+      "advisories_used": [],
+      "open_questions": []
+    }
+  ]
+}

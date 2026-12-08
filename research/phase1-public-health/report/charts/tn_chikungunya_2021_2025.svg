@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="Segoe UI, Arial, sans-serif">
+<rect width="760" height="360" fill="#ffffff"/>
+<text x="70" y="24" font-size="16" font-weight="600" fill="#1f2933">Tamil Nadu: chikungunya suspected and confirmed cases, 2021–2025</text>
+<text x="70" y="42" font-size="11" fill="#52606d">Source: NCVBDC. Most suspected cases are never laboratory confirmed.</text>
+<line x1="70" x2="740" y1="290.0" y2="290.0" stroke="#d9e2ec"/>
+<text x="64" y="294.0" font-size="10" text-anchor="end" fill="#52606d">0</text>
+<line x1="70" x2="740" y1="231.5" y2="231.5" stroke="#d9e2ec"/>
+<text x="64" y="235.5" font-size="10" text-anchor="end" fill="#52606d">1,201</text>
+<line x1="70" x2="740" y1="173.0" y2="173.0" stroke="#d9e2ec"/>
+<text x="64" y="177.0" font-size="10" text-anchor="end" fill="#52606d">2,402</text>
+<line x1="70" x2="740" y1="114.5" y2="114.5" stroke="#d9e2ec"/>
+<text x="64" y="118.5" font-size="10" text-anchor="end" fill="#52606d">3,604</text>
+<line x1="70" x2="740" y1="56.0" y2="56.0" stroke="#d9e2ec"/>
+<text x="64" y="60.0" font-size="10" text-anchor="end" fill="#52606d">4,805</text>
+<rect x="90.1" y="112.1" width="44.9" height="177.9" fill="#2f6f8f"><title>2021: 3,654</title></rect>
+<rect x="137.0" y="282.5" width="44.9" height="7.5" fill="#c96f2d"><title>2021: 153</title></rect>
+<text x="137.0" y="306" font-size="10" text-anchor="end" transform="rotate(-35 137.0 306)" fill="#1f2933">2021</text>
+<rect x="224.1" y="77.4" width="44.9" height="212.6" fill="#2f6f8f"><title>2022: 4,365</title></rect>
+<rect x="271.0" y="281.2" width="44.9" height="8.8" fill="#c96f2d"><title>2022: 181</title></rect>
+<text x="271.0" y="306" font-size="10" text-anchor="end" transform="rotate(-35 271.0 306)" fill="#1f2933">2022</text>
+<rect x="358.1" y="56.0" width="44.9" height="234.0" fill="#2f6f8f"><title>2023: 4,805</title></rect>
+<rect x="405.0" y="279.2" width="44.9" height="10.8" fill="#c96f2d"><title>2023: 222</title></rect>
+<text x="405.0" y="306" font-size="10" text-anchor="end" transform="rotate(-35 405.0 306)" fill="#1f2933">2023</text>
+<rect x="492.1" y="139.5" width="44.9" height="150.5" fill="#2f6f8f"><title>2024: 3,091</title></rect>
+<rect x="539.0" y="257.2" width="44.9" height="32.8" fill="#c96f2d"><title>2024: 674</title></rect>
+<text x="539.0" y="306" font-size="10" text-anchor="end" transform="rotate(-35 539.0 306)" fill="#1f2933">2024</text>
+<rect x="626.1" y="119.9" width="44.9" height="170.1" fill="#2f6f8f"><title>2025: 3,493</title></rect>
+<rect x="673.0" y="261.8" width="44.9" height="28.2" fill="#c96f2d"><title>2025: 580</title></rect>
+<text x="673.0" y="306" font-size="10" text-anchor="end" transform="rotate(-35 673.0 306)" fill="#1f2933">2025</text>
+<rect x="540" y="8" width="10" height="10" fill="#2f6f8f"/><text x="555" y="17" font-size="11" fill="#1f2933">Suspected</text>
+<rect x="540" y="24" width="10" height="10" fill="#c96f2d"/><text x="555" y="33" font-size="11" fill="#1f2933">Confirmed</text>
+</svg>

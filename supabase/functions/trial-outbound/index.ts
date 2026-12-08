@@ -3,7 +3,7 @@ import { SupabaseRest } from '../_shared/database.ts';
 import { runtimeEnv } from '../_shared/env.ts';
 import { jsonResponse, serveEdge } from '../_shared/http.ts';
 import { signStreamCall } from '../_shared/security.ts';
-import { isE164, isWithinTrialCallingHours } from '../_shared/telephony.ts';
+import { isE164, isTelephonyEnabled, isWithinTrialCallingHours } from '../_shared/telephony.ts';
 
 interface Contact extends Record<string, unknown> {
   id: string;
@@ -31,6 +31,9 @@ const serviceKey = env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const db = new SupabaseRest({ url: supabaseUrl, serviceKey });
 
 serveEdge(async (request) => {
+  // First gate: nothing is read, written or sent to a provider while phone calling is inactive.
+  if (!isTelephonyEnabled(env.get('TELEPHONY_ENABLED')))
+    return jsonResponse({ error: 'telephony_disabled' }, 403, request);
   const input = (await request.json()) as { contact_id?: unknown };
   if (typeof input.contact_id !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.contact_id))
     return jsonResponse({ error: 'invalid_contact_id' }, 400, request);

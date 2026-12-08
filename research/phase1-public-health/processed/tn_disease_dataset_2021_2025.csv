@@ -1,0 +1,110 @@
+disease,year,measure,value,deaths,geography,status,source_org,source_file,note
+Acute Diarrhoeal Diseases,2021,cases,183430,30,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Acute Respiratory Infection,2021,cases,896018,542,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+COVID-19,2023,cases,1185,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+COVID-19,2024,cases,488,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+COVID-19,2025,cases,4,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition
+Chicken Pox,2021,cases,566,0,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Chickenpox,2023,cases,12,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Chickenpox,2024,cases,12,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Chickenpox,2025,cases,46,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition
+Chikungunya,2021,laboratory-confirmed cases,153,,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/chikungunya-situation-india.pdf,
+Chikungunya,2021,suspected cases,3654,,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/chikungunya-situation-india.pdf,
+Chikungunya,2022,laboratory-confirmed cases,181,,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/chikungunya-situation-india.pdf,
+Chikungunya,2022,suspected cases,4365,,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/chikungunya-situation-india.pdf,
+Chikungunya,2022,laboratory-confirmed cases,181,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Chikungunya,2023,laboratory-confirmed cases,222,,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/chikungunya-situation-india.pdf,
+Chikungunya,2023,suspected cases,4805,,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/chikungunya-situation-india.pdf,
+Chikungunya,2023,laboratory-confirmed cases,222,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Chikungunya,2024,laboratory-confirmed cases,674,,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/chikungunya-situation-india.pdf,
+Chikungunya,2024,suspected cases,3091,,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/chikungunya-situation-india.pdf,
+Chikungunya,2024,laboratory-confirmed cases,674,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Chikungunya,2025,laboratory-confirmed cases,580,,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/chikungunya-situation-india.pdf,
+Chikungunya,2025,suspected cases,3493,,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/chikungunya-situation-india.pdf,
+Chikungunya,2025,laboratory-confirmed cases,580,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Cholera,2021,cases,0,0,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Cholera,2023,cases,28,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Cholera,2024,cases,73,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Cholera,2025,cases,3,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition
+Dengue,2021,reported cases,6039,8,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/dengue-situation-india.pdf,
+Dengue,2021,cases,6039,8,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Dengue,2022,reported cases,6430,8,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/dengue-situation-india.pdf,
+Dengue,2022,cases,6430,8,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Dengue,2023,reported cases,9121,12,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/dengue-situation-india.pdf,
+Dengue,2023,cases,9121,12,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Dengue,2024,reported cases,27378,13,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/dengue-situation-india.pdf,
+Dengue,2024,cases,27378,13,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Dengue,2025,reported cases,23407,12,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/dengue-situation-india.pdf,
+Dengue,2025,cases,25521,12,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Diphtheria,2021,cases,13,0,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Diphtheria,2023,cases,1,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Diphtheria,2024,cases,13,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Diphtheria,2025,cases,0,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition
+Enteric Fever,2023,cases,29920,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Enteric Fever,2024,cases,26094,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Enteric Fever,2025,cases,4862,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition
+Enteric Fever (Typhoid),2021,cases,21921,26,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Epidemics Influenza (AH1N1),2023,cases,3544,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Epidemics Influenza (AH1N1),2024,cases,1777,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Epidemics Influenza (AH1N1),2025,cases,734,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition
+Gonococcal Infection,2021,cases,748,0,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+"Infectious Hepatitis (Hep.A,)",2023,cases,1652,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+"Infectious Hepatitis (Hep.A,)",2024,cases,3740,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+"Infectious Hepatitis (Hep.A,)",2025,cases,786,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition
+"Infectious Hepatitis (Hep.E,)",2023,cases,171,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+"Infectious Hepatitis (Hep.E,)",2024,cases,137,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+"Infectious Hepatitis (Hep.E,)",2025,cases,63,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition
+Japanese encephalitis,2021,cases,37,2,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/je-cases-deaths-statewise.html.snapshot,
+Japanese encephalitis,2021,cases,38,2,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Japanese encephalitis,2022,cases,28,0,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/je-cases-deaths-statewise.html.snapshot,
+Japanese encephalitis,2022,cases,28,0,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Japanese encephalitis,2023,cases,20,2,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/je-cases-deaths-statewise.html.snapshot,
+Japanese encephalitis,2023,cases,19,2,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Japanese encephalitis,2024,cases,47,0,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/je-cases-deaths-statewise.html.snapshot,
+Japanese encephalitis,2024,cases,47,0,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Japanese encephalitis,2025,cases,65,0,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/je-cases-deaths-statewise.html.snapshot,
+Japanese encephalitis,2025,cases,65,0,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Leptospirosis,2021,cases,1046,0,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Leptospirosis,2022,cases,2612,1,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Leptospirosis,2023,cases,3002,0,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Leptospirosis,2024,cases,3918,0,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Leptospirosis,2025,cases,2818,0,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Malaria,2021,cases,772,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Malaria,2022,positive cases,354,0,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/malaria-situation-india-from-2022.pdf,tested 11274448; P. falciparum 71
+Malaria,2022,cases,354,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Malaria,2023,positive cases,385,0,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/malaria-situation-india-from-2022.pdf,tested 12649263; P. falciparum 84
+Malaria,2023,cases,384,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Malaria,2024,positive cases,347,0,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/malaria-situation-india-from-2022.pdf,tested 12646221; P. falciparum 96
+Malaria,2024,cases,347,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Malaria,2025,positive cases,324,2,Tamil Nadu (state),final (no provisional flag),NCVBDC (MoHFW),raw/ncvbdc/malaria-situation-india-from-2022.pdf,tested 12664972; P. falciparum 106
+Malaria,2025,cases,321,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Measles,2021,cases,23,0,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Measles,2023,cases,1137,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Measles,2024,cases,792,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Measles,2025,cases,33,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition
+Meningococcal Meningitis,2021,cases,9,0,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Pneumonia (All Causes),2021,cases,15797,3701,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Rabies,2021,cases,19,19,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Rabies,2021,deaths,19,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,table title says deaths; column header says cases
+Rabies,2022,deaths,28,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,table title says deaths; column header says cases
+Rabies,2023,deaths,18,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,table title says deaths; column header says cases
+Rabies,2024,deaths,43,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,table title says deaths; column header says cases
+Rabies,2025,deaths,34,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,table title says deaths; column header says cases
+Rubella,2023,cases,65,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Rubella,2024,cases,55,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Rubella,2025,cases,23,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition
+Snake Bite,2023,cases,19795,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Snake Bite,2024,cases,16144,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Snake Bite,2025,cases,3155,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition
+Syphilis,2021,cases,963,0,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Tetanus Neonatal,2021,cases,0,0,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Tetanus Other than Neonatal,2021,cases,119,2,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Viral Hepatitis(All Causes),2021,cases,1158,41,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Viral Meningitis,2021,cases,87,30,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Whooping Cough,2021,cases,0,0,Tamil Nadu (state),provisional,CBHI National Health Profile 2022,raw/tn-nhm/national-health-profile-2022.pdf,monthly health condition reports of the State DHS
+Whooping Cough / Pertussis,2023,cases,15,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Whooping Cough / Pertussis,2024,cases,10,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Whooping Cough / Pertussis,2025,cases,2,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition
+Yellow Fever,2023,cases,0,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Yellow Fever,2024,cases,0,,Tamil Nadu (state),as published 2026-27,TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,
+Yellow Fever,2025,cases,0,,Tamil Nadu (state),PARTIAL YEAR (values equal Jan-Mar 2025),TN Health & FW Dept (IHIP),raw/tn-policy-notes/hfw_e_pb_2026_27.pdf,column labelled 2025 but identical to Jan-Mar 2025 figures in the 2025-26 edition

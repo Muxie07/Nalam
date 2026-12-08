@@ -1,0 +1,32 @@
+id,trigger_all,trigger_any,condition,category,approval_status,stop_asking,sources
+C01,SYM-GEN-FEVER,,fever_days < approved_limit AND no warning sign,YELLOW,needs_clinician,after_warning_question,S05
+C02,SYM-GEN-FEVER,,fever_days > approved_limit,ORANGE,needs_clinician,immediately,spec
+C03,SYM-GEN-FEVER;SYM-GEN-HEADACHE;SYM-GEN-BODYPAIN,,same member,YELLOW,needs_clinician,after_warning_question,S04;S05
+C04,SYM-GEN-FEVER,SYM-OTH-RETROORBITAL;SYM-SKIN-RASH,same member,YELLOW,needs_clinician,after_warning_question,S05
+C05,SYM-GEN-FEVER;SYM-OTH-JOINT-SEVERE,,same member,YELLOW,needs_clinician,after_warning_question,S17
+C06,SYM-GEN-FEVER,SYM-OTH-BLEEDING;SYM-GI-BLOOD-VOMIT,same member,RED,sourced,immediately,S04;S05;S06
+C06b,SYM-GEN-FEVER;SYM-GI-DYSENTERY,,same member; see conflict note in matrix Scenario B,ORANGE,needs_clinician,after_dehydration_question,S05;S18
+C07,SYM-GEN-FEVER;SYM-GEN-CHILLS,,same member,YELLOW,needs_clinician,after_warning_question,S06
+C08,SYM-GEN-FEVER,SYM-OTH-JAUNDICE;SYM-OTH-DARKURINE,same member,ORANGE,needs_clinician,after_warning_question,S06;S12;S13
+C09,SYM-GEN-FEVER,SYM-NEURO-CONFUSION;SYM-NEURO-DROWSY;SYM-NEURO-SEIZURE;SYM-NEURO-UNCONSCIOUS,same member,RED,sourced,immediately,S05;S06;S19
+C10,SYM-GEN-FEVER,SYM-NEURO-NECKSTIFF;SYM-SKIN-RASH-NONBLANCH,same member,RED,sourced,immediately,S19
+C11,SYM-GEN-FEVER,SYM-GI-ABDPAIN-SEVERE;SYM-GI-VOMIT-PERSISTENT,same member,RED,sourced,immediately,S04;S05
+C12,SYM-GEN-FEVER,SYM-GI-DIARRHOEA;SYM-GI-VOMIT,same member,ORANGE,needs_clinician,after_dehydration_question,S18
+C13,SYM-GI-DYSENTERY,,,ORANGE,sourced,after_dehydration_question,S18
+C14,SYM-GI-PERSISTENT-DIARRHOEA,,,ORANGE,sourced,after_dehydration_question,S18
+C15,SYM-GI-DIARRHOEA;SYM-GI-DEHYDRATION-SOME,,,ORANGE,sourced,immediately,S18;S20
+C16,SYM-GI-DEHYDRATION-SEVERE,,,RED,sourced,immediately,S18
+C17,SYM-GI-WATERY-PROFUSE,,several household members,ORANGE,needs_clinician,after_dehydration_question,S11
+C18,SYM-RESP-COUGH-2WK,,,ORANGE,sourced,immediately,S16;S23;S24
+C19,SYM-RESP-BREATHLESS,,,RED,sourced,immediately,S05;S06
+C20,SYM-GEN-FEVER;SYM-RESP-FASTBREATH,,same member,RED,sourced,immediately,S05
+C21,SYM-GEN-FEVER;SYM-RESP-COUGH;SYM-OTH-REDEYE;SYM-SKIN-RASH,,same member,ORANGE,needs_clinician,immediately,S14
+C22,SYM-OTH-JAUNDICE,,member is pregnant,ORANGE,needs_clinician,immediately,S13
+C23,SYM-PREG-FEVER,,,RED,source_pending,immediately,spec
+C24,SYM-INFANT-FEVER,,,RED,source_pending,immediately,spec
+C25,,SYM-CHILD-NOTDRINK;SYM-CHILD-VOMITALL;SYM-NEURO-SEIZURE;SYM-NEURO-DROWSY;SYM-NEURO-UNCONSCIOUS,member aged 2 months to 5 years,RED,sourced,immediately,S22
+C26,SYM-NEURO-LIMB-WEAKNESS-CHILD,,member under 15,RED,read_in_part,immediately,S25
+C27,SYM-GEN-FEVER,SYM-GEN-COLD-EXTREMITIES;SYM-GEN-WEAKNESS-SEVERE,same member,RED,sourced,immediately,S05
+C28,,,animal bite reported,ORANGE,source_pending,immediately,
+C29,SYM-GEN-FEVER,,flood-water exposure in recent weeks,ORANGE,verify,after_warning_question,S21
+C30,SYM-GEN-FEVER,,member over 65 or chronic illness AND any other symptom,ORANGE,needs_clinician,after_warning_question,S04

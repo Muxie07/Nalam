@@ -4,6 +4,15 @@ NALAM (நலம், “wellbeing”) is a mock-first prototype for health teams
 
 > **Prototype notice:** The browser demo and automated tests use local/mock data. Live telephony, production database behavior, Tamil speech quality, clinical wording, and operational readiness have not been established by the mock results. Seeded health reference data is fictional sample data, not an official advisory.
 
+## Current state (prototype)
+
+- **Voice:** Google Gemini Live (speech to speech) is active; Deepgram is kept as a fallback (`WEB_VOICE_PROVIDER=deepgram`).
+- **Browser demo:** see [docs/WEB_VOICE_GEMINI.md](docs/WEB_VOICE_GEMINI.md).
+- **Phone calls:** Twilio Media Streams through the `phone-stream` function ([docs/PHONE_PATH.md](docs/PHONE_PATH.md)). Calling stays off unless
+  `TELEPHONY_ENABLED=true` (server) and `VITE_TELEPHONY_ENABLED=true` (dashboard).
+- **Dashboard:** call reports with fever/emergency colours and Excel export, and a government hospital directory ([docs/HOSPITAL_FINDER.md](docs/HOSPITAL_FINDER.md)).
+- **Portfolio page:** [portfolio/index.html](portfolio/index.html).
+
 ## Problem and objectives
 
 Public-health outreach needs a practical way to ask households structured questions without turning a phone conversation into a clinical diagnosis. NALAM explores a real-time, speech-to-speech call flow, explicit consent gates, immediate urgent escalation, and a dashboard that treats detected clusters as signals for human review. The assistant is instructed not to diagnose or prescribe.
@@ -108,6 +117,18 @@ npm run verify
 
 `npm run verify` runs Prettier check, ESLint, strict TypeScript, unit/integration tests, the Playwright operator workflow, and the production build. The E2E test uses mock mode. The current verification record and distinctions between automated coverage and live-provider checks are documented in [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) and [docs/TEST_CASES.md](docs/TEST_CASES.md); rerun the command for the current checkout before relying on those results.
 
+### Conversation quality evaluation
+
+```powershell
+npm run eval              # 30 scripted Tamil calls against the real Gemini Live model (~15 min)
+npm run eval -- danger    # only the danger-sign scenarios
+```
+
+Each scenario is a full call through the real phone bridge over a simulated 8 kHz line, with a
+second Gemini voice as the caller. It scores consent, fever, fever days and danger-sign flags
+against what was actually saved, and writes [docs/EVAL_RESULTS.md](docs/EVAL_RESULTS.md). It needs
+`GEMINI_API_KEY` (free tier is enough) and is not part of `npm run verify`.
+
 ## Security and privacy
 
 Health information is sensitive. The system separates permission to call from recording and health-data consent, limits data access with tenant policies, and stores provider secrets server-side. Recording retention is configurable and defaults to 30 days. Review [docs/PRIVACY.md](docs/PRIVACY.md) before handling real data. Do not use real patient details in mock/demo sessions. The implementation and documentation do not establish legal compliance or clinical suitability.
@@ -126,6 +147,9 @@ There is no `CONTRIBUTING.md` or license file in this repository yet. Please ope
 
 ## Further reading
 
+- [Case study, results and trade-offs](docs/CASE_STUDY.md)
+- [Evaluation results](docs/EVAL_RESULTS.md)
+- [Running the phone relay on Cloud Run](docs/CLOUD_RUN.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Privacy](docs/PRIVACY.md)
 - [Go-live guide](docs/GO_LIVE.md)

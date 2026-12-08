@@ -7,3 +7,9 @@ dist/
 
 # Verbatim reference copy (must stay byte-identical)
 services/deepgram-voice-agent/config.json
+
+# Generated research data and reports (rebuilt by the scripts, never hand-edited)
+research/chennai-facilities/data/
+research/chennai-facilities/processed/
+research/chennai-facilities/report/DATA_QUALITY.md
+supabase/seed_gov_facilities.sql

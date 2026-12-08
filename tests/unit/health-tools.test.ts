@@ -112,6 +112,40 @@ describe('health tool services', () => {
     expect(repository.symptomReports).toHaveLength(1);
   });
 
+  it('stores the area, a valid pincode and the household members as told', async () => {
+    const repository = new MemoryHealthRepository();
+    const person = call();
+    await logSymptomsTool(repository, person, {
+      area: '  Anna Nagar ',
+      pincode: '600 040',
+      household_size: 3,
+      members: [{ name: 'Ravi', age: 45 }, { name: 'Meena', age: '40' }, { age: 300 }, 'junk'],
+      anyone_with_fever: true,
+      affected_people: [{ name: 'Meena', relation: 'wife', fever_days: 2, symptoms: ['fever'] }],
+      red_flag: false,
+    });
+    expect(repository.symptomReports[0]).toMatchObject({
+      area: 'Anna Nagar',
+      pincode: '600040',
+      members: [
+        { name: 'Ravi', age: 45 },
+        { name: 'Meena', age: 40 },
+      ],
+      affected_people: [{ name: 'Meena', relation: 'wife', fever_days: 2, symptoms: ['fever'] }],
+    });
+    await logSymptomsTool(repository, person, {
+      pincode: '12345',
+      anyone_with_fever: false,
+      red_flag: false,
+    });
+    // A pincode that is not six digits starting 1-9 is left empty, never guessed.
+    expect(repository.symptomReports.at(-1)).toMatchObject({
+      pincode: null,
+      area: null,
+      members: [],
+    });
+  });
+
   it('records explicit recording consent before the survey without creating a symptom report', async () => {
     const repository = new MemoryHealthRepository();
     const person = call();

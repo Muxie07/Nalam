@@ -1,0 +1,21 @@
+disease,year,ncvbdc,tn_health_dept,difference
+Chikungunya,2021,153,,
+Chikungunya,2022,181,181,0
+Chikungunya,2023,222,222,0
+Chikungunya,2024,674,674,0
+Chikungunya,2025,580,580,0
+Dengue,2021,6039,6039,0
+Dengue,2022,6430,6430,0
+Dengue,2023,9121,9121,0
+Dengue,2024,27378,27378,0
+Dengue,2025,23407,25521,2114
+Japanese encephalitis,2021,37,38,1
+Japanese encephalitis,2022,28,28,0
+Japanese encephalitis,2023,20,19,-1
+Japanese encephalitis,2024,47,47,0
+Japanese encephalitis,2025,65,65,0
+Malaria,2021,,772,
+Malaria,2022,354,354,0
+Malaria,2023,385,384,-1
+Malaria,2024,347,347,0
+Malaria,2025,324,321,-3

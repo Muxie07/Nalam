@@ -1,0 +1,14 @@
+tn_varumun_kappom_camps_2024_25_by_district.csv camps_held: sum 1609 vs printed total 1609 -> OK
+tn_varumun_kappom_camps_2024_25_by_district.csv beneficiaries: sum 1619607 vs printed total 1619607 -> OK
+tn_varumun_kappom_camps_2024_25_by_district.csv lab_investigations: sum 701100 vs printed total 701100 -> OK
+tn_fengal_cyclone_camps_dec_2024_by_district.csv camps: sum 7870 vs printed total 7870 -> OK
+tn_fengal_cyclone_camps_dec_2024_by_district.csv beneficiaries: sum 432796 vs printed total 432796 -> OK
+tn_fengal_cyclone_camps_dec_2024_by_district.csv fever_cases: sum 3914 vs printed total 3914 -> OK
+tn_fengal_cyclone_camps_dec_2024_by_district.csv ari_cases: sum 40898 vs printed total 40898 -> OK
+tn_fengal_cyclone_camps_dec_2024_by_district.csv add_cases: sum 412 vs printed total 412 -> OK
+tn_fengal_cyclone_camps_dec_2024_by_district.csv other_cases: sum 99232 vs printed total 99232 -> OK
+tn_rhs_2022_facilities_by_district.csv sub_centres: sum 8713 vs printed total 8713 -> OK
+tn_rhs_2022_facilities_by_district.csv phcs: sum 1886 vs printed total 1886 -> OK
+tn_rhs_2022_facilities_by_district.csv chcs: sum 400 vs printed total 400 -> OK
+tn_rhs_2022_facilities_by_district.csv sub_divisional_hospitals: sum 282 vs printed total 282 -> OK
+tn_rhs_2022_facilities_by_district.csv district_hospitals: sum 20 vs printed total 20 -> OK

@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NALAM: Tamil health voice AI</title>
+    <meta
+      name="description"
+      content="A Tamil voice AI that phones households for public-health awareness. Built by Mufeed."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&family=Space+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #ece6f6;
+        --card: #f7f4fc;
+        --ink: #1d1433;
+        --muted: #5f5576;
+        --line: #d8cfec;
+        --green: #6a4fa3;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 64px;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.65 'Space Grotesk',
+          system-ui,
+          sans-serif;
+      }
+      .wrap {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: rgba(236, 230, 246, 0.92);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+      nav .wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 56px;
+        max-width: 752px;
+      }
+      nav div div {
+        display: flex;
+        gap: 22px;
+      }
+      nav a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 500;
+      }
+      h1,
+      h2 {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-weight: 400;
+        letter-spacing: -0.02em;
+      }
+      h1 {
+        font-size: clamp(44px, 9vw, 72px);
+        line-height: 1;
+        max-width: 620px;
+      }
+      h2 {
+        font-size: clamp(30px, 5vw, 36px);
+        line-height: 1.12;
+        max-width: 480px;
+      }
+      .hero {
+        padding-top: 140px;
+        padding-bottom: 112px;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 18px;
+        max-width: 470px;
+        margin: 32px 0 40px;
+      }
+      .button {
+        display: inline-block;
+        background: var(--ink);
+        color: #fff;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 11px 28px;
+        border-radius: 999px;
+      }
+      .stats {
+        border-block: 1px solid var(--line);
+        padding: 40px 0;
+        text-align: center;
+      }
+      .stats .wrap {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .stats b {
+        display: block;
+        font-size: clamp(22px, 5vw, 30px);
+        line-height: 1.2;
+      }
+      .stats span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      section {
+        padding: 68px 0;
+      }
+      .eyebrow {
+        display: block;
+        font:
+          11px 'Space Mono',
+          monospace;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 18px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 14px;
+        max-width: 520px;
+        margin-top: 20px;
+      }
+      .cards {
+        display: grid;
+        gap: 24px;
+        margin-top: 48px;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .cards.two {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+      }
+      .card h3 {
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+      .card p,
+      .card li {
+        color: var(--muted);
+        font-size: 12.5px;
+        line-height: 1.6;
+      }
+      .card ul {
+        padding-left: 16px;
+      }
+      .card li {
+        margin-top: 8px;
+      }
+      .player {
+        margin-top: 40px;
+        max-width: 512px;
+        padding: 24px;
+      }
+      .player strong {
+        display: block;
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .player small {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .wave {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 70px;
+        margin-top: 16px;
+        overflow: hidden;
+      }
+      .wave i {
+        width: 4px;
+        height: 5px;
+        border-radius: 5px;
+        background: #b9addb;
+        transition: height 0.15s;
+      }
+      .wave i.done {
+        background: var(--ink);
+      }
+      .bar {
+        height: 4px;
+        background: var(--line);
+        border-radius: 4px;
+        margin: 12px 0 18px;
+        cursor: pointer;
+      }
+      .bar span {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--ink);
+        border-radius: 4px;
+      }
+      .controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .play {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--ink);
+        color: #fff;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .time {
+        font:
+          12px 'Space Mono',
+          monospace;
+        color: var(--muted);
+      }
+      details {
+        margin-top: 20px;
+        max-width: 512px;
+      }
+      summary {
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .chat {
+        margin-top: 12px;
+      }
+      .card.chat p {
+        margin-bottom: 10px;
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .chat b {
+        color: var(--green);
+      }
+      figure {
+        margin-top: 40px;
+      }
+      figure img {
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 8px;
+      }
+      .flow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 32px;
+        font-size: 12px;
+      }
+      .flow span {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 14px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 32px 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      footer .wrap {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 640px) {
+        .hero {
+          padding-top: 80px;
+          padding-bottom: 72px;
+        }
+        .cards,
+        .cards.two {
+          grid-template-columns: 1fr;
+        }
+        nav div div {
+          gap: 12px;
+        }
+      }
+      .hero {
+        text-align: center;
+      }
+      .hero h1,
+      .hero .lead {
+        margin-inline: auto;
+      }
+      .hero .lead {
+        margin-block: 28px 36px;
+      }
+      .button {
+        margin: 4px;
+      }
+      .button[hidden] {
+        display: none;
+      }
+      .ghost {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--ink);
+      }
+      .player {
+        border-radius: 28px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .row .wave {
+        flex: 1;
+        height: 48px;
+        margin: 0;
+        cursor: pointer;
+      }
+      .row .wave i {
+        width: 3px;
+        transition: background 0.2s;
+      }
+      .row .wave i.done {
+        background: var(--ink);
+      }
+      .play {
+        width: 46px;
+        height: 46px;
+        flex: none;
+        background: var(--ink);
+      }
+      q {
+        display: block;
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--green);
+      }
+      @media (max-width: 640px) {
+        nav div div a:nth-child(2),
+        nav div div a:nth-child(3) {
+          display: none;
+        }
+        .row .wave i:nth-child(even) {
+          display: none;
+        }
+      }
+      .hero h1 {
+        text-align: left;
+        margin-inline: 0;
+      }
+      /* shader hero */
+      nav {
+        position: fixed;
+        inset: 0 0 auto;
+        background: transparent;
+        border-color: transparent;
+        color: #fff;
+        font-family: Figtree, sans-serif;
+        transition: background 0.25s;
+      }
+      nav.solid {
+        background: rgba(18, 10, 36, 0.9);
+      }
+      nav .wrap {
+        max-width: 1100px;
+      }
+      nav a {
+        color: #d9d2ea;
+        font-size: 13px;
+      }
+      nav div div {
+        align-items: center;
+      }
+      nav a[href='#contact'] {
+        background: #fff;
+        color: #140c28;
+        padding: 6px 18px;
+        border-radius: 999px;
+      }
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-end;
+        padding: 120px 0 72px;
+        overflow: hidden;
+        text-align: left;
+        color: #fff;
+        font-family: Figtree, 'Space Grotesk', sans-serif;
+        background: linear-gradient(135deg, #140c28, #4b2d7f 55%, #a78bfa);
+      }
+      .hero canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .hero .wrap {
+        position: relative;
+        width: 100%;
+        max-width: 1100px;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 12px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        margin-bottom: 20px;
+      }
+      .hero h1 {
+        font-family: Figtree, sans-serif;
+        font-weight: 400;
+        font-size: clamp(40px, 7vw, 72px);
+        line-height: 1.08;
+        max-width: 760px;
+        margin: 0;
+      }
+      .hero h1 em {
+        font-family: 'Instrument Serif', serif;
+        font-size: 1.12em;
+      }
+      .hero .lead {
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 16px;
+        max-width: 520px;
+        margin: 22px 0 28px;
+      }
+      .hero .button {
+        margin: 0 10px 8px 0;
+        background: #fff;
+        color: #140c28;
+        border: 1px solid #fff;
+      }
+      .hero .ghost {
+        background: transparent;
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.4);
+      }
+      footer,
+      .stats {
+        background: #e2daf2;
+      }
+      .play,
+      .row .wave i.done {
+        background: #000;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <b>Nalam</b>
+        <div>
+          <a href="#how">How it works</a>
+          <a href="#listen">Listen</a>
+          <a href="#scenarios">Scenarios</a>
+          <a href="#product">Product</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <canvas id="shader" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <span class="badge">✦ AI voice calls for public health</span>
+        <h1><em>Health</em> outreach that reaches every household.</h1>
+        <p class="lead">
+          Nalam helps governments, hospitals and health organisations talk with people over an
+          ordinary phone call, about their health, in their own language.
+        </p>
+        <a class="button" href="#contact">Request a demo</a>
+        <a class="button ghost" href="#listen">▶ Hear a call</a>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="wrap">
+        <div><b>6</b><span>Languages in simulated calls</span></div>
+        <div><b>Tamil</b><span>First language</span></div>
+        <div><b>~1.5s</b><span>Typical reply, simulated</span></div>
+      </div>
+    </div>
+
+    <section id="how">
+      <div class="wrap">
+        <span class="eyebrow">How it works</span>
+        <h2>One platform for public health calls.</h2>
+        <p class="sub">
+          An institution uploads consented contacts. Nalam calls them, holds the conversation and
+          returns clear results: who has fever, who needs help first and which areas to watch.
+        </p>
+        <div class="cards">
+          <div class="card">
+            <h3>Vernacular first</h3>
+            <p>
+              Speech goes straight into one real-time voice model and speech comes straight out. No
+              separate speech-to-text or text-to-speech on the live call.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Safety signals</h3>
+            <p>
+              Fever, days and symptoms are saved during the call. Danger signs raise an urgent flag
+              and advise calling 108. It never diagnoses.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Consent and privacy</h3>
+            <p>
+              It says it is an AI, and asks before saving anything. Records are protected with
+              row-level security. No call audio is stored.
+            </p>
+          </div>
+        </div>
+        <div class="flow">
+          <span>Phone</span><span>Twilio Media Streams</span><span>Thin relay</span
+          ><span>Gemini Live</span><span>Postgres</span><span>React dashboard</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="listen">
+      <div class="wrap">
+        <span class="eyebrow">Listen</span>
+        <h2>Hear what it sounds like.</h2>
+        <p class="sub">
+          A demo call with the real conversation engine and AI voice. The caller is computer
+          generated; no real person or organisation is involved.
+        </p>
+        <div class="card player">
+          <strong>Dengue awareness call, fever reported</strong>
+          <small>Conversational Tamil · simulated caller</small>
+          <div class="row">
+            <span class="time">0:00</span>
+            <div class="wave" aria-hidden="true"></div>
+            <button class="play" type="button" aria-label="Play">▶</button>
+          </div>
+          <!-- To use your own recording, replace demo-call.mp3 with a file of the same name. -->
+          <audio preload="metadata" src="demo-call.mp3"></audio>
+        </div>
+        <details>
+          <summary>Read the transcript</summary>
+          <div class="card chat" lang="ta">
+            <p><b>AI:</b> Hello?</p>
+            <p><b>Caller:</b> ஹலோ</p>
+            <p>
+              <b>AI:</b> வணக்கம்! நான் நலம் health awareness team-ல இருந்து பேசுற AI assistant.
+              ரெண்டு நிமிஷம் பேசலாமா?
+            </p>
+            <p><b>Caller:</b> ஆமா, சொல்லுங்க.</p>
+            <p>
+              <b>AI:</b> இந்த வருஷம் Chennai-ல dengue ரொம்ப அதிகமா இருந்துச்சு. September மாசம்
+              முதல் பதினெட்டு நாள்லயே அறுநூத்தி பதினாலு பேருக்கு dengue வந்துச்சு. அதுக்காக தான்
+              இந்த சின்ன awareness call. நீங்க எந்த area-ல இருந்து பேசுறீங்க?
+            </p>
+            <p><b>Caller:</b> நான் அண்ணா நகர்ல இருக்கேன்.</p>
+            <p><b>AI:</b> சரிங்க, Anna Nagar. நீங்க சொல்றத note பண்ணிக்கலாமா?</p>
+            <p><b>Caller:</b> சரி, பண்ணிக்கோங்க.</p>
+            <p>
+              <b>AI:</b> உங்க வீட்ல யாருக்காவது இப்போ fever, vomiting, இல்ல உடம்பு சரியில்லாம
+              இருக்கா?
+            </p>
+            <p><b>Caller:</b> ஆமா, என் husband-க்கு fever இருக்கு.</p>
+            <p><b>AI:</b> ஓ, உங்க ஹஸ்பண்டுக்கா? எத்தனை நாளா fever இருக்கு?</p>
+            <p><b>Caller:</b> நாலு நாளா இருக்கு.</p>
+            <p>
+              <b>AI:</b> உடம்பு வலி, கண்ணுக்குப் பின்னாடி வலி, rash, வாந்தி, இல்ல bleeding மாதிரி
+              ஏதாவது இருக்கா?
+            </p>
+            <p><b>Caller:</b> இல்ல, அதெல்லாம் இல்ல.</p>
+            <p>
+              <b>AI:</b> இந்த season-ல dengue அதிகமா இருக்கிறதால, இப்போதைக்கு ஒரு தடவை doctor-அ போய்
+              பார்க்கிறது நல்லது. இது precaution-க்காக தான் சொல்றேன், பயப்பட ஒன்னும் இல்ல. ரொம்ப
+              நன்றிங்க, family health-அ பாத்துக்கோங்க. வணக்கம்!
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="scenarios">
+      <div class="wrap">
+        <span class="eyebrow">Scenarios</span>
+        <h2>How a call can go.</h2>
+        <div class="cards two">
+          <div class="card">
+            <h3>Fever at home</h3>
+            <p>Asks who has it and for how many days, then advises seeing a doctor.</p>
+            <q lang="ta">எத்தனை நாளா fever இருக்கு?</q>
+          </div>
+          <div class="card">
+            <h3>Everyone is well</h3>
+            <p>Shares two quick prevention tips and says goodbye.</p>
+            <q lang="ta">தண்ணி தேங்காம பாத்துக்கோங்க.</q>
+          </div>
+          <div class="card">
+            <h3>Danger sign</h3>
+            <p>Stops the questions, flags the call urgent and points to 108.</p>
+            <q lang="ta">இப்பவே hospital போங்க.</q>
+          </div>
+          <div class="card">
+            <h3>Not interested</h3>
+            <p>Thanks them and ends the call without pushing.</p>
+            <q lang="ta">சரிங்க, நன்றி. வணக்கம்!</q>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="product">
+      <div class="wrap">
+        <span class="eyebrow">Product</span>
+        <h2>What health staff see.</h2>
+        <figure>
+          <img src="reports.png" alt="Call reports with green, orange and red fever cells" />
+          <figcaption>
+            Fever in orange, no fever in green, emergencies in red, with Excel export. Fictional
+            sample data.
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="hospitals.png" alt="Government hospital directory with search and filters" />
+          <figcaption>
+            A Chennai government healthcare directory built from official lists. Not exhaustive.
+          </figcaption>
+        </figure>
+        <div class="cards two">
+          <div class="card">
+            <h3>Problems solved on real calls</h3>
+            <ul>
+              <li>TV noise interrupting the AI: added an adaptive noise gate.</li>
+              <li>Calls killed by processor limits: made audio encoding far cheaper.</li>
+              <li>Reports lost to slow translation: time-boxed it before saving.</li>
+              <li>Silence after answering: the greeting now plays from a recording.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Designed for</h3>
+            <ul>
+              <li>Fever and dengue awareness outreach.</li>
+              <li>Urgent follow-up of danger signs.</li>
+              <li>Area-level signals for human review.</li>
+              <li>Batches of 25 contacts, 3 calls at a time (not load tested).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <span class="eyebrow">Contact</span>
+        <h2>Bring Nalam to your institution.</h2>
+        <p class="sub">For government health teams, hospitals and public health programmes.</p>
+        <p class="sub">
+          Built by Mufeed with TypeScript, React, Supabase, Twilio and the Gemini Live API.
+        </p>
+        <p class="sub" id="soon">Contact email coming soon.</p>
+        <a class="button" id="mail" hidden></a>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <span>© 2026 Nalam · Mufeed</span
+        ><span>Not affiliated with any government body. Not a medical device.</span>
+      </div>
+    </footer>
+
+    <script>
+      // Put your address between the quotes and the email button appears.
+      const CONTACT_EMAIL = '';
+      if (CONTACT_EMAIL) {
+        const mail = document.getElementById('mail');
+        mail.href = `mailto:${CONTACT_EMAIL}`;
+        mail.textContent = CONTACT_EMAIL;
+        mail.hidden = false;
+        document.getElementById('soon').hidden = true;
+      }
+      const audio = document.querySelector('audio');
+      const button = document.querySelector('.play');
+      const time = document.querySelector('.time');
+      const wave = document.querySelector('.wave');
+      const bars = Array.from({ length: 44 }, (_, i) => {
+        const bar = wave.appendChild(document.createElement('i'));
+        bar.style.height = `${8 + Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.23)) * 36}px`;
+        return bar;
+      });
+      const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+      function paint() {
+        const total = Number.isFinite(audio.duration) ? audio.duration : 0;
+        const part = total ? audio.currentTime / total : 0;
+        time.textContent = clock(audio.paused && !audio.currentTime ? total : audio.currentTime);
+        bars.forEach((bar, i) => bar.classList.toggle('done', i / bars.length < part));
+        button.textContent = audio.paused ? '▶' : '❚❚';
+        button.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
+      }
+      button.addEventListener('click', () => (audio.paused ? audio.play() : audio.pause()));
+      wave.addEventListener('click', (e) => {
+        const box = wave.getBoundingClientRect();
+        if (Number.isFinite(audio.duration))
+          audio.currentTime = ((e.clientX - box.left) / box.width) * audio.duration;
+      });
+      for (const name of ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata'])
+        audio.addEventListener(name, paint);
+      paint();
+    </script>
+    <script>
+      const bar = document.querySelector('nav');
+      const solid = () => bar.classList.toggle('solid', scrollY > 40);
+      addEventListener('scroll', solid, { passive: true });
+      solid();
+
+      // Slow flowing gradient behind the hero. Without WebGL the CSS gradient stays.
+      const canvas = document.getElementById('shader');
+      const gl = canvas.getContext('webgl');
+      if (gl) {
+        const program = gl.createProgram();
+        const add = (type, source) => {
+          const shader = gl.createShader(type);
+          gl.shaderSource(shader, source);
+          gl.compileShader(shader);
+          gl.attachShader(program, shader);
+        };
+        add(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}');
+        add(
+          gl.FRAGMENT_SHADER,
+          `precision mediump float;uniform vec2 r;uniform float t;
+          void main(){
+            vec2 u=gl_FragCoord.xy/r;
+            vec2 q=u*vec2(r.x/r.y,1.);
+            q+=.28*vec2(sin(q.y*2.6+t*.23),cos(q.x*2.1-t*.19));
+            q+=.18*vec2(sin(q.y*3.1-t*.17),sin(q.x*2.7+t*.21));
+            float a=.5+.5*sin(q.x*2.4+q.y*1.7+t*.12);
+            float b=smoothstep(.0,.55,abs(sin(q.x*1.5-q.y*2.2-t*.09)));
+            vec3 c=mix(vec3(.12,.07,.24),vec3(.66,.55,.96),a*a);
+            c=mix(vec3(.06,.04,.1),c,.25+.75*b);
+            gl_FragColor=vec4(c*(.75+.25*u.y),1.);
+          }`,
+        );
+        gl.linkProgram(program);
+        if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          gl.useProgram(program);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+          const at = gl.getAttribLocation(program, 'p');
+          gl.enableVertexAttribArray(at);
+          gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+          const size = gl.getUniformLocation(program, 'r');
+          const clock = gl.getUniformLocation(program, 't');
+          const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const draw = (ms) => {
+            // Half resolution is enough for a soft gradient and is much lighter on phones.
+            const w = Math.round(canvas.clientWidth / 2);
+            const h = Math.round(canvas.clientHeight / 2);
+            if (canvas.width !== w || canvas.height !== h) {
+              canvas.width = w;
+              canvas.height = h;
+              gl.viewport(0, 0, w, h);
+            }
+            gl.uniform2f(size, w, h);
+            gl.uniform1f(clock, ms / 1000 + 8);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            if (!still) requestAnimationFrame(draw);
+          };
+          requestAnimationFrame(draw);
+        }
+      }
+    </script>
+  </body>
+</html>
