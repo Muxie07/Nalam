@@ -28,6 +28,8 @@ export type MonitoringCall = {
   status: string;
   outcome: string | null;
   urgent?: boolean;
+  /** 'declined' when the person said no to the note: nothing about their health is stored. */
+  consent_status?: string | null;
 };
 export type MonitoringFlag = { call_id: string; reason: string };
 export type MonitoringReport = { call_id: string; transcript: string | null };
@@ -41,7 +43,7 @@ export interface MonitoringRow {
   names: string;
   area: string;
   members: number | null;
-  fever: 'Yes' | 'No' | 'Not recorded';
+  fever: 'Yes' | 'No' | 'Not recorded' | 'Declined to share';
   symptoms: string;
   emergency: string;
   /** Danger sign, possible dengue (staff only), or nothing. */
@@ -129,7 +131,13 @@ export function buildMonitoringRows(
       names: report ? names(report) : '',
       area: report?.area ?? '',
       members: report?.household_size ?? (report?.members?.length || null),
-      fever: report ? (report.anyone_with_fever ? 'Yes' : 'No') : 'Not recorded',
+      fever: report
+        ? report.anyone_with_fever
+          ? 'Yes'
+          : 'No'
+        : call.consent_status === 'declined'
+          ? 'Declined to share'
+          : 'Not recorded',
       symptoms: report?.affected_people.map(describePerson).join('; ') ?? '',
       emergency:
         emergencyKind === 'danger'
