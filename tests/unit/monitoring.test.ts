@@ -95,6 +95,22 @@ describe('household monitoring rows', () => {
     expect(byId.fever.symptoms).toBe('Meena (wife): fever - 2 days');
     expect(byId.fever.transcript).toBe('உதவியாளர்: Hello?');
     expect(byId.none).toMatchObject({ fever: 'Not recorded', emergency: '', names: '' });
+    const declined = buildMonitoringRows(
+      [
+        {
+          id: 'd',
+          contact_name: 'A',
+          started_at: '2026-12-09T15:52:00Z',
+          status: 'completed',
+          outcome: 'completed',
+          consent_status: 'declined',
+        },
+      ],
+      [],
+      [],
+      [],
+    );
+    expect(declined[0]).toMatchObject({ fever: 'Declined to share', transcript: '' });
   });
 
   it('colours fever green, orange, or red with an emergency; emergencies are red', () => {
