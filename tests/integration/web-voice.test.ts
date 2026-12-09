@@ -392,6 +392,23 @@ describe('ending and cleanup', () => {
     await waitUntil(() => session().consentStatus === 'given');
   });
 
+  it('saves the day count from the caller when the report named nobody', async () => {
+    const { agent, session } = await readySession();
+    agent.send({ type: 'ConversationText', role: 'user', content: 'சரி' });
+    agent.callFunction('c', 'log_symptoms', { consent_given: true, consent_only: true });
+    await waitUntil(() => session().consentStatus === 'given');
+    agent.send({ type: 'ConversationText', role: 'user', content: 'என் பாட்டிக்கு fever இருக்கு' });
+    agent.callFunction('r', 'log_symptoms', { consent_given: true, anyone_with_fever: true });
+    await waitUntil(() => Boolean(agent.functionResult('r')));
+    agent.send({
+      type: 'ConversationText',
+      role: 'assistant',
+      content: 'எத்தனை நாளா fever இருக்கு?',
+    });
+    agent.send({ type: 'ConversationText', role: 'user', content: 'நாலு நாளா இருக்கு' });
+    await waitUntil(() => session().symptomReport?.affected_people[0]?.fever_days === 4);
+  });
+
   it('drops a fever day count the caller never said', async () => {
     const { agent, session } = await readySession();
     agent.send({ type: 'ConversationText', role: 'user', content: 'சரி' });

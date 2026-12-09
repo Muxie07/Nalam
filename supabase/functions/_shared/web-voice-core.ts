@@ -741,8 +741,10 @@ export function handleWebVoiceSocket(
     const missing = people.findIndex(
       (person) => person.symptoms.includes('fever') && !person.fever_days,
     );
-    if (lastReport && missing < 0) return;
-    const affected_people = lastReport
+    // Everyone already has a count: nothing to add. A report that says "fever" but names nobody
+    // (seen in the eval, 2026-12-09) gets one person with the count, instead of losing it.
+    if (people.length && missing < 0) return;
+    const affected_people = people.length
       ? people.map((person, index) =>
           index === missing ? { ...person, fever_days: days } : person,
         )
