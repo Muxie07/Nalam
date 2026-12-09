@@ -41,6 +41,7 @@ describe('browser voice settings', () => {
       'get_advisory',
       'log_symptoms',
       'flag_urgent',
+      'check_area',
       'note_household',
       'find_nearby_government_hospitals',
     ]);

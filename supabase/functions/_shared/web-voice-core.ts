@@ -16,6 +16,7 @@ import {
   type SymptomPayload,
   type SymptomReportRecord,
 } from './health-tools.ts';
+import { type AreaMatch, matchArea } from './area-match.ts';
 import { type FinderDependencies, findNearbyGovernmentHospitals } from './hospital-finder.ts';
 import { logGate } from './logger.ts';
 import {
@@ -212,6 +213,18 @@ function isMissing(value: unknown): boolean {
   );
 }
 
+/** What the agent should say after check_area, in one line. */
+export function areaAdvice(match: AreaMatch): string {
+  if (match.status === 'found') return `Use "${match.area}" from now on.`;
+  if (match.status === 'corrected' && !match.confirm)
+    return `They meant ${match.area} (${match.area_ta ?? match.area}), next to ${match.near}. Use "${match.area}" from now on; do not mention the mishearing.`;
+  if (match.status === 'corrected')
+    return `Most likely ${match.area}. Ask once, short: "${match.area_ta ?? match.area}-ஆ?" If yes, use it. If no, ask for a nearby landmark and call check_area again with it as nearby.`;
+  if (match.status === 'choose')
+    return `Could be ${match.options?.join(' or ')}. Ask which one, short.`;
+  return 'Not in the Chennai area list. Keep what they said; ask once for a nearby landmark or main road, then go on.';
+}
+
 export function withHousehold(
   args: Record<string, unknown>,
   household: Record<string, unknown>,
@@ -328,6 +341,11 @@ export function handleWebVoiceSocket(
   let otherTurns = 0;
   /** The conversation so far; stored (in Tamil) once it has ended. */
   const conversation: ConversationLine[] = [];
+  const everythingCallerSaid = () =>
+    conversation
+      .filter((turn) => turn.role === 'user')
+      .map((turn) => turn.text)
+      .join(' ');
   /** Set when the caller agreed to the note during this call; nothing is stored without it. */
   let noteAgreed = false;
   /** Area, pincode, household size and members, kept for every later symptom report. */
@@ -533,9 +551,27 @@ export function handleWebVoiceSocket(
         toBrowser({ type: 'facilities', origin: result.origin, results: result.results });
       return result;
     }
+    if (name === 'check_area') {
+      // Stores nothing: a lookup in the public Chennai place list. Everything the caller said so
+      // far counts as a "nearby" hint, so "near Nungambakkam" settles a misheard Choolaimedu.
+      const match = matchArea(
+        String(args.heard ?? ''),
+        `${args.nearby ?? ''} ${everythingCallerSaid()}`,
+      );
+      log('info', 'web_voice.area', match.status === 'not_found' ? 'failed' : 'passed', {
+        reason: match.status,
+      });
+      return { ...match, next: areaAdvice(match) };
+    }
     if (name === 'note_household') {
       if (call.consentStatus !== 'given')
         throw new Error('Household details need a yes to the note question first.');
+      // The saved area is the real place name when it is certain; otherwise what was said.
+      if (typeof args.area === 'string' && args.area.trim()) {
+        const match = matchArea(args.area, everythingCallerSaid());
+        if (match.status === 'found' || (match.status === 'corrected' && !match.confirm))
+          args = { ...args, area: match.area };
+      }
       for (const field of HOUSEHOLD_FIELDS)
         if (!isMissing(args[field])) household = { ...household, [field]: args[field] };
       return { noted: true };

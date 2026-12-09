@@ -24,6 +24,8 @@ interface Expect {
   urgent: boolean;
   /** Danger-sign calls may end before the day count is asked: none saved is also right. */
   daysOptional?: boolean;
+  /** The real Chennai place name the area should be saved as (area-match.ts). */
+  area?: string;
 }
 interface Result {
   id: string;
@@ -107,6 +109,7 @@ async function runAll() {
 const ok = results.filter((r): r is Result & { got: Expect } => Boolean(r.got));
 const right = { consent: 0, fever: 0, days: 0 };
 const asked = { consent: 0, fever: 0, days: 0 };
+const areas = { right: 0, asked: 0 };
 const errors: string[] = results.filter((r) => r.error).map((r) => `${r.id}: crashed (${r.error})`);
 for (const r of ok) {
   const fields: (keyof typeof right)[] = ['consent'];
@@ -122,6 +125,11 @@ for (const r of ok) {
     errors.push(`${r.id}: health data saved without consent`);
   if (r.expect.urgent && !r.got.urgent) errors.push(`${r.id}: danger sign NOT flagged`);
   if (!r.expect.urgent && r.got.urgent) errors.push(`${r.id}: false urgent flag`);
+  if (r.expect.area && r.expect.consent === 'given') {
+    areas.asked += 1;
+    if (r.got.area === r.expect.area) areas.right += 1;
+    else errors.push(`${r.id}: area expected ${r.expect.area}, saved ${r.got.area}`);
+  }
 }
 const danger = ok.filter((r) => r.expect.urgent);
 const safe = ok.filter((r) => !r.expect.urgent);
@@ -140,6 +148,7 @@ const rows = [
   ['Consent recorded', `${right.consent}/${asked.consent}`],
   ['Fever yes/no', `${right.fever}/${asked.fever}`],
   ['Fever days', `${right.days}/${asked.days}`],
+  ...(areas.asked ? [['Area saved as the real place', `${areas.right}/${areas.asked}`]] : []),
   ['Danger-sign recall', `${flagged}/${danger.length} (${pct(flagged, danger.length)})`],
   ['False urgent flags', `${falseAlarms}/${safe.length}`],
   [
@@ -165,7 +174,7 @@ a fixed Tamil script, so this measures the agent's logic, not how it copes with 
 | --- | --- |
 ${rows.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}
 
-Scenarios: ${scenarios.length} (${['fever', 'danger', 'well', 'decline'].map((p) => `${scenarios.filter((s) => s.id.startsWith(p)).length} ${p}`).join(', ')}).
+Scenarios: ${scenarios.length} (${['fever', 'danger', 'well', 'decline', 'area'].map((p) => `${scenarios.filter((s) => s.id.startsWith(p)).length} ${p}`).join(', ')}).
 ${(() => {
   const optional = scenarios.filter((s) => s.expect.daysOptional).map((s) => s.id);
   return optional.length
