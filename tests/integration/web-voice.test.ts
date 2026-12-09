@@ -238,6 +238,30 @@ describe('consent and health tools', () => {
     expect(session().consentStatus).toBe('given');
   });
 
+  it('replays the 2026-12-09 call: a misheard Choolaimedu near Nungambakkam is saved correctly', async () => {
+    const { agent, session } = await readySession();
+    agent.send({ type: 'ConversationText', role: 'user', content: 'துளைமேடு' });
+    agent.callFunction('a', 'check_area', { heard: 'துளைமேடு' });
+    await waitUntil(() => Boolean(agent.functionResult('a')));
+    // Stores nothing, so it works before the note question; with no hint yet it asks once.
+    expect(agent.functionResult('a')).toMatchObject({ area: 'Choolaimedu', confirm: true });
+    agent.send({ type: 'ConversationText', role: 'user', content: 'நியர்பை நுங்கம்பாக்கம்' });
+    agent.callFunction('b', 'check_area', { heard: 'துளைமேடு' });
+    await waitUntil(() => Boolean(agent.functionResult('b')));
+    expect(agent.functionResult('b')).toMatchObject({
+      area: 'Choolaimedu',
+      near: 'Nungambakkam',
+      confirm: false,
+    });
+    agent.send({ type: 'ConversationText', role: 'user', content: 'நோட் பண்ணிக்கோங்க.' });
+    agent.callFunction('c', 'log_symptoms', { consent_given: true, consent_only: true });
+    // The model passes the name as it first wrote it; the real place is saved.
+    agent.callFunction('h', 'note_household', { area: 'Tholai Medu' });
+    agent.callFunction('r', 'log_symptoms', { consent_given: true, anyone_with_fever: false });
+    await waitUntil(() => Boolean(agent.functionResult('r')));
+    expect(session().symptomReport).toMatchObject({ area: 'Choolaimedu' });
+  });
+
   it('keeps the noted household for every later report, and refuses it before consent', async () => {
     const { agent, session } = await readySession();
     agent.callFunction('early', 'note_household', { area: 'Anna Nagar' });

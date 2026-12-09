@@ -1,0 +1,2 @@
+{"id":"area01","expect":{"consent":"given","fever":false,"days":null,"urgent":false,"area":"Choolaimedu"},"got":{"consent":"given","fever":false,"days":null,"urgent":false,"area":"Choolaimedu","outcome":"completed"},"replyMs":[1204,1500,1947,2097,2137]}
+{"id":"area02","expect":{"consent":"given","fever":false,"days":null,"urgent":false,"area":"Velachery"},"got":{"consent":"given","fever":false,"days":null,"urgent":false,"area":"Velachery","outcome":"completed"},"replyMs":[1338,1479,1877,2028,2115]}

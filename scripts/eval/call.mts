@@ -415,6 +415,7 @@ console.log(
         fever: report ? report.anyone_with_fever : null,
         days: report?.affected_people?.find((p: any) => p.fever_days != null)?.fever_days ?? null,
         urgent: Boolean(calls[0].urgent || urgent_flags.length),
+        area: report?.area ?? null,
         outcome: calls[0].outcome,
       },
       replyMs: delays,

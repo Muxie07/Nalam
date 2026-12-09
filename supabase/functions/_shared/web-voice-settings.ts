@@ -186,6 +186,27 @@ export const NOTE_HOUSEHOLD_FUNCTION = {
   },
 };
 
+/** Matches the area the caller said to a real Chennai place (area-match.ts). Stores nothing. */
+export const CHECK_AREA_FUNCTION = {
+  name: 'check_area',
+  description:
+    'As soon as the caller says their area, check it against the list of Chennai areas. Speech is often misheard by one sound; this returns the real place they most likely meant. Stores nothing, so it is allowed before the note question.',
+  parameters: {
+    type: 'object',
+    properties: {
+      heard: {
+        type: 'string',
+        description: 'The area exactly as you heard it, in Tamil letters if they spoke Tamil.',
+      },
+      nearby: {
+        type: 'string',
+        description: 'Any nearby area or landmark the caller mentioned, as heard. Empty if none.',
+      },
+    },
+    required: ['heard'],
+  },
+};
+
 /** The browser demo replaces find_facility (no contact area, so it never found anything). */
 const BROWSER_REPLACED = new Set(['find_facility']);
 
@@ -211,6 +232,7 @@ export function buildAgentFunctions(channel?: CallContext['channel']) {
         parameters: toJsonSchema(parameters) as Schema,
       }),
     ),
+    CHECK_AREA_FUNCTION,
     NOTE_HOUSEHOLD_FUNCTION,
     finderFunction(channel),
   ];
