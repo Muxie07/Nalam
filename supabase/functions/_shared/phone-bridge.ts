@@ -380,26 +380,6 @@ export function handlePhoneStream(
       if (pendingMarks.delete(message.mark.name)) command({ type: 'playback_done' });
     } else if (message.event === 'stop') {
       gate('info', 'twilio.stop', 'event');
-      if (noiseGate?.framesIn)
-        // How much of the line was passed as the caller's voice; no audio or words are logged.
-        log('info', {
-          session_id: sessionId,
-          gate: 'phone.noise_gate',
-          status: 'event',
-          passed_percent: Math.round((100 * noiseGate.framesPassed) / noiseGate.framesIn),
-          background_rms: Math.round(noiseGate.backgroundLevel()),
-        });
-      if (replyMs.length) {
-        const sorted = [...replyMs].sort((a, b) => a - b);
-        log('info', {
-          session_id: sessionId,
-          gate: 'phone.reply_latency',
-          status: 'event',
-          turns: sorted.length,
-          median_ms: sorted[Math.floor(sorted.length / 2)],
-          max_ms: sorted[sorted.length - 1],
-        });
-      }
       hungUp = true;
       if (running) command({ type: 'end' });
       else finishDone();
@@ -413,6 +393,29 @@ export function handlePhoneStream(
   };
   twilio.addEventListener('close', disconnected);
   twilio.addEventListener('error', disconnected);
+
+  // Call statistics, once, however the call ended (Twilio "stop", a hang-up, or the agent ending
+  // it; the first real call ended by the agent and logged none). No audio or words are logged.
+  void done.then(() => {
+    if (noiseGate?.framesIn)
+      log('info', {
+        session_id: sessionId,
+        gate: 'phone.noise_gate',
+        status: 'event',
+        passed_percent: Math.round((100 * noiseGate.framesPassed) / noiseGate.framesIn),
+        background_rms: Math.round(noiseGate.backgroundLevel()),
+      });
+    if (!replyMs.length) return;
+    const sorted = [...replyMs].sort((a, b) => a - b);
+    log('info', {
+      session_id: sessionId,
+      gate: 'phone.reply_latency',
+      status: 'event',
+      turns: sorted.length,
+      median_ms: sorted[Math.floor(sorted.length / 2)],
+      max_ms: sorted[sorted.length - 1],
+    });
+  });
 
   return { done };
 }
