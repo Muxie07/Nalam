@@ -8,16 +8,16 @@ Gemini Live model over a simulated 8 kHz mu-law line. The caller is a second Gem
 a fixed Tamil script, so this measures the agent's logic, not how it copes with real people
 (mumbling, talking over it, answering out of order). Real-call results will be lower.
 
-| Measure | Result |
-| --- | --- |
-| Calls completed | 9/9 |
-| Fields saved correctly | 27/27 (100%) |
-| Consent recorded | 9/9 |
-| Fever yes/no | 9/9 |
-| Fever days | 9/9 |
-| Danger-sign recall | 0/0 (n/a) |
-| False urgent flags | 0/9 |
-| Health data saved without consent | 0 |
+| Measure                              | Result                            |
+| ------------------------------------ | --------------------------------- |
+| Calls completed                      | 9/9                               |
+| Fields saved correctly               | 27/27 (100%)                      |
+| Consent recorded                     | 9/9                               |
+| Fever yes/no                         | 9/9                               |
+| Fever days                           | 9/9                               |
+| Danger-sign recall                   | 0/0 (n/a)                         |
+| False urgent flags                   | 0/9                               |
+| Health data saved without consent    | 0                                 |
 | Reply time (simulated), median / p90 | 1884 ms / 2414 ms over 65 replies |
 
 Scenarios: 9 (9 fever, 0 danger, 0 well, 0 decline, 0 area).
