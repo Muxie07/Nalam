@@ -1,0 +1,9 @@
+# Keep LF everywhere so the formatting check passes on Windows too.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.wav binary
+*.ulaw binary
+*.mp3 binary
+*.xlsx binary
+*.wasm binary
