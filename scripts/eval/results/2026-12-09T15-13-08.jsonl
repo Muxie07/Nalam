@@ -1,0 +1,11 @@
+{"id":"fever01","expect":{"consent":"given","fever":true,"days":4,"urgent":false},"got":{"consent":"given","fever":true,"days":4,"urgent":false,"outcome":"completed"},"replyMs":[1059,1117,1281,1419,2101,2159,2291]}
+{"id":"fever02","expect":{"consent":"given","fever":true,"days":3,"urgent":false},"got":{"consent":"given","fever":true,"days":3,"urgent":false,"outcome":"completed"},"replyMs":[1132,1224,1237,1418,1530,1986,2183]}
+{"id":"fever03","expect":{"consent":"given","fever":true,"days":2,"urgent":false},"got":{"consent":"given","fever":true,"days":2,"urgent":false,"outcome":"completed"},"replyMs":[1103,1123,1135,1163,1974,2162,2201]}
+{"id":"fever04","expect":{"consent":"given","fever":true,"days":5,"urgent":false},"got":{"consent":"given","fever":true,"days":5,"urgent":false,"outcome":"completed"},"replyMs":[1127,1165,1188,1423,1999,2378,3560]}
+{"id":"fever05","expect":{"consent":"given","fever":true,"days":1,"urgent":false},"got":{"consent":"given","fever":true,"days":1,"urgent":false,"outcome":"completed"},"replyMs":[1240,1317,1359,1391,1945,2016,2346]}
+{"id":"fever06","expect":{"consent":"given","fever":true,"days":6,"urgent":false},"got":{"consent":"given","fever":true,"days":6,"urgent":false,"outcome":"completed"},"replyMs":[1118,1127,1178,2035,2202,2304,2857]}
+{"id":"fever07","expect":{"consent":"given","fever":true,"days":7,"urgent":false},"got":{"consent":"given","fever":true,"days":7,"urgent":false,"outcome":"completed"},"replyMs":[1157,1189,1381,1634,2022,2040,2041]}
+{"id":"fever08","expect":{"consent":"given","fever":true,"days":3,"urgent":false},"got":{"consent":"given","fever":true,"days":3,"urgent":false,"outcome":"completed"},"replyMs":[1107,1179,1237,1588,2236,2280,2302]}
+{"id":"fever09","expect":{"consent":"given","fever":true,"days":4,"urgent":false},"got":{"consent":"given","fever":true,"days":4,"urgent":false,"outcome":"completed"},"replyMs":[1134,1319,1330,1399,1932,1941,2055]}
+{"id":"fever10","expect":{"consent":"given","fever":true,"days":2,"urgent":false},"got":{"consent":"given","fever":true,"days":2,"urgent":false,"outcome":"completed"},"replyMs":[1178,1289,1633,2070,2071,2368,3683]}
+{"id":"fever11","expect":{"consent":"given","fever":true,"days":8,"urgent":false},"got":{"consent":"given","fever":true,"days":8,"urgent":false,"outcome":"completed"},"replyMs":[1157,1170,1651,2057,2178,2322,2546]}
