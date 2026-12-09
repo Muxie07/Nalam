@@ -610,9 +610,15 @@ export default function App() {
           ? [...pending, ...remaining.map((contact) => contact.id)]
           : targets.map((contact) => contact.id),
       );
+      // The banner counts calls started by this click; also show everything on the line now,
+      // so a second campaign during a call does not read as "only one call is live".
+      const { count: onLine } = await supabase
+        .from('calls')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'active');
       setNotice(
         response.ok
-          ? `${result.started ?? 0} live call(s) started.${remainingNote}${pending.length ? ` ${pending.length} contact(s) remain selected; retry after active calls finish.` : ''}${failed ? ` ${failed} call(s) failed.${failureDetails.length ? ` Diagnostic: ${failureDetails.join(', ')}.` : ' Review the call log before retrying.'}` : ''}`
+          ? `${result.started ?? 0} call(s) started by this campaign.${onLine ? ` ${onLine} call(s) on the line now.` : ''}${remainingNote}${pending.length ? ` ${pending.length} contact(s) remain selected; retry after active calls finish.` : ''}${failed ? ` ${failed} call(s) failed.${failureDetails.length ? ` Diagnostic: ${failureDetails.join(', ')}.` : ' Review the call log before retrying.'}` : ''}`
           : `Campaign could not start: ${result.error ?? response.statusText}`,
       );
       await refresh();
