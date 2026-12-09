@@ -137,6 +137,7 @@ async function phoneCall(options: Options = {}) {
   const twilio = fakeSocket();
   const gemini = fakeSocket();
   const hangups: string[] = [];
+  const logs: Array<Record<string, unknown>> = [];
   const translated: string[][] = [];
   let connected = 0;
   const translator: TranscriptTranslator = {
@@ -190,7 +191,7 @@ async function phoneCall(options: Options = {}) {
     },
     hangup: async (sid) => void hangups.push(sid),
     limits: { endQuietMs: 40, ...options.limits },
-    log: () => undefined,
+    log: (_level, fields) => void logs.push(fields),
   });
 
   const fromTwilio = (message: Record<string, unknown>) =>
@@ -256,6 +257,7 @@ async function phoneCall(options: Options = {}) {
     gemini,
     handle,
     hangups,
+    logs,
     translated,
     connected: () => connected,
     fromTwilio,
@@ -460,6 +462,20 @@ describe('simulated phone call', () => {
     expect(phone.tables.symptom_reports).toHaveLength(0);
     expect(phone.translated).toEqual([]);
     expect(phone.hangups).toEqual([SID]);
+  });
+
+  it('logs call statistics when the agent ends the call, not only on a Twilio stop', async () => {
+    const phone = await phoneCall();
+    await phone.ready();
+    const silence = Buffer.alloc(160, 0xff).toString('base64');
+    for (let i = 0; i < 5; i += 1)
+      phone.fromTwilio({ event: 'media', media: { payload: silence } });
+    await phone.tool('end_call', { outcome: 'completed' });
+    await pause(60);
+    phone.playMarks();
+    await phone.handle.done;
+    await pause(5);
+    expect(phone.logs.map((l) => l.gate)).toContain('phone.noise_gate');
   });
 
   it('finishes cleanly when the caller hangs up, claiming no outcome', async () => {
