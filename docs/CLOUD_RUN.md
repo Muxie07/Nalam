@@ -6,11 +6,12 @@ minutes. Checked live: a plain request gets `426`, a WebSocket opens in ~340 ms,
 bad signature is refused with code 1008. A real phone call through it has not been made yet. The
 Supabase function stays deployed as the fallback.
 
-**RNNoise: built and tested, not switched on.** The live service runs without
-`NOISE_SUPPRESSION=rnnoise`. The code loads and runs in the container (unit tests pass, and it
-removes most of a steady hiss), but the A/B evaluation in street noise (`NOISE=0.5
-NOISE_KIND=street`, with and without `DENOISE=rnnoise`) has not finished, so it is not yet known
-whether it helps Gemini understand callers. Turn it on only if that comparison shows a gain.
+**RNNoise: on since 2026-12-09** (`NOISE_SUPPRESSION=rnnoise`, `--concurrency 4`). In the
+street-noise evaluation (11 fever calls, steady traffic-like noise at half the caller's loudness)
+it raised correctly saved fields from 21/33 to 33/33 and cut the slowest replies (p90) from 8.4 s
+to 2.3 s. In quiet calls it changed nothing measurable (75/76 with it; the one miss was a code bug
+in the day-count fallback, since fixed). See `docs/EVAL_RESULTS-fever-street0.5*.md` and
+`docs/EVAL_RESULTS-rnnoise.md`.
 
 ## Why move it
 
