@@ -262,6 +262,22 @@ describe('consent and health tools', () => {
     expect(session().symptomReport).toMatchObject({ area: 'Choolaimedu' });
   });
 
+  it('keeps a day count the caller gave before being asked (eval danger03)', async () => {
+    const { agent, session } = await readySession();
+    agent.send({ type: 'ConversationText', role: 'user', content: 'சரி' });
+    agent.callFunction('c', 'log_symptoms', { consent_given: true, consent_only: true });
+    agent.send({ type: 'ConversationText', role: 'user', content: 'என் பொண்ணுக்கு fever இருக்கு' });
+    agent.send({ type: 'ConversationText', role: 'user', content: 'ரெண்டு நாளா இருக்கு' });
+    agent.callFunction('r', 'log_symptoms', {
+      consent_given: true,
+      anyone_with_fever: true,
+      red_flag: true,
+      affected_people: [{ symptoms: ['fever', 'fits'] }],
+    });
+    await waitUntil(() => Boolean(agent.functionResult('r')));
+    expect(session().symptomReport?.affected_people[0]?.fever_days).toBe(2);
+  });
+
   it('drops a household size the caller never said, keeps one they did', async () => {
     const { agent, session } = await readySession();
     agent.send({ type: 'ConversationText', role: 'user', content: 'சரி' });

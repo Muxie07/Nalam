@@ -536,6 +536,14 @@ export function handleWebVoiceSocket(
     // A browser session has no contact area, so this reports found=false.
     if (name === 'find_facility') return await findFacilityTool(health, call, {});
     if (name === 'find_nearby_government_hospitals') {
+      // After a danger sign no hospital is named: a wrong or far one can cost a life, and 108
+      // knows where to take the patient (user decision, 2026-12-10).
+      if (urgentShown)
+        return {
+          status: 'emergency_no_search',
+          message:
+            'Danger sign: do not name any hospital. Say only: go to the nearest hospital you know right now, or call one-zero-eight; they will take the patient to the right hospital.',
+        };
       if (!dependencies.hospitals)
         return { status: 'unavailable', message: 'Facility search is not configured.' };
       let gps: GpsReply = null;
@@ -634,6 +642,7 @@ export function handleWebVoiceSocket(
               ? { ...person, fever_days: undefined }
               : person,
         );
+      args.affected_people = withSpokenDays(args.affected_people);
       if (
         call.consentStatus === 'unknown' &&
         args.consent_given === true &&
@@ -790,6 +799,29 @@ export function handleWebVoiceSocket(
    * (11 of 20 day counts saved). When the caller answers that question with a clear count and the
    * report has none yet, the count is saved from their own words.
    */
+  /**
+   * A day count the caller gave before being asked ("ரெண்டு நாளா இருக்கு") was lost when the
+   * report left it out (eval danger03, 2026-12-10). It is filled in only when it cannot land on
+   * the wrong person: one person with fever, no count, and exactly one count in the caller's words.
+   */
+  const withSpokenDays = (people: unknown) => {
+    if (!Array.isArray(people)) return people;
+    const fever = people.filter(
+      (person: { symptoms?: unknown; fever_days?: unknown } | null) =>
+        Array.isArray(person?.symptoms) && person.symptoms.includes('fever'),
+    );
+    if (fever.length !== 1 || fever[0].fever_days) return people;
+    const counts = new Set(
+      conversation
+        .filter((turn) => turn.role === 'user')
+        .map((turn) => parseFeverDays(turn.text))
+        .filter((days): days is number => typeof days === 'number' && days > 0),
+    );
+    if (counts.size !== 1) return people;
+    const [days] = counts;
+    return people.map((person) => (person === fever[0] ? { ...person, fever_days: days } : person));
+  };
+
   const saveFeverDays = async (callerWords: string) => {
     if (!askedDays) return;
     askedDays = false;
