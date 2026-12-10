@@ -323,7 +323,7 @@ export default function HospitalDirectoryPage(props: {
         <p>
           {t(
             ta,
-            'Government facilities from official sources. NALAM recommends only verified, public facilities with a location. This list is not exhaustive.',
+            `The ${rows.length} government health facilities in Chennai that Nalam can suggest, from official sources. When a caller asks where to go, Nalam finds the nearest suitable one from their area and tells them its name, location and distance. The numbers below count facilities of each kind across Chennai, not in one area. Only verified, public facilities with a location are recommended. This list is not exhaustive.`,
             'அதிகாரப்பூர்வ ஆதாரங்களிலிருந்து அரசு நிலையங்கள். இது முழுமையான பட்டியல் அல்ல.',
           )}
           {mockMode && ` ${t(ta, '(Demo data; edits are not saved.)', '(டெமோ தரவு)')}`}

@@ -42,7 +42,7 @@ supabase functions deploy call-status --no-verify-jwt
 supabase functions deploy recording-callback --no-verify-jwt
 supabase functions deploy process-call
 supabase functions deploy download-recording
-supabase functions deploy compute-clusters
+supabase functions deploy compute-clusters --no-verify-jwt
 supabase functions deploy purge-old-recordings
 ```
 
@@ -50,7 +50,14 @@ Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functio
 
 Advisory and facility writes require the authenticated user's trusted Supabase `app_metadata.role` claim to equal `admin`; set this claim only through a server-side administrative workflow. User-editable metadata is not an authorization source. Other authenticated operators can read current records but cannot change them.
 
-Schedule `compute-clusters` hourly and `purge-old-recordings` daily using a scheduler that POSTs to each function with `Authorization: Bearer SUPABASE_SERVICE_ROLE_KEY` and `apikey: SUPABASE_SERVICE_ROLE_KEY`. Keep scheduler secrets outside source control. Confirm the deployed functions are actually receiving scheduled requests.
+`compute-clusters` runs hourly from the database itself (pg_cron + pg_net, migrations `202612100013` and `202612100014`). Deploy it with `--no-verify-jwt` (as in `supabase/config.toml`; the function checks the key itself), then store two values in Supabase Vault once, in the SQL editor, using the project's **secret** API key (`sb_secret_...`, from `supabase projects api-keys --reveal`):
+
+```sql
+select vault.create_secret('https://<project-ref>.supabase.co', 'project_url');
+select vault.create_secret('<sb_secret_ key>', 'service_role_key');
+```
+
+Check it with `select public.run_compute_clusters();` and, a few seconds later, `select status_code, content from net._http_response order by id desc limit 1;` (expect 200). `purge-old-recordings` is not scheduled because phone calls are not recorded; schedule it the same way if recording is ever turned on.
 
 ## Ten-step real-phone smoke checklist
 
