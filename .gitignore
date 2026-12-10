@@ -28,3 +28,6 @@ scripts/eval/logs/
 
 # Local Claude Code settings
 .claude/
+
+# Vercel project link (local only)
+.vercel/
