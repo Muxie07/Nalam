@@ -524,6 +524,12 @@ export type FinderResult =
       message: string;
     };
 
+/** Farther than this from every listed facility means the place is outside the list's area. */
+const COVERAGE_KM = 4;
+/** Neighbouring corporations and districts named in a place label: not covered by the list. */
+const OTHER_CORPORATIONS =
+  /\b(Avadi|Tambaram|Pallavaram|Poonamallee|Tiruvallur|Thiruvallur District|Kanchipuram|Chengalpattu)\b/i;
+
 export interface FinderDependencies {
   directory: FacilityDirectory;
   geocoder: Geocoder;
@@ -641,8 +647,22 @@ export async function findNearbyGovernmentHospitals(
     origin = found.place;
   }
 
+  // The list covers Greater Chennai Corporation only. Inside it a listed facility is always within
+  // about 3.5 km (140 UPHCs); a place farther than COVERAGE_KM from all of them, or named as a
+  // neighbouring corporation, is outside. There, naming the nearest listed one would send a
+  // family past their own government hospital (Avadi → Anna Nagar GH, 12 km, test call 2026-12-10).
+  const everything = await dependencies.directory.recommendable();
+  const closestAny = Math.min(
+    ...everything.map((facility) => distanceKm(origin.lat, origin.lng, facility.lat, facility.lng)),
+  );
+  if (closestAny > COVERAGE_KM || OTHER_CORPORATIONS.test(origin.label))
+    return {
+      status: 'outside_area',
+      message: `${origin.label} is outside Greater Chennai Corporation, the only area this list covers, so do not name any facility from it. Say plainly that this place is not in your list, and tell them to go to the nearest government hospital in their own area (people nearby will know it). For a danger sign, also: call one-zero-eight now. Otherwise one-zero-four can tell them where to go.`,
+    };
+
   const allowed = CATEGORY_FILTERS[category];
-  const ranked = (await dependencies.directory.recommendable())
+  const ranked = everything
     .filter((facility) => allowed(facility.category))
     .map((facility) => ({
       facility,
@@ -691,9 +711,6 @@ export async function findNearbyGovernmentHospitals(
     inRadius.length
       ? null
       : `None within ${radiusKm} km; these are the nearest found. Still name the nearest one and where it is.`,
-    chosen[0].km > 5
-      ? 'The caller seems to be outside Greater Chennai Corporation, which is the only area this directory covers. FIRST say nearest_summary (the nearest one in the list, where it is and how far). THEN add one short line that there may be a nearer government hospital in their own area that is not in this list, and they can ask locally or call one-zero-four. Never skip naming the nearest one.'
-      : null,
     chosen.some((c) => c.facility.coordinate_accuracy !== 'official')
       ? 'Distances to facilities marked location_approximate are approximate (their position is known only to the neighbourhood).'
       : null,

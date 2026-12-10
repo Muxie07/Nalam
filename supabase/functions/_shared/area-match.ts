@@ -142,11 +142,15 @@ function kilometres(a: AreaRow, b: AreaRow): number {
 /** Every run of one to three words, so "Choolaimedu pakkathula" still finds Choolaimedu. */
 function phrases(text: string): string[] {
   const words = text.split(/[\s,.;:/-]+/).filter(Boolean);
+  // Spoken Tamil adds "-ல" ("in") to a place: "எஸ்டேட்ல", "Estate-la". Both forms are tried.
+  const bare = words.map((word) => word.replace(LOCATIVE, ''));
   const out = [words.join(' ')];
-  for (let size = 1; size <= 3; size += 1)
-    for (let i = 0; i + size <= words.length; i += 1) out.push(words.slice(i, i + size).join(' '));
-  return out;
+  for (const list of [words, bare])
+    for (let size = 1; size <= 3; size += 1)
+      for (let i = 0; i + size <= list.length; i += 1) out.push(list.slice(i, i + size).join(' '));
+  return [...new Set(out)];
 }
+const LOCATIVE = /(ல்ல|லே|ல)$|(?<=[a-z])(lla|la|le)$/i;
 
 type Keyed = { row: AreaRow; keys: string[] };
 let keyed: Keyed[] | undefined;
@@ -199,6 +203,8 @@ export type AreaMatch = {
 
 const MIN_SIMILARITY = 0.75;
 const NEAR_KM = 3;
+/** How far a second place named with the area may be to count as its bigger area. */
+const CONTEXT_KM = 6;
 
 /**
  * The Chennai area that best matches what was heard. `nearby` is anything else the caller said
@@ -220,10 +226,20 @@ export function matchArea(
       return { row: entry.row, sound, near, total: sound + (near ? 0.15 : 0) };
     })
     .filter((item) => item.sound >= MIN_SIMILARITY)
-    .sort((a, b) => b.total - a.total);
+    // On a tie the longer, more specific name wins ("JB Estate" over "Avadi").
+    .sort((a, b) => b.total - a.total || b.row[0].length - a.row[0].length);
   const best = ranked[0];
   if (!best) return { status: 'not_found', heard };
-  const named = { heard, area: best.row[0], ...(best.row[1] ? { area_ta: best.row[1] } : {}) };
+  // A bigger place said in the same breath ("ஆவடி JB Estate") is kept: many names repeat across
+  // the city, and it makes the hospital search land in the right place.
+  const context = exactAreasIn(heard, areas).find(
+    (row) => row !== best.row && kilometres(row, best.row) <= CONTEXT_KM,
+  );
+  const named = {
+    heard,
+    area: context ? `${best.row[0]}, ${context[0]}` : best.row[0],
+    ...(best.row[1] ? { area_ta: best.row[1] } : {}),
+  };
   if (best.sound === 1) return { status: 'found', ...named };
   const rivals = ranked.filter((item) => item !== best && best.total - item.total < 0.05);
   if (rivals.length && !best.near)
