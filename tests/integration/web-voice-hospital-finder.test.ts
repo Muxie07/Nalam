@@ -115,6 +115,28 @@ describe('relay: find_nearby_government_hospitals', () => {
     });
   });
 
+  it('names no hospital after a danger sign, even when asked (user decision 2026-12-10)', async () => {
+    const { agent, callTool, answer } = await startSession();
+    agent.emit({
+      type: 'FunctionCallRequest',
+      functions: [
+        {
+          id: 'u1',
+          name: 'flag_urgent',
+          arguments: JSON.stringify({ reason: 'breathing difficulty' }),
+          client_side: true,
+        },
+      ],
+    });
+    await until(() => Boolean(answer('u1')));
+    callTool('g5', { locality: 'Ayanavaram', category: 'hospital' });
+    await until(() => Boolean(answer('g5')));
+    const reply = String(answer('g5')!.content);
+    expect(JSON.parse(reply)).toMatchObject({ status: 'emergency_no_search' });
+    expect(reply).not.toContain('GH');
+    expect(reply).toContain('one-zero-eight');
+  });
+
   it('ends cleanly while a GPS request is still waiting', async () => {
     const { browser, callTool, session } = await startSession();
     callTool('g4', { use_gps: true });
