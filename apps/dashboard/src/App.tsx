@@ -1,10 +1,10 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   isWithinCallingHours,
   parseCallingWindow,
 } from '../../../supabase/functions/_shared/telephony';
-import { parseCsvRows, takeBatch, validateContactsCsv } from '../../../src/domain/data';
+import { takeBatch, validateContactsCsv } from '../../../src/domain/data';
 import { buildMonitoringRows, type MonitoringSymptom, sampleMonitoringRows } from './monitoring';
 import ReportsPage from './ReportsPage';
 import VoiceTestPage from './VoiceTestPage';
@@ -20,7 +20,6 @@ type Page =
   | 'reports'
   | 'urgent'
   | 'advisories'
-  | 'facilities'
   | 'hospitals'
   | 'surveillance'
   | 'settings'
@@ -64,18 +63,12 @@ type Advisory = {
   key_symptoms_ta?: string;
   prevention_ta?: string[];
 };
-type Facility = {
-  id: string;
-  name_en: string;
-  name_ta: string;
-  type: string;
-  address_ta: string;
-  district: string;
-  ward: string | null;
-  pincode: string | null;
-  phone: string | null;
-  is_24x7: boolean;
-  user_id?: string | null;
+type SavedSettings = {
+  cluster_rate_threshold: number;
+  cluster_min_reports: number;
+  recording_retention_days: number;
+  call_time_limit_seconds: number;
+  voice: string;
 };
 type UrgentFlag = {
   id: string;
@@ -122,7 +115,6 @@ const pages: Page[] = [
   'reports',
   'urgent',
   'advisories',
-  'facilities',
   'hospitals',
   'surveillance',
   'settings',
@@ -136,7 +128,6 @@ const labels: Record<Page, [string, string]> = {
   reports: ['Reports', 'அறிக்கைகள்'],
   urgent: ['Urgent queue', 'அவசர வரிசை'],
   advisories: ['Advisories', 'ஆலோசனைகள்'],
-  facilities: ['Facilities', 'மருத்துவ நிலையங்கள்'],
   hospitals: ['Hospital directory', 'மருத்துவமனை பட்டியல்'],
   surveillance: ['Surveillance', 'கண்காணிப்பு'],
   settings: ['Settings', 'அமைப்புகள்'],
@@ -150,7 +141,6 @@ const symbols: Record<Page, string> = {
   reports: '▦',
   urgent: '⚑',
   advisories: '＋',
-  facilities: '⌖',
   hospitals: '✚',
   surveillance: '◉',
   settings: '⚙',
@@ -199,7 +189,7 @@ export default function App() {
   const [symptoms, setSymptoms] = useState<Symptom[]>([]);
   const [reports, setReports] = useState<Report[]>([]);
   const [advisories, setAdvisories] = useState<Advisory[]>([]);
-  const [facilities, setFacilities] = useState<Facility[]>([]);
+  const [savedSettings, setSavedSettings] = useState<SavedSettings | null>(null);
   const [urgentFlags, setUrgentFlags] = useState<UrgentFlag[]>([]);
   const [clusters, setClusters] = useState<Cluster[]>([]);
   const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
@@ -249,13 +239,7 @@ export default function App() {
         .eq('is_sample', false)
         .order('issued_on', { ascending: false })
         .limit(200),
-      supabase
-        .from('facilities')
-        .select('*')
-        .or(`user_id.is.null,user_id.eq.${userId}`)
-        .eq('is_sample', false)
-        .order('district')
-        .limit(500),
+      supabase.from('settings').select('*').eq('user_id', userId).limit(1),
       supabase
         .from('urgent_flags')
         .select('*')
@@ -274,7 +258,7 @@ export default function App() {
     setSymptoms((results[2].data ?? []) as Symptom[]);
     setReports((results[3].data ?? []) as Report[]);
     setAdvisories((results[4].data ?? []) as Advisory[]);
-    setFacilities((results[5].data ?? []) as Facility[]);
+    setSavedSettings(((results[5].data ?? [])[0] as SavedSettings | undefined) ?? null);
     setUrgentFlags((results[6].data ?? []) as UrgentFlag[]);
     setClusters((results[7].data ?? []) as Cluster[]);
     const failed = results.find((result) => result.error);
@@ -478,7 +462,9 @@ export default function App() {
       await refresh();
     }
     setNewContact({ name: '', phone: '', district: '', consent: false });
-    setNotice('Contact added. Call permission is separate from recording and health-data consent.');
+    setNotice(
+      'Contact added. Permission to call is separate from consent to note health answers, which is asked on the call.',
+    );
   }
 
   async function updateContact(id: string, values: Record<string, string | boolean>) {
@@ -671,11 +657,11 @@ export default function App() {
         user_id: userId,
         cluster_rate_threshold: Number(form.get('rate')),
         cluster_min_reports: Number(form.get('minimum')),
-        recording_retention_days: Number(form.get('retention')),
         call_time_limit_seconds: Number(form.get('limit')),
         voice: String(form.get('voice')),
       });
       setNotice(error ? `Settings were not saved: ${error.message}` : 'Settings saved.');
+      if (!error) await refresh();
     }
   }
   async function addAdvisory(event: React.FormEvent<HTMLFormElement>) {
@@ -760,139 +746,6 @@ export default function App() {
       await refresh();
     }
     setNotice('Advisory deleted.');
-  }
-  async function addFacility(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const row = {
-      name_en: String(form.get('name_en')),
-      name_ta: String(form.get('name_ta')),
-      type: String(form.get('type')),
-      address_ta: String(form.get('address_ta')),
-      district: String(form.get('district')),
-      ward: String(form.get('ward')) || null,
-      pincode: String(form.get('pincode')) || null,
-      phone: String(form.get('phone')) || null,
-      is_24x7: form.get('is_24x7') === 'on',
-      user_id: userId,
-      created_by: userId,
-      is_sample: false,
-    };
-    if (mockMode) setFacilities((items) => [{ ...row, id: localId(), user_id: userId }, ...items]);
-    else if (supabase) {
-      const { error } = await supabase.from('facilities').insert(row);
-      setNotice(error ? `Could not add facility: ${error.message}` : 'Facility added.');
-      if (!error) await refresh();
-    }
-  }
-  async function updateFacility(id: string, values: Record<string, string | boolean>) {
-    const patch = {
-      name_en: String(values.name_en),
-      name_ta: String(values.name_ta),
-      type: String(values.type),
-      address_ta: String(values.address_ta),
-      district: String(values.district),
-      ward: String(values.ward) || null,
-      pincode: String(values.pincode) || null,
-      phone: String(values.phone) || null,
-      is_24x7: values.is_24x7 === true,
-    };
-    if (mockMode)
-      setFacilities((items) =>
-        items.map((item) => (item.id === id ? { ...item, ...patch } : item)),
-      );
-    else if (supabase && userId) {
-      const { error } = await supabase
-        .from('facilities')
-        .update(patch)
-        .eq('id', id)
-        .eq('user_id', userId);
-      if (error) {
-        setNotice(`Could not update facility: ${error.message}`);
-        return;
-      }
-      await refresh();
-    }
-    setNotice('Facility updated.');
-  }
-  async function deleteFacility(item: Facility) {
-    if (!window.confirm(`Delete facility ${item.name_en}?`)) return;
-    if (mockMode) setFacilities((rows) => rows.filter((row) => row.id !== item.id));
-    else if (supabase && userId) {
-      const { error } = await supabase
-        .from('facilities')
-        .delete()
-        .eq('id', item.id)
-        .eq('user_id', userId);
-      if (error) {
-        setNotice(`Could not delete facility: ${error.message}`);
-        return;
-      }
-      await refresh();
-    }
-    setNotice('Facility deleted.');
-  }
-  async function importFacilities(csv: string) {
-    let parsed: string[][];
-    try {
-      parsed = parseCsvRows(csv);
-    } catch (error) {
-      setNotice(String(error));
-      return;
-    }
-    if (parsed.length < 2) {
-      setNotice('No facility rows found.');
-      return;
-    }
-    const headers = parsed[0].map((item) => item.toLowerCase());
-    const required = ['name_en', 'name_ta', 'type', 'address_ta', 'district'];
-    if (required.some((key) => !headers.includes(key))) {
-      setNotice(`Facility CSV requires: ${required.join(', ')}`);
-      return;
-    }
-    const index = (key: string) => headers.indexOf(key);
-    const rows = parsed
-      .slice(1)
-      .map((cells) => ({
-        name_en: cells[index('name_en')] ?? '',
-        name_ta: cells[index('name_ta')] ?? '',
-        type: cells[index('type')] ?? '',
-        address_ta: cells[index('address_ta')] ?? '',
-        district: cells[index('district')] ?? '',
-        ward: cells[index('ward')] || null,
-        pincode: cells[index('pincode')] || null,
-        phone: cells[index('phone')] || null,
-        is_24x7: ['true', 'yes', '1'].includes((cells[index('is_24x7')] ?? '').toLowerCase()),
-      }))
-      .filter(
-        (row) =>
-          row.name_en &&
-          row.name_ta &&
-          row.district &&
-          ['PHC', 'CHC', 'GH', 'private'].includes(row.type),
-      );
-    if (!rows.length) {
-      setNotice('No valid facility rows found. Check names, district and type values.');
-      return;
-    }
-    if (mockMode)
-      setFacilities((items) => [
-        ...rows.map((row) => ({ ...row, id: localId(), user_id: userId })),
-        ...items,
-      ]);
-    else if (supabase && userId) {
-      const { error } = await supabase
-        .from('facilities')
-        .insert(
-          rows.map((row) => ({ ...row, user_id: userId, created_by: userId, is_sample: false })),
-        );
-      if (error) {
-        setNotice(`Facility import failed: ${error.message}`);
-        return;
-      }
-      await refresh();
-    }
-    setNotice(`${rows.length} facilities imported.`);
   }
   async function openCall(call: Call) {
     setSelectedCall(call);
@@ -1071,16 +924,6 @@ export default function App() {
                   deleteAdvisory={deleteAdvisory}
                 />
               )}
-              {page === 'facilities' && (
-                <FacilitiesPage
-                  admin={isAdmin}
-                  facilities={facilities}
-                  addFacility={addFacility}
-                  updateFacility={updateFacility}
-                  deleteFacility={deleteFacility}
-                  importFacilities={importFacilities}
-                />
-              )}
               {page === 'hospitals' && (
                 <Suspense fallback={<section className="panel">Loading…</section>}>
                   <HospitalDirectoryPage
@@ -1094,7 +937,7 @@ export default function App() {
               {page === 'surveillance' && (
                 <SurveillancePage clusters={clusters} acknowledge={acknowledgeCluster} />
               )}
-              {page === 'settings' && <SettingsPage save={saveSetting} />}
+              {page === 'settings' && <SettingsPage save={saveSetting} saved={savedSettings} />}
               {page === 'voice-test' && localHost && geminiVoiceTestEnabled && <VoiceTestPage />}
               {page === 'web-voice' && webVoiceAvailable && (
                 <WebVoicePage getAccessToken={webVoiceAccessToken} />
@@ -1281,7 +1124,7 @@ function Overview(props: {
         <StatCard
           label="Call consent rate"
           value={`${props.consentRate}%`}
-          note="Calls with explicit recording consent"
+          note="Calls where the person said yes to the note question"
           tone="blue"
           icon="✓"
         />
@@ -1359,7 +1202,7 @@ function Overview(props: {
           ) : (
             <Empty
               title="No signals to review"
-              message="Signals are prompts for review only, not confirmed outbreaks."
+              message="Checked every hour from consented fever reports. No area has passed the thresholds."
             />
           )}
           <div className="signal-footnote">
@@ -1384,8 +1227,8 @@ function Overview(props: {
         <article className="panel guidance-panel">
           <span className="eyebrow">DATA NOTE</span>
           <p>
-            Sample advisories and facilities are marked as sample data. Replace them with current
-            official records before live use.
+            Advisories are entered by staff from official sources only; the agent never states an
+            alert that is not in that list.
           </p>
           <small>Health guidance is informational and does not replace clinical care.</small>
         </article>
@@ -1741,7 +1584,7 @@ function CallsPage(props: {
           ) : (
             <Empty
               title="No contacts ready for outreach"
-              message="Add contacts and record call permission first. Permission to be called is separate from consent to recording and health-data collection."
+              message="Add contacts and record call permission first. Permission to be called is separate from consent to note health answers, which is asked on the call."
             />
           )}
         </section>
@@ -1936,7 +1779,7 @@ function UrgentPage(props: { flags: UrgentFlag[]; acknowledge: (flag: UrgentFlag
       <PageHeading
         eyebrow="HUMAN FOLLOW-UP"
         title="Urgent queue"
-        description="Caller-reported danger signs are routed here for operator follow-up."
+        description="When a caller reports a danger sign (breathing difficulty, bleeding, fits, a baby under 3 months with fever and so on), Nalam tells them to call 108 at once and the call lands here. A staff member follows up and marks it handled."
       />
       <div className="table-panel">
         <div className="table-toolbar">
@@ -1996,7 +1839,7 @@ function UrgentPage(props: { flags: UrgentFlag[]; acknowledge: (flag: UrgentFlag
         ) : (
           <Empty
             title="No urgent alerts"
-            message="Urgent flags from calls appear here and need human follow-up."
+            message="No call has reported a danger sign yet. Danger-sign calls appear here in real time and stay until someone marks them handled."
           />
         )}
       </div>
@@ -2105,7 +1948,7 @@ function AdvisoriesPage(props: {
         title="Health advisories"
         description={
           props.admin
-            ? 'Only active records from this table are spoken during calls. Replace sample entries with current official information.'
+            ? 'Official disease alerts, entered by staff with a source link and validity dates. If a caller asks about current alerts, Nalam reads only what is active here; with none, it says there is no special alert. It never invents one.'
             : 'Only an administrator can manage advisory records. Current guidance remains read-only for operators.'
         }
       />
@@ -2278,210 +2121,8 @@ function AdvisoriesPage(props: {
           </div>
         ) : (
           <Empty
-            title="No advisories found"
-            message="Add current official guidance with a source, scope and validity dates."
-          />
-        )}
-      </div>
-    </>
-  );
-}
-
-function FacilitiesPage(props: {
-  admin: boolean;
-  facilities: Facility[];
-  addFacility: (event: React.FormEvent<HTMLFormElement>) => void;
-  updateFacility: (id: string, values: Record<string, string | boolean>) => Promise<void>;
-  deleteFacility: (item: Facility) => Promise<void>;
-  importFacilities: (csv: string) => Promise<void>;
-}) {
-  const [importOpen, setImportOpen] = useState(false);
-  const [csv, setCsv] = useState('');
-  const [editing, setEditing] = useState<Facility | null>(null);
-  return (
-    <>
-      <PageHeading
-        eyebrow="CARE DIRECTORY"
-        title="Health facilities"
-        description={
-          props.admin
-            ? 'Facility lookup uses exact pincode, ward or district keys. Keep source data current.'
-            : 'Only an administrator can manage facility records. Current facilities remain read-only for operators.'
-        }
-        action={
-          props.admin ? (
-            <button className="outline-button" onClick={() => setImportOpen((value) => !value)}>
-              ⇧ Import CSV
-            </button>
-          ) : undefined
-        }
-      />
-      {props.admin && importOpen && (
-        <section className="panel import-panel">
-          <div>
-            <span className="eyebrow">FACILITY IMPORT</span>
-            <p>
-              Required columns: <code>name_en,name_ta,type,address_ta,district</code>. Optional:
-              ward,pincode,phone,is_24x7.
-            </p>
-          </div>
-          <textarea
-            aria-label="Facility CSV"
-            value={csv}
-            onChange={(event) => setCsv(event.target.value)}
-            placeholder={
-              'name_en,name_ta,type,address_ta,district\nTown PHC,ஊர் ஆரம்ப சுகாதார நிலையம்,PHC,Main Road,Thanjavur'
-            }
-          />
-          <div className="import-actions">
-            <span>Only valid facility types are imported.</span>
-            <button
-              className="primary-button"
-              onClick={() => {
-                void props.importFacilities(csv);
-                setCsv('');
-              }}
-            >
-              Import facilities
-            </button>
-          </div>
-        </section>
-      )}
-      {editing && (
-        <RecordEditor
-          title={`Edit ${editing.name_en}`}
-          fields={[
-            { name: 'name_en', label: 'Name (English)', value: editing.name_en },
-            { name: 'name_ta', label: 'Name (Tamil)', value: editing.name_ta },
-            {
-              name: 'type',
-              label: 'Type',
-              value: editing.type,
-              type: 'select',
-              options: ['PHC', 'CHC', 'GH', 'private'],
-            },
-            { name: 'district', label: 'District', value: editing.district },
-            { name: 'ward', label: 'Ward', value: editing.ward ?? '' },
-            { name: 'pincode', label: 'Pincode', value: editing.pincode ?? '' },
-            { name: 'phone', label: 'Phone', value: editing.phone ?? '', type: 'tel' },
-            { name: 'address_ta', label: 'Address (Tamil)', value: editing.address_ta },
-            { name: 'is_24x7', label: 'Open 24×7', value: editing.is_24x7, type: 'checkbox' },
-          ]}
-          close={() => setEditing(null)}
-          save={(values) => props.updateFacility(editing.id, values)}
-        />
-      )}
-      {props.admin && (
-        <details className="panel editor">
-          <summary>＋ Add a facility</summary>
-          <form className="form-grid" onSubmit={props.addFacility}>
-            <label>
-              Name (English)
-              <input name="name_en" required />
-            </label>
-            <label>
-              Name (Tamil)
-              <input name="name_ta" required />
-            </label>
-            <label>
-              Type
-              <select name="type">
-                <option>PHC</option>
-                <option>CHC</option>
-                <option>GH</option>
-                <option>private</option>
-              </select>
-            </label>
-            <label>
-              District
-              <input name="district" required />
-            </label>
-            <label>
-              Ward
-              <input name="ward" />
-            </label>
-            <label>
-              Pincode
-              <input name="pincode" />
-            </label>
-            <label>
-              Phone
-              <input name="phone" />
-            </label>
-            <label>
-              Address (Tamil)
-              <input name="address_ta" required />
-            </label>
-            <label className="check-label">
-              <input type="checkbox" name="is_24x7" /> Open 24×7
-            </label>
-            <button className="primary-button">Save facility</button>
-          </form>
-        </details>
-      )}
-      <div className="table-panel">
-        <div className="table-toolbar">
-          <div>
-            <strong>Facility directory</strong>
-            <small>{props.facilities.length} facilities</small>
-          </div>
-          <span className="muted-tag">PHC first · exact area</span>
-        </div>
-        {props.facilities.length ? (
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Facility</th>
-                  <th>Type</th>
-                  <th>District / ward</th>
-                  <th>Pincode</th>
-                  <th>Hours</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {props.facilities.map((row) => (
-                  <tr key={row.id}>
-                    <td>
-                      <strong>{row.name_ta}</strong>
-                      <small className="table-sub">
-                        {row.name_en} · {row.address_ta}
-                      </small>
-                    </td>
-                    <td>{row.type}</td>
-                    <td>
-                      {row.district}
-                      {row.ward ? ` · ${row.ward}` : ''}
-                    </td>
-                    <td>{row.pincode ?? '—'}</td>
-                    <td>{row.is_24x7 ? '24×7' : (row.phone ?? 'Hours not listed')}</td>
-                    <td>
-                      {props.admin && row.user_id ? (
-                        <div className="row-actions">
-                          <button className="table-link" onClick={() => setEditing(row)}>
-                            Edit
-                          </button>
-                          <button
-                            className="table-danger"
-                            onClick={() => void props.deleteFacility(row)}
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="muted-tag">Read only</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <Empty
-            title="No facilities in this workspace"
-            message="Add verified facility details before offering a location to callers."
+            title="No active alerts"
+            message="Nalam will tell callers there is no special alert right now. Add an alert only from an official source, with its link and dates."
           />
         )}
       </div>
@@ -2495,7 +2136,7 @@ function SurveillancePage(props: { clusters: Cluster[]; acknowledge: (cluster: C
       <PageHeading
         eyebrow="72-HOUR SIGNALS"
         title="Surveillance review"
-        description="Fever-report signals are a prompt for human review only. They are not confirmed outbreaks."
+        description="Every hour, Nalam counts consented fever reports per area over the last 72 hours. When an area passes both thresholds in Settings, a signal appears here for a health officer to review. It is a prompt to look, never a confirmed outbreak."
         action={<span className="review-label large">Human review only</span>}
       />
       <div className="surveillance-summary">
@@ -2566,7 +2207,7 @@ function SurveillancePage(props: { clusters: Cluster[]; acknowledge: (cluster: C
         ) : (
           <Empty
             title="No review signals"
-            message="Signals appear after both the configured minimum report count and rate threshold are reached."
+            message="No area has passed both thresholds (default: at least 5 fever reports and 10% of households reached). With only a few test calls, that is expected."
           />
         )}
       </div>
@@ -2574,18 +2215,24 @@ function SurveillancePage(props: { clusters: Cluster[]; acknowledge: (cluster: C
   );
 }
 
-function SettingsPage(props: { save: (event: React.FormEvent<HTMLFormElement>) => void }) {
+function SettingsPage(props: {
+  save: (event: React.FormEvent<HTMLFormElement>) => void;
+  /** The saved row; the defaults below are what the server uses when nothing is saved. */
+  saved: SavedSettings | null;
+}) {
+  const saved = props.saved;
   return (
-    <>
+    // Remount when the saved row arrives, so the fields show it.
+    <Fragment key={saved ? 'saved' : 'defaults'}>
       <PageHeading
         eyebrow="WORKSPACE CONTROLS"
         title="Settings"
-        description="Set thresholds, retention and voice preferences for this workspace."
+        description="Outbreak-signal thresholds (used by the hourly surveillance job), the phone-call time limit and voice. Saved values are shown; unsaved fields show the defaults the server uses."
       />
       <form className="panel settings-form" onSubmit={props.save}>
         <div className="panel-heading">
           <div>
-            <span className="eyebrow">SURVEILLANCE & PRIVACY</span>
+            <span className="eyebrow">SURVEILLANCE & CALLS</span>
             <h2>Operating thresholds</h2>
           </div>
           <span className="lock-mark">⌑</span>
@@ -2593,27 +2240,40 @@ function SettingsPage(props: { save: (event: React.FormEvent<HTMLFormElement>) =
         <div className="settings-grid">
           <label>
             Fever rate threshold
-            <input name="rate" type="number" step="0.01" min="0.01" max="1" defaultValue="0.10" />
+            <input
+              name="rate"
+              type="number"
+              step="0.01"
+              min="0.01"
+              max="1"
+              defaultValue={saved?.cluster_rate_threshold ?? 0.1}
+            />
             <small>Example: 0.10 means 10%.</small>
           </label>
           <label>
             Minimum fever reports
-            <input name="minimum" type="number" min="1" defaultValue="5" />
+            <input
+              name="minimum"
+              type="number"
+              min="1"
+              defaultValue={saved?.cluster_min_reports ?? 5}
+            />
             <small>Must be reached alongside rate.</small>
           </label>
           <label>
-            Recording retention (days)
-            <input name="retention" type="number" min="1" max="3650" defaultValue="30" />
-            <small>Recordings are deleted after this period.</small>
-          </label>
-          <label>
             Call time limit (seconds)
-            <input name="limit" type="number" min="30" max="3600" defaultValue="240" />
+            <input
+              name="limit"
+              type="number"
+              min="30"
+              max="3600"
+              defaultValue={saved?.call_time_limit_seconds ?? 240}
+            />
             <small>Phone calls only. The Voice demo has its own limit.</small>
           </label>
           <label>
             Phone-call voice
-            <select name="voice" defaultValue="Charon">
+            <select name="voice" defaultValue={saved?.voice ?? 'Charon'}>
               <option>Charon</option>
               <option>Aoede</option>
               <option>Leda</option>
@@ -2633,11 +2293,12 @@ function SettingsPage(props: { save: (event: React.FormEvent<HTMLFormElement>) =
         <span className="eyebrow">DATA PRACTICE</span>
         <h2>Keep health data purposeful</h2>
         <p>
-          Do not upload contacts without permission. Recording starts only after explicit spoken
-          consent, and urgent signals require human follow-up. Use the deletion procedure in the
-          privacy guide when a citizen requests data removal.
+          Do not upload contacts without permission. No call audio is recorded: the transcript and
+          answers are saved only after the person says yes to the note question. Urgent signals need
+          human follow-up. Use the deletion procedure in the privacy guide when a citizen asks for
+          their data to be removed.
         </p>
       </section>
-    </>
+    </Fragment>
   );
 }
