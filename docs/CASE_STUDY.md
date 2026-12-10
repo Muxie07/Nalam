@@ -63,8 +63,14 @@ Cost estimate per 85-second call: about $0.12–0.13 (₹11). Twilio India mobil
 Gemini Live audio is $0.005/min in and $0.018/min out on the paid tier. The Gemini free tier covers
 a pilot. Twilio's Media Streams fee is not included and unverified.
 
-Not measured yet: reply time on real phone calls (logging is in place as `phone.reply_latency`),
-accuracy with real people, and many calls at once.
+Real phone calls (3 test calls to India on 2026-12-09, Cloud Run relay with RNNoise, 27 agent
+replies, from `phone.reply_latency` logs): median reply 1.5–1.7 s per call, slowest 2.6 s,
+measured from the end of the caller's speech on the relay; the phone network adds a little on top.
+Two of those calls ran at the same time without trouble.
+
+Not measured yet: accuracy with many real people, and more than two calls at once. A real call
+also showed a misheard area name (Choolaimedu heard as "துளைமேடு"); area names are now matched
+to 805 OpenStreetMap places by sound (see DECISIONS.md).
 
 ## Trade-offs (and why)
 
