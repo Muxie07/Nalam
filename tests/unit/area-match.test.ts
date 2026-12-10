@@ -41,6 +41,18 @@ describe('Chennai area matching', () => {
     expect(matchArea(heard)).toMatchObject({ status: 'found', area });
   });
 
+  it('keeps the bigger place said with the area (2026-12-10 test: Avadi JB Estate)', () => {
+    expect(matchArea('ஆவடி ஜேபி எஸ்டேட்')).toMatchObject({
+      status: 'found',
+      area: 'JB Estate, Avadi',
+    });
+    expect(matchArea('JB Estate, Avadi')).toMatchObject({ area: 'JB Estate, Avadi' });
+    expect(matchArea('நான் ஆவடி ஜேபி எஸ்டேட்ல இருக்கேன்.')).toMatchObject({
+      status: 'found',
+      area: 'JB Estate, Avadi',
+    });
+  });
+
   it('never stretches a short or unrelated word into a place', () => {
     expect(matchArea('போல மேடம்').status).toBe('not_found');
     expect(matchArea('xyz').status).toBe('not_found');

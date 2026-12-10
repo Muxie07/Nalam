@@ -262,6 +262,39 @@ describe('consent and health tools', () => {
     expect(session().symptomReport).toMatchObject({ area: 'Choolaimedu' });
   });
 
+  it('drops a household size the caller never said, keeps one they did', async () => {
+    const { agent, session } = await readySession();
+    agent.send({ type: 'ConversationText', role: 'user', content: 'சரி' });
+    agent.callFunction('c', 'log_symptoms', { consent_given: true, consent_only: true });
+    agent.send({ type: 'ConversationText', role: 'user', content: 'அப்பாவுக்கு fever' });
+    agent.callFunction('r', 'log_symptoms', {
+      consent_given: true,
+      anyone_with_fever: true,
+      household_size: 1,
+    });
+    await waitUntil(() => Boolean(agent.functionResult('r')));
+    expect(session().symptomReport?.household_size ?? null).toBeNull();
+    agent.send({ type: 'ConversationText', role: 'user', content: 'வீட்ல நாலு பேர் இருக்கோம்' });
+    agent.callFunction('s', 'log_symptoms', {
+      consent_given: true,
+      anyone_with_fever: true,
+      household_size: 4,
+    });
+    await waitUntil(() => session().symptomReport?.household_size === 4);
+  });
+
+  it("uses the caller's full words when the model shortens the area (Avadi JB Estate)", async () => {
+    const { agent } = await readySession();
+    agent.send({
+      type: 'ConversationText',
+      role: 'user',
+      content: 'நான் ஆவடி ஜேபி எஸ்டேட்ல இருக்கேன்.',
+    });
+    agent.callFunction('a', 'check_area', { heard: 'Avadi' });
+    await waitUntil(() => Boolean(agent.functionResult('a')));
+    expect(agent.functionResult('a')).toMatchObject({ status: 'found', area: 'JB Estate, Avadi' });
+  });
+
   it('keeps the noted household for every later report, and refuses it before consent', async () => {
     const { agent, session } = await readySession();
     agent.callFunction('early', 'note_household', { area: 'Anna Nagar' });
@@ -269,6 +302,11 @@ describe('consent and health tools', () => {
     expect(JSON.stringify(agent.functionResult('early'))).toContain('error');
     agent.send({ type: 'ConversationText', role: 'user', content: 'சரி' });
     agent.callFunction('c', 'log_symptoms', { consent_given: true, consent_only: true });
+    agent.send({
+      type: 'ConversationText',
+      role: 'user',
+      content: 'வீட்ல ரெண்டு பேர், Ravi, Meena',
+    });
     agent.callFunction('h', 'note_household', {
       area: 'Anna Nagar',
       pincode: '600040',

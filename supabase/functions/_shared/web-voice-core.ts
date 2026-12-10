@@ -205,6 +205,10 @@ const RED_FLAG_SYMPTOMS = new Set(['breathlessness', 'bleeding', 'unusual_sleepi
  * caller reported; values the model sent are kept.
  */
 /** Household details the agent noted earlier in the call; a report missing them reuses them. */
+/** A head count in the caller's words: "நாலு பேர்", "3 people", "நான் மட்டும்", "alone". */
+const HEADCOUNT =
+  /(\d+|ஒரு|ஒருத்தர்|ரெண்டு|இரண்டு|மூணு|மூன்று|நாலு|நான்கு|அஞ்சு|ஐந்து|ஆறு|ஏழு|எட்டு|ஒம்பது|பத்து|one|two|three|four|five|six|seven|eight|nine|ten)\s*(பேர்|பேரு|people|members|persons)|தனியா|நான் மட்டும்|alone/i;
+
 export const HOUSEHOLD_FIELDS = ['area', 'pincode', 'household_size', 'members'] as const;
 
 function isMissing(value: unknown): boolean {
@@ -364,6 +368,14 @@ export function handleWebVoiceSocket(
       (turn) =>
         turn.role === 'user' &&
         (parseFeverDays(turn.text) !== undefined || /[^\s\p{P}\p{N}஀-௿A-Za-z]/u.test(turn.text)),
+    );
+  // Same rule for how many live at home: a test call saved household_size 1 that nobody said
+  // (2026-12-10). Kept only when the caller gave a head count; other scripts are trusted.
+  const callerSaidHeadcount = () =>
+    conversation.some(
+      (turn) =>
+        turn.role === 'user' &&
+        (HEADCOUNT.test(turn.text) || /[^\s\p{P}\p{N}\u0B80-\u0BFFA-Za-z]/u.test(turn.text)),
     );
   let audioSinceKeepAlive = false;
   let silenceTimer: ReturnType<typeof setTimeout> | undefined;
@@ -554,10 +566,18 @@ export function handleWebVoiceSocket(
     if (name === 'check_area') {
       // Stores nothing: a lookup in the public Chennai place list. Everything the caller said so
       // far counts as a "nearby" hint, so "near Nungambakkam" settles a misheard Choolaimedu.
-      const match = matchArea(
-        String(args.heard ?? ''),
-        `${args.nearby ?? ''} ${everythingCallerSaid()}`,
-      );
+      const nearby = `${args.nearby ?? ''} ${everythingCallerSaid()}`;
+      const fromModel = matchArea(String(args.heard ?? ''), nearby);
+      // The model sometimes shortens the place ("Avadi" for "ஆவடி JB Estate"). The caller's own
+      // last words win when they hold the same place and more (2026-12-10 test call).
+      const lastSaid = [...conversation].reverse().find((turn) => turn.role === 'user')?.text;
+      const fromCaller = lastSaid ? matchArea(lastSaid, nearby) : undefined;
+      const match =
+        fromCaller?.status === 'found' &&
+        fromModel.area &&
+        fromCaller.area?.includes(fromModel.area.split(',')[0])
+          ? fromCaller
+          : fromModel;
       log('info', 'web_voice.area', match.status === 'not_found' ? 'failed' : 'passed', {
         reason: match.status,
       });
@@ -572,6 +592,7 @@ export function handleWebVoiceSocket(
         if (match.status === 'found' || (match.status === 'corrected' && !match.confirm))
           args = { ...args, area: match.area };
       }
+      if (args.household_size !== undefined && !callerSaidHeadcount()) delete args.household_size;
       for (const field of HOUSEHOLD_FIELDS)
         if (!isMissing(args[field])) household = { ...household, [field]: args[field] };
       return { noted: true };
@@ -604,6 +625,7 @@ export function handleWebVoiceSocket(
       args = withHousehold(args, household);
       // A "0" day count was seen as a placeholder before the caller had answered; a count the
       // caller never said (the model once saved "1 day" unprompted) is dropped. Both are unknown.
+      if (args.household_size !== undefined && !callerSaidHeadcount()) delete args.household_size;
       const daysSaid = callerSaidDays();
       if (Array.isArray(args.affected_people))
         args.affected_people = (args.affected_people as Array<Record<string, unknown> | null>).map(

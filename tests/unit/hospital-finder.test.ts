@@ -246,9 +246,10 @@ describe('find_nearby_government_hospitals', () => {
   });
 
   it('9. no matching government facility nearby', async () => {
-    const f = finder({ Kelambakkam: { body: [osm('Kelambakkam', 12.7867, 80.2195)] } });
+    // Inside the corporation, but over 15 km from the only children's hospital (Egmore).
+    const f = finder({ Sholinganallur: { body: [osm('Sholinganallur', 12.901, 80.2279)] } });
     const result = await findNearbyGovernmentHospitals(f, {
-      locality: 'Kelambakkam',
+      locality: 'Sholinganallur',
       category: 'children',
     });
     expect(result.status).toBe('no_match');
@@ -394,19 +395,28 @@ describe('spoken distances', () => {
 });
 
 describe('caller outside the covered area', () => {
-  it('Avadi: still names the nearest facility, says where it is, and admits the directory may miss a nearer one', async () => {
+  it('Avadi: names no far-away facility; sends them to their own area government hospital or 108', async () => {
+    // A test call (2026-12-10) sent an Avadi family with a breathing emergency to Anna Nagar GH,
+    // 12 km away, past Avadi's own government hospital, which this list does not cover.
     const f = finder({
       'q=Avadi': { body: [osm('Avadi, Chennai Metropolitan Area', 13.1147, 80.0982)] },
+      Estate: {
+        body: [osm('Chennai - Thiruvallur High Road, JB Estate, Avadi', 13.1108, 80.1124)],
+      },
     });
-    const result = await findNearbyGovernmentHospitals(f, {
-      locality: 'Avadi',
-      category: 'hospital',
-    });
-    if (result.status !== 'ok') throw new Error(result.status);
-    expect(result.results[0].name).toBe('Anna Nagar GH');
-    expect(result.results[0].where).toBe('3rd Avenue, Annai Sathya Nagar, Anna Nagar');
-    expect(result.notes.join(' ')).toContain('outside Greater Chennai Corporation');
-    expect(result.notes.join(' ')).toContain('Still name the nearest one and where it is');
+    for (const locality of ['Avadi', 'JB Estate, Avadi']) {
+      const result = await findNearbyGovernmentHospitals(f, { locality, category: 'hospital' });
+      expect(result.status).toBe('outside_area');
+      const text = JSON.stringify(result);
+      expect(text).not.toContain('Anna Nagar GH');
+      expect(text).toContain('one-zero-eight');
+    }
+  });
+
+  it('Arumbakkam, inside the covered area: names the nearest listed facility', async () => {
+    const f = finder({ Arumbakkam: { body: [osm('Arumbakkam', 13.0727, 80.2105)] } });
+    const result = await findNearbyGovernmentHospitals(f, { locality: 'Arumbakkam' });
+    expect(result.status).toBe('ok');
   });
 
   it('speaks addresses without PIN codes or "Chennai"', async () => {
