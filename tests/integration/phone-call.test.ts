@@ -571,12 +571,24 @@ describe('phone call helpers', () => {
 
 describe('post-call processing', () => {
   it.each([
-    ['keeps the live transcript when no audio was recorded', 'live_transcript', 'live_transcript'],
-    ['still reports recording_unavailable otherwise', undefined, 'recording_unavailable'],
-  ])('%s', async (_label, dataSource, expected) => {
+    [
+      'keeps the live transcript when no audio was recorded',
+      'live_transcript',
+      'live_transcript',
+      null,
+    ],
+    [
+      'keeps the live transcript when a demo recording exists',
+      'live_transcript',
+      'live_transcript',
+      `RE${'a'.repeat(32)}`,
+    ],
+    ['still reports recording_unavailable otherwise', undefined, 'recording_unavailable', null],
+  ])('%s', async (_label, dataSource, expected, recordingSid) => {
     vi.resetModules();
     const memory = memoryDatabase();
     memory.tables.calls[0].consent_status = 'given';
+    memory.tables.calls[0].recording_sid = recordingSid;
     if (dataSource)
       memory.tables.call_reports.push({
         call_id: CALL,
