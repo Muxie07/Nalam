@@ -671,8 +671,15 @@ export function handleWebVoiceSocket(
       if (!saved) return result;
       lastReport = saved;
       const assessment = assessSurvey(saved);
-      if (assessment.level === 'urgent' && !urgentShown) showUrgent(assessment.reasons.join(', '));
-      else toBrowser({ type: 'result', ...assessment });
+      if (assessment.level === 'urgent') {
+        const reason = assessment.reasons.join(', ') || 'danger sign reported';
+        if (!urgentShown) showUrgent(reason);
+        // The danger sign may come only from the saved symptoms, without a flag_urgent call:
+        // staff must still get the alert. The store skips a second open alert for the call.
+        await flagUrgentTool(health, call, reason).catch(() =>
+          log('error', 'web_voice.urgent', 'failed', { reason: 'write_failed' }),
+        );
+      } else toBrowser({ type: 'result', ...assessment });
       // The early "fever" save has no day count yet; remind the model to save the answer.
       const daysMissing = saved.affected_people.some(
         (person) => person.symptoms.includes('fever') && !person.fever_days,
