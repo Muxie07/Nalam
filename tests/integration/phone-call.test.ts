@@ -449,6 +449,27 @@ describe('simulated phone call', () => {
     expect(phone.call()).toMatchObject({ urgent: true, outcome: 'urgent_handed_off' });
   });
 
+  it('raises the urgent flag when the danger sign comes only from the saved symptoms', async () => {
+    const phone = await phoneCall();
+    await phone.ready();
+    await phone.say('user', 'ஆமா சொல்லுங்க');
+    await phone.tool('log_symptoms', { consent_given: true, consent_only: true });
+    await until(() => phone.call().consent_status === 'given');
+    await phone.say('user', 'பையனுக்கு காய்ச்சல், ஈறுல ரத்தம் வருது');
+    const saved = await phone.tool('log_symptoms', {
+      consent_given: true,
+      affected_people: [{ relation: 'son', symptoms: ['fever', 'bleeding'], fever_days: 2 }],
+    });
+    await until(() => Boolean(phone.answer(saved)));
+    expect(phone.answer(saved)).toMatchObject({ urgent: true });
+    await until(() => phone.tables.urgent_flags.length === 1);
+    expect(phone.call()).toMatchObject({ urgent: true });
+    // A later flag_urgent for the same call adds no second open alert.
+    const flag = await phone.tool('flag_urgent', { reason: 'bleeding gums' });
+    await until(() => Boolean(phone.answer(flag)));
+    expect(phone.tables.urgent_flags).toHaveLength(1);
+  });
+
   it('stores no transcript or symptoms when the person declines', async () => {
     const phone = await phoneCall();
     await phone.ready();

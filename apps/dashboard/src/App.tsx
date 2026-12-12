@@ -636,6 +636,28 @@ export default function App() {
       else await refresh();
     }
   }
+  /** A danger call saved before alerts were written: record its alert as already handled. */
+  async function handleDangerCall(row: MonitoringRow) {
+    const now = new Date().toISOString();
+    const reason = (row.symptoms || 'Danger sign reported').slice(0, 500);
+    if (mockMode) {
+      setUrgentFlags((items) => [
+        ...items,
+        { id: localId(), call_id: row.callId, reason, created_at: now, acknowledged_at: now },
+      ]);
+      return;
+    }
+    if (!supabase || !userId) return;
+    const { error } = await supabase.from('urgent_flags').insert({
+      call_id: row.callId,
+      reason,
+      user_id: userId,
+      acknowledged_at: now,
+      acknowledged_by: userId,
+    });
+    if (error) setNotice(`Could not mark the call handled: ${error.message}`);
+    else await refresh();
+  }
   async function acknowledgeCluster(cluster: Cluster) {
     if (mockMode)
       setClusters((items) =>
@@ -936,6 +958,7 @@ export default function App() {
                   acknowledge={acknowledgeUrgent}
                   rows={monitoring}
                   openReports={() => setPage('reports')}
+                  handleCall={handleDangerCall}
                 />
               )}
               {page === 'advisories' && (
@@ -1273,7 +1296,7 @@ function StatusPill({ status }: { status: string }) {
         : status.replaceAll('_', ' ');
   return (
     <span
-      className={`status-pill ${status === 'completed' ? 'success' : status === 'failed' ? 'danger' : status === 'simulated' ? 'demo' : ''}`}
+      className={`status-pill ${['completed', 'handled'].includes(status) ? 'success' : ['failed', 'urgent'].includes(status) ? 'danger' : status === 'simulated' ? 'demo' : ''}`}
     >
       <i /> {name}
     </span>
@@ -1804,8 +1827,31 @@ function UrgentPage(props: {
   acknowledge: (flag: UrgentFlag) => void;
   rows: MonitoringRow[];
   openReports: () => void;
+  /** Marks a danger call handled that has no alert row (saved before alerts were written). */
+  handleCall: (row: MonitoringRow) => void;
 }) {
-  const pending = props.flags.filter((flag) => !flag.acknowledged_at);
+  const flagged = new Set(props.flags.map((flag) => flag.call_id));
+  const items = [
+    ...props.flags.map((flag) => ({
+      key: flag.id,
+      flag,
+      row: props.rows.find((row) => row.callId === flag.call_id),
+      reason: flag.reason,
+      at: flag.created_at,
+      handled: Boolean(flag.acknowledged_at),
+    })),
+    ...props.rows
+      .filter((row) => row.emergencyKind === 'danger' && !flagged.has(row.callId))
+      .map((row) => ({
+        key: row.callId,
+        flag: undefined,
+        row,
+        reason: row.symptoms || 'Danger sign reported',
+        at: row.startedAt,
+        handled: false,
+      })),
+  ].sort((a, b) => Number(a.handled) - Number(b.handled) || b.at.localeCompare(a.at));
+  const pending = items.filter((item) => !item.handled);
   const dengue = props.rows.filter((row) => row.emergencyKind === 'possible_dengue');
   return (
     <>
@@ -1817,50 +1863,57 @@ function UrgentPage(props: {
       <div className="table-panel">
         <div className="table-toolbar">
           <div>
-            <strong>Needs acknowledgement</strong>
+            <strong>Danger signs: call the family back</strong>
             <small>
-              {pending.length} open alert{pending.length === 1 ? '' : 's'}
+              A staff member phones the family to check they reached a hospital or 108, then clicks
+              Mark handled.
             </small>
           </div>
           <span className="urgent-count">⚑ {pending.length} open</span>
         </div>
-        {props.flags.length ? (
+        {items.length ? (
           <div className="table-scroll">
-            <table>
+            <table data-testid="urgent-table">
               <thead>
                 <tr>
-                  <th>Reason reported</th>
-                  <th>Call</th>
+                  <th>Contact</th>
+                  <th>Area</th>
+                  <th>What was reported</th>
                   <th>Received</th>
                   <th>Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
               <tbody>
-                {props.flags.map((flag) => (
-                  <tr key={flag.id}>
+                {items.map((item) => (
+                  <tr key={item.key}>
                     <td>
-                      <strong>{flag.reason}</strong>
+                      <strong>{item.row?.contact ?? 'Unknown contact'}</strong>
                     </td>
-                    <td className="mono">{flag.call_id.slice(0, 10)}…</td>
-                    <td>
-                      {new Date(flag.created_at).toLocaleString('en-IN', {
+                    <td>{item.row?.area || '—'}</td>
+                    <td className="wide">{item.reason}</td>
+                    <td className="nowrap">
+                      {new Date(item.at).toLocaleString('en-IN', {
                         dateStyle: 'medium',
                         timeStyle: 'short',
                       })}
                     </td>
                     <td>
-                      <StatusPill status={flag.acknowledged_at ? 'acknowledged' : 'urgent'} />
+                      <StatusPill status={item.handled ? 'handled' : 'urgent'} />
                     </td>
                     <td>
-                      {flag.acknowledged_at ? (
-                        <span className="muted-tag">Acknowledged</span>
+                      {item.handled ? (
+                        <span className="muted-tag">Handled</span>
                       ) : (
                         <button
-                          className="outline-button small"
-                          onClick={() => props.acknowledge(flag)}
+                          className="primary-button small"
+                          onClick={() =>
+                            item.flag
+                              ? props.acknowledge(item.flag)
+                              : item.row && props.handleCall(item.row)
+                          }
                         >
-                          Acknowledge
+                          Mark handled
                         </button>
                       )}
                     </td>
@@ -1871,8 +1924,8 @@ function UrgentPage(props: {
           </div>
         ) : (
           <Empty
-            title="No urgent alerts"
-            message="No call has reported a danger sign yet. Danger-sign calls appear here in real time and stay until someone marks them handled."
+            title="No danger-sign calls"
+            message="When a caller reports a danger sign, the call appears here at once and stays until a staff member marks it handled."
           />
         )}
       </div>
