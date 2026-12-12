@@ -6,6 +6,7 @@ import { signStreamCall, signStreamToken } from '../_shared/security.ts';
 import {
   buildStreamTwiML,
   isE164,
+  demoRecordingParams,
   isTelephonyEnabled,
   isWithinCallingHours,
   parseCallingWindow,
@@ -176,6 +177,7 @@ serveEdge(async (request) => {
             StatusCallback: `${statusUrl}?callId=${encodeURIComponent(callId)}&signature=${encodeURIComponent(statusSignature)}`,
             StatusCallbackMethod: 'POST',
             StatusCallbackEvent: 'initiated ringing answered completed',
+            ...demoRecordingParams(contact.phone, env.get('DEMO_RECORD_NUMBERS')),
           });
           failureStage = 'twilio_create_call';
           failureCode = 'twilio_request_unreachable';

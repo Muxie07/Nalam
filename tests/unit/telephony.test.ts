@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
   buildStreamTwiML,
+  demoRecordingParams,
   DEFAULT_CALLING_WINDOW,
   parseCallingWindow,
   isE164,
@@ -89,5 +90,18 @@ describe('publicCallbackUrl', () => {
     const signature = createHmac('sha1', 'token').update(payload).digest('base64');
     expect(await verifyTwilioSignature(url, params, 'token', signature)).toBe(true);
     expect(await verifyTwilioSignature(proxied, params, 'token', signature)).toBe(false);
+  });
+});
+
+describe('demo recording', () => {
+  it('records only numbers on the allow list', () => {
+    const list = '+919876543210, +15550100';
+    expect(demoRecordingParams('+919876543210', list)).toEqual({
+      Record: 'true',
+      RecordingChannels: 'mono',
+    });
+    expect(demoRecordingParams('+919800000000', list)).toEqual({});
+    expect(demoRecordingParams('+919876543210', undefined)).toEqual({});
+    expect(demoRecordingParams('+919876543210', 'not-a-number')).toEqual({});
   });
 });

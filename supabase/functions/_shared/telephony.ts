@@ -6,6 +6,21 @@ export function isTelephonyEnabled(value: string | undefined): boolean {
   return value === 'true';
 }
 
+/**
+ * Twilio recording, only for numbers listed in DEMO_RECORD_NUMBERS (comma-separated, E.164):
+ * the owner's own phone, to make a demo clip. Every other call stays unrecorded, as before.
+ */
+export function demoRecordingParams(
+  phone: string,
+  allowList: string | undefined,
+): Record<string, string> {
+  const numbers = (allowList ?? '')
+    .split(',')
+    .map((number) => number.trim())
+    .filter(isE164);
+  return numbers.includes(phone) ? { Record: 'true', RecordingChannels: 'mono' } : {};
+}
+
 export function isE164(value: unknown): value is string {
   return typeof value === 'string' && /^\+[1-9]\d{7,14}$/.test(value);
 }
