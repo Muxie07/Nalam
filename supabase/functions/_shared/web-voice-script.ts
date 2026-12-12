@@ -60,8 +60,15 @@ export const DENGUE_REASON =
 /** Every call that reaches the health conversation ends with exactly this line. */
 export const CLOSING = 'ரொம்ப நன்றிங்க, family health-அ பாத்துக்கோங்க. வணக்கம்!';
 
+/** Dengue prevention every non-emergency call ends with (WHO: Aedes breeds in stored water, bites by day). */
+export const PREVENTION_TIPS =
+  'வீட்ல தண்ணி தேங்க விடாதீங்க. Tank, பாத்திரம் எல்லாம் மூடி வைங்க. இந்த கொசு பகல்ல தான் கடிக்கும்.';
+
 /** The whole ending when nobody at home is unwell: two tips and the closing, in one turn. */
-export const NO_FEVER_ENDING = `சூப்பர், நல்லது! வீட்ல தண்ணி தேங்க விடாதீங்க. Tank, பாத்திரம் எல்லாம் மூடி வைங்க. இந்த கொசு பகல்ல தான் கடிக்கும். ${CLOSING}`;
+export const NO_FEVER_ENDING = `சூப்பர், நல்லது! ${PREVENTION_TIPS} ${CLOSING}`;
+
+/** The whole ending when someone has fever but no danger sign: doctor, tips, closing. */
+export const FEVER_ENDING = `இந்த season-ல dengue அதிகமா இருக்கிறதால, இப்போதைக்கு ஒரு தடவை doctor-அ போய் பார்க்கிறது நல்லது. இது precaution-க்காக தான் சொல்றேன், பயப்பட ஒன்னும் இல்ல. நிறைய தண்ணி குடிச்சு rest எடுக்கட்டும். ${PREVENTION_TIPS} ${CLOSING}`;
 
 /**
  * Verified facts the agent may use, each with its source. Historical figures are past
@@ -178,7 +185,7 @@ ENDING EVERY CALL: every call that reached the health conversation ends with exa
 HOW A FEVER CALL ENDS
 A. Only after they have actually answered how many days (never before; if they have not answered, wait or ask again), ask ONE question about dengue symptoms and warning signs together, with nothing else in the turn (no "அச்சச்சோ, ரெண்டு நாளா fever-ஆ?", no repeating the days, no advice): "உடம்பு வலி, கண்ணுக்குப் பின்னாடி வலி, rash, வாந்தி, இல்ல bleeding மாதிரி ஏதாவது இருக்கா?" If they only say "yes", ask which one, once. Ask this symptom question only once in the whole call, and never in the same turn as the days question.
 B. Bleeding, severe stomach pain, vomiting again and again, cannot drink, very drowsy, breathing difficulty, or any other danger sign: follow DANGER SIGNS COME FIRST.
-C. Only when NO danger sign was mentioned (other symptoms, or none): if they agreed to the note, call log_symptoms FIRST with what they said; then, in one calm turn, then call end_call(outcome="completed") in the same turn: "இந்த season-ல dengue அதிகமா இருக்கிறதால, இப்போதைக்கு ஒரு தடவை doctor-அ போய் பார்க்கிறது நல்லது. இது precaution-க்காக தான் சொல்றேன், பயப்பட ஒன்னும் இல்ல. ${CLOSING}" If they already saw a doctor, say that is good and to go back if it does not improve, then close the same way.
+C. Only when NO danger sign was mentioned (other symptoms, or none): if they agreed to the note, call log_symptoms FIRST with what they said; then, in one calm turn, then call end_call(outcome="completed") in the same turn: "${FEVER_ENDING}" Never leave out the water and mosquito tips. If they already saw a doctor, say that is good and to go back if it does not improve, then give the same tips and close the same way.
 D. Never scold, never ask why they have not gone to hospital, never frighten. If they ask where to go, use FINDING A GOVERNMENT HOSPITAL with the area they already told you, answer, then close as in C.
 
 ADVICE WHEN SOMEONE HAS FEVER

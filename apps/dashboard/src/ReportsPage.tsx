@@ -41,10 +41,21 @@ export default function ReportsPage(props: {
   rows: MonitoringRow[];
   ta: boolean;
   sample?: boolean;
+  loadRecording?: (callId: string) => Promise<string>;
 }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<string | null>(null);
+  // Playable recording per call: '' while loading or when it could not be fetched.
+  const [audio, setAudio] = useState<Record<string, string | 'loading' | 'failed'>>({});
+  async function toggle(row: MonitoringRow) {
+    const next = open === row.callId ? null : row.callId;
+    setOpen(next);
+    if (!next || !row.recorded || !props.loadRecording || audio[row.callId]) return;
+    setAudio((items) => ({ ...items, [row.callId]: 'loading' }));
+    const url = await props.loadRecording(row.callId);
+    setAudio((items) => ({ ...items, [row.callId]: url || 'failed' }));
+  }
   const shown = useMemo(
     () => props.rows.filter((row) => matches(row, filter, search.trim())),
     [props.rows, filter, search],
@@ -167,10 +178,10 @@ export default function ReportsPage(props: {
                       </td>
                       <td>{row.outcome}</td>
                       <td>
-                        {row.transcript ? (
+                        {row.transcript || row.recorded ? (
                           <button
                             className="table-link"
-                            onClick={() => setOpen(open === row.callId ? null : row.callId)}
+                            onClick={() => void toggle(row)}
                             aria-expanded={open === row.callId}
                           >
                             {open === row.callId ? 'Hide' : 'View'}
@@ -184,7 +195,22 @@ export default function ReportsPage(props: {
                       <tr className="sheet-transcript">
                         <td />
                         <td colSpan={8}>
-                          <p className="transcript">{row.transcript}</p>
+                          <div className="report-audio">
+                            <strong>Recording</strong>
+                            {!row.recorded ? (
+                              <span>
+                                No recording for this call. Only calls to numbers on the recording
+                                list are recorded.
+                              </span>
+                            ) : audio[row.callId] === 'loading' ? (
+                              <span>Loading recording…</span>
+                            ) : audio[row.callId] === 'failed' || !audio[row.callId] ? (
+                              <span>The recording could not be loaded. Try again later.</span>
+                            ) : (
+                              <audio controls src={audio[row.callId]} />
+                            )}
+                          </div>
+                          {row.transcript && <p className="transcript">{row.transcript}</p>}
                         </td>
                       </tr>
                     )}

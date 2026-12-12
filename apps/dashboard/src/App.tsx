@@ -5,13 +5,19 @@ import {
   parseCallingWindow,
 } from '../../../supabase/functions/_shared/telephony';
 import { takeBatch, validateContactsCsv } from '../../../src/domain/data';
-import { buildMonitoringRows, type MonitoringSymptom, sampleMonitoringRows } from './monitoring';
+import {
+  buildMonitoringRows,
+  type MonitoringRow,
+  type MonitoringSymptom,
+  sampleMonitoringRows,
+} from './monitoring';
 import ReportsPage from './ReportsPage';
 import VoiceTestPage from './VoiceTestPage';
 import WebVoicePage from './WebVoicePage';
 
 // Loaded on demand: it brings the map library.
 const HospitalDirectoryPage = lazy(() => import('./HospitalDirectoryPage'));
+const AreaMapPanel = lazy(() => import('./AreaMapPanel'));
 
 type Page =
   | 'overview'
@@ -750,8 +756,13 @@ export default function App() {
   async function openCall(call: Call) {
     setSelectedCall(call);
     setRecordingUrl('');
+    if (!call.isMock) setRecordingUrl(await loadRecording(call.id));
+  }
+
+  /** A playable URL for a call's recording, or '' when there is none. */
+  async function loadRecording(callId: string): Promise<string> {
     // Recordings are held by the telephony provider, so they are not fetched while it is inactive.
-    if (call.isMock || !telephonyEnabled || !supabase) return;
+    if (!telephonyEnabled || !supabase) return '';
     const { data } = await supabase.auth.getSession();
     const response = await fetch(
       `${supabaseUrl.replace(/\/$/, '')}/functions/v1/download-recording`,
@@ -762,10 +773,10 @@ export default function App() {
           Authorization: `Bearer ${data.session?.access_token ?? ''}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ callId: call.id }),
+        body: JSON.stringify({ callId }),
       },
     );
-    if (response.ok) setRecordingUrl(URL.createObjectURL(await response.blob()));
+    return response.ok ? URL.createObjectURL(await response.blob()) : '';
   }
 
   if (!loggedIn)
@@ -805,7 +816,7 @@ export default function App() {
           <div className="brand-mark">ந</div>
           <div>
             <strong>NALAM</strong>
-            <small>நலம் · wellbeing</small>
+            <small>நலம்</small>
           </div>
         </div>
         <div className="workspace-label">OPERATOR WORKSPACE</div>
@@ -910,10 +921,20 @@ export default function App() {
                 />
               )}
               {page === 'reports' && (
-                <ReportsPage rows={monitoring} ta={isTamil} sample={mockMode} />
+                <ReportsPage
+                  rows={monitoring}
+                  ta={isTamil}
+                  sample={mockMode}
+                  loadRecording={loadRecording}
+                />
               )}
               {page === 'urgent' && (
-                <UrgentPage flags={urgentFlags} acknowledge={acknowledgeUrgent} />
+                <UrgentPage
+                  flags={urgentFlags}
+                  acknowledge={acknowledgeUrgent}
+                  rows={monitoring}
+                  openReports={() => setPage('reports')}
+                />
               )}
               {page === 'advisories' && (
                 <AdvisoriesPage
@@ -935,7 +956,11 @@ export default function App() {
                 </Suspense>
               )}
               {page === 'surveillance' && (
-                <SurveillancePage clusters={clusters} acknowledge={acknowledgeCluster} />
+                <SurveillancePage
+                  clusters={clusters}
+                  acknowledge={acknowledgeCluster}
+                  rows={monitoring}
+                />
               )}
               {page === 'settings' && <SettingsPage save={saveSetting} saved={savedSettings} />}
               {page === 'voice-test' && localHost && geminiVoiceTestEnabled && <VoiceTestPage />}
@@ -1772,8 +1797,14 @@ function CallDetail(props: {
   );
 }
 
-function UrgentPage(props: { flags: UrgentFlag[]; acknowledge: (flag: UrgentFlag) => void }) {
+function UrgentPage(props: {
+  flags: UrgentFlag[];
+  acknowledge: (flag: UrgentFlag) => void;
+  rows: MonitoringRow[];
+  openReports: () => void;
+}) {
   const pending = props.flags.filter((flag) => !flag.acknowledged_at);
+  const dengue = props.rows.filter((row) => row.emergencyKind === 'possible_dengue');
   return (
     <>
       <PageHeading
@@ -1842,6 +1873,54 @@ function UrgentPage(props: { flags: UrgentFlag[]; acknowledge: (flag: UrgentFlag
             message="No call has reported a danger sign yet. Danger-sign calls appear here in real time and stay until someone marks them handled."
           />
         )}
+      </div>
+      <div className="table-panel">
+        <div className="table-toolbar">
+          <div>
+            <strong>Possible dengue: staff follow-up</strong>
+            <small>
+              Fever with two or more dengue-type symptoms (WHO 2009 guide), not a danger sign.
+              Callers are not told this; staff may phone them to suggest a test.
+            </small>
+          </div>
+          <span className="urgent-count">{dengue.length} call(s)</span>
+        </div>
+        {dengue.length ? (
+          <div className="table-scroll">
+            <table data-testid="dengue-followup">
+              <thead>
+                <tr>
+                  <th>Contact</th>
+                  <th>Area</th>
+                  <th>Symptoms reported</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dengue.map((row) => (
+                  <tr key={row.callId}>
+                    <td>
+                      <strong>{row.contact}</strong>
+                    </td>
+                    <td>{row.area || '—'}</td>
+                    <td>{row.symptoms}</td>
+                    <td className="nowrap">{row.date}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <Empty
+            title="No possible dengue calls"
+            message="Calls where someone has fever with two or more of: vomiting, rash, body / eye pain or headache, or a warning sign appear here."
+          />
+        )}
+        <div className="table-toolbar">
+          <button className="outline-button small" onClick={props.openReports}>
+            Open all call reports
+          </button>
+        </div>
       </div>
     </>
   );
@@ -2130,15 +2209,22 @@ function AdvisoriesPage(props: {
   );
 }
 
-function SurveillancePage(props: { clusters: Cluster[]; acknowledge: (cluster: Cluster) => void }) {
+function SurveillancePage(props: {
+  clusters: Cluster[];
+  acknowledge: (cluster: Cluster) => void;
+  rows: MonitoringRow[];
+}) {
   return (
     <>
       <PageHeading
-        eyebrow="72-HOUR SIGNALS"
-        title="Surveillance review"
-        description="Every hour, Nalam counts consented fever reports per area over the last 72 hours. When an area passes both thresholds in Settings, a signal appears here for a health officer to review. It is a prompt to look, never a confirmed outbreak."
+        eyebrow="WHERE FEVER IS REPORTED"
+        title="Surveillance"
+        description="Every call where the person agreed to the note and named their area appears on this map. Green: no fever in the house. Orange: fever. Red: a danger sign, or fever with symptoms that may be dengue. It shows what callers reported, never a confirmed diagnosis or outbreak."
         action={<span className="review-label large">Human review only</span>}
       />
+      <Suspense fallback={<section className="panel">Loading map…</section>}>
+        <AreaMapPanel rows={props.rows} />
+      </Suspense>
       <div className="surveillance-summary">
         <div>
           <span className="eyebrow">ACTIVE SIGNALS</span>
@@ -2149,8 +2235,8 @@ function SurveillancePage(props: { clusters: Cluster[]; acknowledge: (cluster: C
           <strong>{new Set(props.clusters.map((row) => row.district)).size}</strong>
         </div>
         <p>
-          Computed from reached calls with persisted symptom reports in the rolling 72-hour window.
-          Thresholds are configurable.
+          Outbreak signals: every hour, areas where fever reports pass both thresholds in Settings
+          over the last 72 hours are listed below for an officer to review.
         </p>
       </div>
       <div className="table-panel">

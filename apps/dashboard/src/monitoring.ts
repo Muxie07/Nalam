@@ -30,6 +30,8 @@ export type MonitoringCall = {
   urgent?: boolean;
   /** 'declined' when the person said no to the note: nothing about their health is stored. */
   consent_status?: string | null;
+  /** Set only for calls to numbers on the demo recording list. */
+  recording_sid?: string | null;
 };
 export type MonitoringFlag = { call_id: string; reason: string };
 export type MonitoringReport = { call_id: string; transcript: string | null };
@@ -38,6 +40,8 @@ export type Tone = 'red' | 'orange' | 'green' | 'none';
 
 export interface MonitoringRow {
   callId: string;
+  /** ISO start time, for filtering by period. */
+  startedAt: string;
   date: string;
   contact: string;
   names: string;
@@ -50,6 +54,8 @@ export interface MonitoringRow {
   emergencyKind: 'danger' | 'possible_dengue' | 'none';
   outcome: string;
   transcript: string;
+  /** The call has an audio recording the dashboard can play. */
+  recorded: boolean;
 }
 
 const SYMPTOM_LABELS: Record<string, string> = {
@@ -123,6 +129,7 @@ export function buildMonitoringRows(
     const emergencyKind = danger ? 'danger' : dengue ? 'possible_dengue' : 'none';
     return {
       callId: call.id,
+      startedAt: call.started_at,
       date: new Date(call.started_at).toLocaleString('en-IN', {
         dateStyle: 'medium',
         timeStyle: 'short',
@@ -150,6 +157,7 @@ export function buildMonitoringRows(
       emergencyKind,
       outcome: call.outcome?.replaceAll('_', ' ') ?? call.status,
       transcript: reports.find((item) => item.call_id === call.id)?.transcript ?? '',
+      recorded: Boolean(call.recording_sid) && call.consent_status === 'given',
     };
   });
 }
@@ -249,6 +257,16 @@ export function sampleMonitoringRows(): MonitoringRow[] {
 /** Fever: orange for yes, green for no, red when fever comes with an emergency. */
 export function feverTone(row: MonitoringRow): Tone {
   if (row.fever === 'Yes') return row.emergencyKind === 'none' ? 'orange' : 'red';
+  return row.fever === 'No' ? 'green' : 'none';
+}
+
+/**
+ * Map colour for one call: red for a danger sign or possible dengue, orange for fever,
+ * green for a household with no fever, none when nothing was recorded.
+ */
+export function mapTone(row: MonitoringRow): Tone {
+  if (row.emergencyKind !== 'none') return 'red';
+  if (row.fever === 'Yes') return 'orange';
   return row.fever === 'No' ? 'green' : 'none';
 }
 
