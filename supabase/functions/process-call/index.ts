@@ -135,17 +135,17 @@ serveEdge(async (request) => {
     select: 'id,user_id,call_sid,consent_status,recording_sid',
   });
   if (!call) return jsonResponse({ error: 'not_found' }, 404, request);
+  // The phone stream stores the live transcript itself; a demo recording only adds the audio.
+  const existing =
+    call.consent_status === 'given'
+      ? await db.selectOne<{ raw_analysis: { data_source?: string } | null }>('call_reports', {
+          call_id: `eq.${call.id}`,
+          select: 'raw_analysis',
+        })
+      : null;
+  if (existing?.raw_analysis?.data_source === 'live_transcript')
+    return jsonResponse({ status: 'live_transcript', confidence_score: 0 }, 200, request);
   if (call.consent_status !== 'given' || !call.recording_sid) {
-    // The phone stream stores the live transcript itself and records no audio: keep it.
-    const existing =
-      call.consent_status === 'given'
-        ? await db.selectOne<{ raw_analysis: { data_source?: string } | null }>('call_reports', {
-            call_id: `eq.${call.id}`,
-            select: 'raw_analysis',
-          })
-        : null;
-    if (existing?.raw_analysis?.data_source === 'live_transcript')
-      return jsonResponse({ status: 'live_transcript', confidence_score: 0 }, 200, request);
     await saveCallReport(db, unavailableReport(call.id, call.user_id));
     return jsonResponse({ status: 'recording_unavailable', confidence_score: 0 }, 200, request);
   }

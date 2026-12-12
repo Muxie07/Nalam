@@ -1,7 +1,7 @@
 /**
  * Loads one outbound call and stores what the conversation produces in the operator's tables:
  * `calls`, `symptom_reports` and `urgent_flags` (the existing health tools) and the Tamil
- * transcript in `call_reports`. No audio is recorded on this path.
+ * transcript in `call_reports`. Audio is recorded only for numbers in DEMO_RECORD_NUMBERS.
  */
 import type { SupabaseRest } from './database.ts';
 import { saveCallReport } from './call-reports.ts';
@@ -147,7 +147,7 @@ export class PhoneCallStore implements WebVoiceStore {
       call_id: this.call.id,
       user_id: this.call.userId,
       transcript: this.turns.map((turn) => `${SPEAKER[turn.role]}: ${turn.content}`).join('\n'),
-      summary: `Transcript of the live call, in Tamil. No audio was recorded and no separate analysis was run.${
+      summary: `Transcript of the live call, in Tamil. No separate analysis was run.${
         untranslated
           ? ` ${untranslated} line(s) could not be translated and are shown as spoken.`
           : ''
