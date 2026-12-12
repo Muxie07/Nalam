@@ -177,7 +177,11 @@ serveEdge(async (request) => {
             StatusCallback: `${statusUrl}?callId=${encodeURIComponent(callId)}&signature=${encodeURIComponent(statusSignature)}`,
             StatusCallbackMethod: 'POST',
             StatusCallbackEvent: 'initiated ringing answered completed',
-            ...demoRecordingParams(contact.phone, env.get('DEMO_RECORD_NUMBERS')),
+            ...demoRecordingParams(
+              contact.phone,
+              env.get('DEMO_RECORD_NUMBERS'),
+              `${base}/recording-callback`,
+            ),
           });
           failureStage = 'twilio_create_call';
           failureCode = 'twilio_request_unreachable';

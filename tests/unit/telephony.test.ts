@@ -96,12 +96,15 @@ describe('publicCallbackUrl', () => {
 describe('demo recording', () => {
   it('records only numbers on the allow list', () => {
     const list = '+919876543210, +15550100';
-    expect(demoRecordingParams('+919876543210', list)).toEqual({
+    const callback = 'https://example.test/recording-callback';
+    expect(demoRecordingParams('+919876543210', list, callback)).toEqual({
       Record: 'true',
       RecordingChannels: 'mono',
+      RecordingStatusCallback: callback,
+      RecordingStatusCallbackEvent: 'completed absent',
     });
-    expect(demoRecordingParams('+919800000000', list)).toEqual({});
-    expect(demoRecordingParams('+919876543210', undefined)).toEqual({});
-    expect(demoRecordingParams('+919876543210', 'not-a-number')).toEqual({});
+    expect(demoRecordingParams('+919800000000', list, callback)).toEqual({});
+    expect(demoRecordingParams('+919876543210', undefined, callback)).toEqual({});
+    expect(demoRecordingParams('+919876543210', 'not-a-number', callback)).toEqual({});
   });
 });
