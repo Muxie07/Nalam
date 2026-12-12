@@ -796,6 +796,8 @@ export default function App() {
   const nav = pages
     .filter((item) => item !== 'voice-test' || (localHost && geminiVoiceTestEnabled))
     .filter((item) => item !== 'web-voice' || webVoiceAvailable)
+    // The hospital list is the phone agent's data, kept in the project; it has no menu entry.
+    .filter((item) => item !== 'hospitals')
     .map((item) => (
       <button
         key={item}
