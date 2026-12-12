@@ -13,12 +13,21 @@ export function isTelephonyEnabled(value: string | undefined): boolean {
 export function demoRecordingParams(
   phone: string,
   allowList: string | undefined,
+  callbackUrl: string,
 ): Record<string, string> {
   const numbers = (allowList ?? '')
     .split(',')
     .map((number) => number.trim())
     .filter(isE164);
-  return numbers.includes(phone) ? { Record: 'true', RecordingChannels: 'mono' } : {};
+  // The callback saves the recording on the call row so the dashboard can play it.
+  return numbers.includes(phone)
+    ? {
+        Record: 'true',
+        RecordingChannels: 'mono',
+        RecordingStatusCallback: callbackUrl,
+        RecordingStatusCallbackEvent: 'completed absent',
+      }
+    : {};
 }
 
 export function isE164(value: unknown): value is string {
