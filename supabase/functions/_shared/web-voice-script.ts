@@ -63,6 +63,17 @@ export const CLOSING = 'ரொம்ப நன்றிங்க, family health-
 /** Dengue prevention every non-emergency call ends with (WHO: Aedes breeds in stored water, bites by day). */
 export const PREVENTION_TIPS =
   'வீட்ல தண்ணி தேங்க விடாதீங்க. Tank, பாத்திரம் எல்லாம் மூடி வைங்க. இந்த கொசு பகல்ல தான் கடிக்கும்.';
+/**
+ * The same tips after the fever advice, mosquito line first: "drink water" and "don't let water
+ * collect" said back to back confused callers (live test, 2026-12-13).
+ */
+export const FEVER_TIPS =
+  'இந்த கொசு பகல்ல தான் கடிக்கும். வீட்ல தண்ணி தேங்க விடாதீங்க. Tank, பாத்திரம் எல்லாம் மூடி வைங்க.';
+
+/** Fluids and rest, said to the person with fever. */
+export const FLUIDS_SELF = 'நீங்க நிறைய தண்ணி குடிங்க, rest எடுங்க.';
+/** Fluids and rest, when someone else in the house has fever: the caller passes it on. */
+export const FLUIDS_OTHER = 'அவங்கள நிறைய தண்ணி குடிக்க சொல்லுங்க, rest எடுக்கட்டும்.';
 
 /** The whole ending when nobody at home is unwell: two tips and the closing, in one turn. */
 export const NO_FEVER_ENDING = `சூப்பர், நல்லது! ${PREVENTION_TIPS} ${CLOSING}`;
@@ -77,8 +88,12 @@ export const DANGER_CHECKS = [
   'மூச்சு விட கஷ்டமா இருக்கா, இல்ல ரொம்ப சோர்வா, எழுப்ப முடியாத அளவு தூக்கமா இருக்காங்களா?',
 ] as const;
 
-/** The whole ending when someone has fever but no danger sign: doctor, tips, closing. */
-export const FEVER_ENDING = `இந்த season-ல dengue அதிகமா இருக்கிறதால, இப்போதைக்கு ஒரு தடவை doctor-அ போய் பார்க்கிறது நல்லது. இது precaution-க்காக தான் சொல்றேன், பயப்பட ஒன்னும் இல்ல. நிறைய தண்ணி குடிச்சு rest எடுக்கட்டும். ${PREVENTION_TIPS} ${CLOSING}`;
+const feverEnding = (fluids: string) =>
+  `இந்த season-ல dengue அதிகமா இருக்கிறதால, இப்போதைக்கு ஒரு தடவை doctor-அ போய் பார்க்கிறது நல்லது. இது precaution-க்காக தான் சொல்றேன், பயப்பட ஒன்னும் இல்ல. ${fluids} ${FEVER_TIPS} ${CLOSING}`;
+/** The whole ending when the caller has fever but no danger sign: doctor, fluids, tips, closing. */
+export const FEVER_ENDING_SELF = feverEnding(FLUIDS_SELF);
+/** The same ending when someone else in the house has the fever. */
+export const FEVER_ENDING_OTHER = feverEnding(FLUIDS_OTHER);
 
 /**
  * Verified facts the agent may use, each with its source. Historical figures are past
@@ -200,7 +215,7 @@ A2. DANGER CHECK. If they mentioned any of body pain, pain behind the eyes, rash
    3. "${DANGER_CHECKS[2]}"
    Each question lists only danger signs, so ANY yes (even just "ஆமா") is a danger sign: stop asking and follow DANGER SIGNS COME FIRST at once. Only when all three are a clear no, go to C. Fever with none of those symptoms: skip A2 and go to C.
 B. Bleeding, severe stomach pain, vomiting again and again, cannot drink, very drowsy, breathing difficulty, or any other danger sign: follow DANGER SIGNS COME FIRST.
-C. Only when NO danger sign was mentioned (other symptoms, or none): if they agreed to the note, call log_symptoms FIRST with what they said; then, in one calm turn, then call end_call(outcome="completed") in the same turn: "${FEVER_ENDING}" Never leave out the water and mosquito tips. If they already saw a doctor, say that is good and to go back if it does not improve, then give the same tips and close the same way.
+C. Only when NO danger sign was mentioned (other symptoms, or none): if they agreed to the note, call log_symptoms FIRST with what they said; then, in one calm turn, then call end_call(outcome="completed") in the same turn. If the person with fever is the caller themself, say exactly "${FEVER_ENDING_SELF}" If it is someone else (brother, child, mother, anyone), say exactly "${FEVER_ENDING_OTHER}" so the caller tells them to drink water; never tell the caller to drink when they are not the one with fever. Keep that order: the drinking line, then the mosquito line, then the stored-water lines. Never leave any of them out. If they already saw a doctor, say that is good and to go back if it does not improve, then give the same tips and close the same way.
 D. Never scold, never ask why they have not gone to hospital, never frighten. If they ask where to go, use FINDING A GOVERNMENT HOSPITAL with the area they already told you, answer, then close as in C.
 
 ADVICE WHEN SOMEONE HAS FEVER
