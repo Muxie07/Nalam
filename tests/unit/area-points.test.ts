@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { areaPoints, locateArea } from '../../apps/dashboard/src/area-points';
 import { buildMonitoringRows, type MonitoringSymptom } from '../../apps/dashboard/src/monitoring';
 import {
-  FEVER_ENDING,
+  FEVER_ENDING_OTHER,
+  FEVER_TIPS,
+  FEVER_ENDING_SELF,
+  FLUIDS_OTHER,
+  FLUIDS_SELF,
   NO_FEVER_ENDING,
   PREVENTION_TIPS,
 } from '../../supabase/functions/_shared/web-voice-script';
@@ -68,7 +72,15 @@ describe('surveillance map', () => {
 describe('call endings', () => {
   it('give the water and mosquito tips with and without fever', () => {
     expect(NO_FEVER_ENDING).toContain(PREVENTION_TIPS);
-    expect(FEVER_ENDING).toContain(PREVENTION_TIPS);
-    expect(FEVER_ENDING).toContain('doctor');
+    for (const [ending, fluids] of [
+      [FEVER_ENDING_SELF, FLUIDS_SELF],
+      [FEVER_ENDING_OTHER, FLUIDS_OTHER],
+    ]) {
+      expect(ending).toContain('doctor');
+      expect(ending).toContain(`${fluids} ${FEVER_TIPS}`);
+    }
+    // "Drink water" and "don't let water collect" are never said back to back.
+    expect(FEVER_TIPS.startsWith('இந்த கொசு')).toBe(true);
+    expect(FEVER_ENDING_OTHER).toContain('குடிக்க சொல்லுங்க');
   });
 });
