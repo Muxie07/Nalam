@@ -58,6 +58,31 @@ const createRnnoise =
         () => import('npm:@shiguredo/rnnoise-wasm@2025.1.5'),
       )
     : undefined;
+/** Model events (nudges, errors, close), never words or audio. */
+function modelLog(callId: string, event: string, fields?: Record<string, unknown>) {
+  console.info(JSON.stringify({ gate: `model.${event}`, call_id: callId, ...fields }));
+}
+
+/**
+ * What the model sent, by field name only: caller speech heard, transcribed, interrupted, turn
+ * complete, tool call. Audio and transcript chunks are counted per turn, not logged one by one,
+ * so a stuck call shows whether the caller was heard and whether the model answered.
+ */
+function modelTrace(callId: string) {
+  const skip = new Set(['serverContent.modelTurn', 'serverContent.outputTranscription']);
+  let heard = 0;
+  return (fields: string[]) => {
+    if (fields.includes('serverContent.inputTranscription')) {
+      heard += 1;
+      if (heard > 1) return;
+    }
+    const shown = fields.filter((field) => !skip.has(field) && field !== 'usageMetadata');
+    if (!shown.length) return;
+    if (shown.some((field) => field !== 'serverContent.inputTranscription')) heard = 0;
+    console.info(JSON.stringify({ gate: 'model.message', call_id: callId, fields: shown }));
+  };
+}
+
 /** One conversation per call; a second stream for the same call is refused. */
 const liveCalls = new Set<string>();
 
@@ -107,7 +132,10 @@ deno.serve((request) => {
             env.get('WEB_VOICE_TRANSLATE_MODEL'),
           ),
           connectAgent: (): WebVoiceSocket =>
-            createGeminiAgentSocket(new WebSocket(geminiLiveUrl(geminiKey)) as RawSocket),
+            createGeminiAgentSocket(new WebSocket(geminiLiveUrl(geminiKey)) as RawSocket, {
+              log: (event, fields) => modelLog(claimed, event, fields),
+              trace: modelTrace(claimed),
+            }),
           // "Hello?" was already played from the recording: the model waits for the reply.
           settings: () =>
             withoutOpening(
