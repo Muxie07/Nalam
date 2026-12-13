@@ -349,6 +349,43 @@
       .button[hidden] {
         display: none;
       }
+      .contact-form {
+        display: grid;
+        gap: 16px;
+        max-width: 560px;
+        margin-top: 40px;
+      }
+      .contact-form input,
+      .contact-form textarea {
+        font: inherit;
+        font-size: 15px;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 15px 16px;
+        resize: vertical;
+      }
+      .contact-form input:focus,
+      .contact-form textarea:focus {
+        outline: 2px solid var(--green);
+        outline-offset: 1px;
+      }
+      .contact-form .button {
+        justify-self: start;
+        margin: 4px 0 0;
+        border: 0;
+        cursor: pointer;
+        font: inherit;
+      }
+      .direct {
+        margin-top: 24px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .direct a {
+        color: var(--ink);
+      }
       .ghost {
         background: transparent;
         color: var(--ink);
@@ -657,14 +694,36 @@
 
     <section id="contact">
       <div class="wrap">
-        <span class="eyebrow">Contact</span>
-        <h2>Bring Nalam to your institution.</h2>
-        <p class="sub">For government health teams, hospitals and public health programmes.</p>
+        <span class="eyebrow">Get started</span>
+        <h2>Let's talk about your use case.</h2>
         <p class="sub">
-          Built by Mufeed with TypeScript, React, Supabase, Twilio and the Gemini Live API.
+          Nalam is in early development. If you are a government body, institution or organisation
+          interested in voice outreach in local languages, I would like to hear from you.
         </p>
-        <p class="sub" id="soon">Contact email coming soon.</p>
-        <a class="button" id="mail" hidden></a>
+        <form id="contact-form" class="contact-form">
+          <input name="name" type="text" placeholder="Your name" aria-label="Your name" required />
+          <input
+            name="email"
+            type="email"
+            placeholder="Email address"
+            aria-label="Email address"
+            required
+          />
+          <textarea
+            name="message"
+            rows="4"
+            placeholder="Tell us about your use case..."
+            aria-label="Your use case"
+            required
+          ></textarea>
+          <button class="button" type="submit">Get in touch</button>
+        </form>
+        <p class="direct">
+          Or reach me directly at
+          <a id="mail" href="mailto:mufeed@amufeed.com" target="_blank" rel="noopener"
+            >mufeed@amufeed.com</a
+          >
+        </p>
       </div>
     </section>
 
@@ -676,15 +735,23 @@
     </footer>
 
     <script>
-      // Put your address between the quotes and the email button appears.
+      // Messages open in Gmail's compose window, addressed to this inbox. Nothing is stored here.
       const CONTACT_EMAIL = 'mufeed@amufeed.com';
-      if (CONTACT_EMAIL) {
-        const mail = document.getElementById('mail');
-        mail.href = `mailto:${CONTACT_EMAIL}`;
-        mail.textContent = CONTACT_EMAIL;
-        mail.hidden = false;
-        document.getElementById('soon').hidden = true;
-      }
+      const gmailCompose = (subject = '', body = '') =>
+        'https://mail.google.com/mail/?view=cm&fs=1&to=' +
+        encodeURIComponent(CONTACT_EMAIL) +
+        '&su=' +
+        encodeURIComponent(subject) +
+        '&body=' +
+        encodeURIComponent(body);
+      document.getElementById('mail').href = gmailCompose('Nalam enquiry');
+      document.getElementById('contact-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const form = new FormData(event.target);
+        const name = String(form.get('name')).trim();
+        const body = `${String(form.get('message')).trim()}\n\n${name}\n${String(form.get('email')).trim()}`;
+        window.open(gmailCompose(`Nalam enquiry from ${name}`, body), '_blank', 'noopener');
+      });
       const audio = document.querySelector('audio');
       const button = document.querySelector('.play');
       const time = document.querySelector('.time');
