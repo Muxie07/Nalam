@@ -64,7 +64,7 @@ export interface RawSocket {
   close(code?: number, reason?: string): void;
   addEventListener(
     type: EventName,
-    listener: (event: { data?: unknown; code?: number }) => void,
+    listener: (event: { data?: unknown; code?: number; reason?: string }) => void,
   ): void;
 }
 
@@ -306,12 +306,19 @@ export function createGeminiAgentSocket(
       }
       onGemini(message);
     });
+    // One failing message must not break the chain: every later message (the agent's voice,
+    // the close) would be dropped and the caller left in silence (seen live, 2026-12-13).
+    queue = queue.catch((error: unknown) => {
+      options.log?.('message_failed', {
+        error: (error instanceof Error ? error.message : String(error)).slice(0, 200),
+      });
+    });
   });
   raw.addEventListener('error', () => emit('error'));
   raw.addEventListener('close', (event) => {
     if (nudgeTimer) clearTimeout(nudgeTimer);
     // 1007/1008 mean the setup or key was rejected; the relay reports it as a closed session.
-    options.log?.('closed', { code: event.code });
+    options.log?.('closed', { code: event.code, reason: String(event.reason ?? '').slice(0, 200) });
     void queue.then(() => emit('close'));
   });
 
