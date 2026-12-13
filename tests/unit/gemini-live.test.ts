@@ -140,6 +140,24 @@ describe('Gemini Live adapter', () => {
     });
   });
 
+  it('tells Gemini to start with the AI introduction as soon as the caller first speaks', async () => {
+    const google = fakeGemini();
+    const { socket } = relaySide(google.raw);
+    const setup = buildGeminiLiveSetup();
+    expect(setup.answerDirective).toContain('AI assistant');
+    socket.send(JSON.stringify(setup));
+    await google.fromGoogle({ serverContent: { inputTranscription: { text: 'ஹலோ' } } });
+    await google.fromGoogle({ serverContent: { inputTranscription: { text: ' ஆமா' } } });
+    const directives = google.sent.filter((message) =>
+      JSON.stringify(message).includes('The person has answered'),
+    );
+    expect(directives).toHaveLength(1);
+    // A phone call that confirms the name first has no such directive.
+    expect(
+      buildGeminiLiveSetup({}, { channel: 'phone', recipientName: 'Meena' }).answerDirective,
+    ).toBe('');
+  });
+
   it('sends the setup, then the greeting directive after setupComplete', async () => {
     const google = fakeGemini();
     const { socket, received } = relaySide(google.raw);

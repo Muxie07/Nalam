@@ -9,7 +9,7 @@ import {
   buildWebVoiceInstruction,
   type WebVoiceCallOptions,
 } from './web-voice-settings.ts';
-import { OPENING_LINE } from './web-voice-script.ts';
+import { buildGreeting, OPENING_LINE, spokenName } from './web-voice-script.ts';
 
 export interface GeminiLiveOptions {
   model?: string;
@@ -58,7 +58,14 @@ export function buildGeminiLiveInstruction(call: WebVoiceCallOptions = {}): stri
 
 /** For a call whose opening line was already played: the model does not speak first. */
 export function withoutOpening(setup: GeminiSetupMessage): GeminiSetupMessage {
-  return { ...setup, greetingDirective: '' };
+  return { ...setup, greetingDirective: '', answerDirective: '' };
+}
+
+/** With no name to confirm, the reply to the caller's first words starts with the AI intro. */
+function answerDirective(call: WebVoiceCallOptions): string {
+  const context = { authorizedOrg: call.authorizedOrg, channel: call.channel };
+  if (call.channel === 'phone' && spokenName(call.recipientName)) return '';
+  return `(The person has answered. Your reply now starts word for word with "${buildGreeting(context)}", including the words AI assistant, and then goes straight on with step 2 in the same turn.)`;
 }
 
 export function buildGeminiLiveSetup(
@@ -97,5 +104,6 @@ export function buildGeminiLiveSetup(
       outputAudioTranscription: {},
     },
     greetingDirective: `The call has just connected. Say only "${OPENING_LINE}" now, quick, bright and cheerful, the way a friendly person starts a phone call, then stop and wait for the reply. Do not say the greeting yet.`,
+    answerDirective: answerDirective(call),
   };
 }

@@ -38,6 +38,11 @@ export interface GeminiSetupMessage {
   setup: Record<string, unknown>;
   /** Sent as text after setupComplete so the agent speaks first. */
   greetingDirective: string;
+  /**
+   * Sent once, as soon as the caller first speaks, so the reply to their "hello" starts with the
+   * AI introduction. In the system instruction alone it was skipped in about half the calls.
+   */
+  answerDirective?: string;
 }
 
 interface GeminiServerMessage {
@@ -128,6 +133,7 @@ export function createGeminiAgentSocket(
   };
 
   let greetingDirective = '';
+  let answerDirective = '';
   let userText = '';
   let agentText = '';
   let agentAudioThisTurn = false;
@@ -217,6 +223,10 @@ export function createGeminiAgentSocket(
     if (content) {
       if (content.inputTranscription?.text) {
         if (!userText) toRelay({ type: 'CallerActivity' });
+        if (answerDirective) {
+          toGemini({ realtimeInput: { text: answerDirective } });
+          answerDirective = '';
+        }
         userText = joinChunk(userText, content.inputTranscription.text);
         if (!nudgeTimer) awaitReply();
       }
@@ -284,6 +294,7 @@ export function createGeminiAgentSocket(
     if (message.type === 'GeminiSetup') {
       const setup = message as unknown as GeminiSetupMessage;
       greetingDirective = setup.greetingDirective;
+      answerDirective = setup.answerDirective ?? '';
       toGemini({ setup: setup.setup });
     } else if (message.type === 'FunctionCallResponse') {
       const id = String(message.id ?? '');
