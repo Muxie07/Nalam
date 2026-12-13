@@ -16,6 +16,8 @@ export interface AreaPoint {
   /** Danger sign or possible dengue. */
   serious: number;
   tone: Exclude<Tone, 'none'>;
+  /** Each call behind the point ("13 Dec 2026, 5:20 pm · Contact"), so staff can check it. */
+  sources: string[];
 }
 
 const PLACES = new Map(CHENNAI_AREAS.map(([name, , lat, lng]) => [name.toLowerCase(), [lat, lng]]));
@@ -52,8 +54,10 @@ export function areaPoints(rows: MonitoringRow[]): { points: AreaPoint[]; unplac
       fever: 0,
       serious: 0,
       tone: 'green',
+      sources: [],
     };
     point.calls += 1;
+    point.sources.push(`${row.date} · ${row.contact}`);
     if (tone === 'green') point.noFever += 1;
     if (tone === 'orange') point.fever += 1;
     if (tone === 'red') point.serious += 1;

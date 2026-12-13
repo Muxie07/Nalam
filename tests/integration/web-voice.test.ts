@@ -282,6 +282,30 @@ describe('consent and health tools', () => {
     expect(session().symptomReport).toMatchObject({ area: 'Choolaimedu' });
   });
 
+  it('never saves an area the caller did not say or confirm (map dot in Ambattur, 2026-12-13)', async () => {
+    const { agent, session } = await readySession();
+    agent.send({ type: 'ConversationText', role: 'user', content: 'நான் அண்ணா நகர்ல இருக்கேன்' });
+    agent.callFunction('a', 'check_area', { heard: 'Anna Nagar' });
+    await waitUntil(() => Boolean(agent.functionResult('a')));
+    agent.send({ type: 'ConversationText', role: 'user', content: 'சரி, நோட் பண்ணிக்கோங்க' });
+    agent.callFunction('c', 'log_symptoms', { consent_given: true, consent_only: true });
+    // The model names a different place than the one checked with the caller.
+    agent.callFunction('h', 'note_household', { area: 'Ambattur' });
+    agent.callFunction('r', 'log_symptoms', { consent_given: true, anyone_with_fever: false });
+    await waitUntil(() => Boolean(agent.functionResult('r')));
+    expect(session().symptomReport).toMatchObject({ area: 'Anna Nagar' });
+  });
+
+  it('saves no area when nothing was said or checked', async () => {
+    const { agent, session } = await readySession();
+    agent.send({ type: 'ConversationText', role: 'user', content: 'சரி' });
+    agent.callFunction('c', 'log_symptoms', { consent_given: true, consent_only: true });
+    agent.callFunction('h', 'note_household', { area: 'Ambattur' });
+    agent.callFunction('r', 'log_symptoms', { consent_given: true, anyone_with_fever: false });
+    await waitUntil(() => Boolean(agent.functionResult('r')));
+    expect(session().symptomReport?.area ?? null).toBeNull();
+  });
+
   it('keeps a day count the caller gave before being asked (eval danger03)', async () => {
     const { agent, session } = await readySession();
     agent.send({ type: 'ConversationText', role: 'user', content: 'சரி' });
@@ -336,6 +360,7 @@ describe('consent and health tools', () => {
     agent.callFunction('early', 'note_household', { area: 'Anna Nagar' });
     await waitUntil(() => Boolean(agent.functionResult('early')));
     expect(JSON.stringify(agent.functionResult('early'))).toContain('error');
+    agent.send({ type: 'ConversationText', role: 'user', content: 'நான் அண்ணா நகர்ல இருக்கேன்' });
     agent.send({ type: 'ConversationText', role: 'user', content: 'சரி' });
     agent.callFunction('c', 'log_symptoms', { consent_given: true, consent_only: true });
     agent.send({

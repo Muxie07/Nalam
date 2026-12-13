@@ -16,7 +16,7 @@ import {
   type SymptomPayload,
   type SymptomReportRecord,
 } from './health-tools.ts';
-import { type AreaMatch, matchArea } from './area-match.ts';
+import { type AreaMatch, exactAreasIn, matchArea } from './area-match.ts';
 import { type FinderDependencies, findNearbyGovernmentHospitals } from './hospital-finder.ts';
 import { logGate } from './logger.ts';
 import {
@@ -350,10 +350,29 @@ export function handleWebVoiceSocket(
       .filter((turn) => turn.role === 'user')
       .map((turn) => turn.text)
       .join(' ');
+  /**
+   * The area to save: the model's place name only when it is the place check_area settled, or
+   * one the caller said themselves; else the checked place; else nothing.
+   */
+  const verifiedArea = (proposed: string): string | undefined => {
+    const said = everythingCallerSaid();
+    const match = matchArea(proposed, said);
+    const named =
+      match.status === 'found' || (match.status === 'corrected' && !match.confirm)
+        ? match.area
+        : undefined;
+    const spoken = new Set(exactAreasIn(said).map((row) => row[0]));
+    const parts = (area: string) => area.split(',').map((part) => part.trim());
+    if (named && (named === checkedArea || parts(named).some((part) => spoken.has(part))))
+      return named;
+    return checkedArea;
+  };
   /** Set when the caller agreed to the note during this call; nothing is stored without it. */
   let noteAgreed = false;
   /** Area, pincode, household size and members, kept for every later symptom report. */
   let household: Record<string, unknown> = {};
+  /** The place check_area settled with the caller; the only area saved besides one they said. */
+  let checkedArea: string | undefined;
   /** The last symptom report saved in this call, and whether the agent just asked for fever days. */
   let lastReport: SymptomReportRecord | undefined;
   let askedDays = false;
@@ -589,16 +608,22 @@ export function handleWebVoiceSocket(
       log('info', 'web_voice.area', match.status === 'not_found' ? 'failed' : 'passed', {
         reason: match.status,
       });
+      if (match.area && (match.status === 'found' || !match.confirm)) checkedArea = match.area;
       return { ...match, next: areaAdvice(match) };
     }
     if (name === 'note_household') {
       if (call.consentStatus !== 'given')
         throw new Error('Household details need a yes to the note question first.');
-      // The saved area is the real place name when it is certain; otherwise what was said.
       if (typeof args.area === 'string' && args.area.trim()) {
-        const match = matchArea(args.area, everythingCallerSaid());
-        if (match.status === 'found' || (match.status === 'corrected' && !match.confirm))
-          args = { ...args, area: match.area };
+        const area = verifiedArea(args.area);
+        if (area) args = { ...args, area };
+        else {
+          // A place nobody said or confirmed must not reach the map (a live call put a dot in
+          // Ambattur, 2026-12-13). The area is left out rather than guessed.
+          const { area: _unverified, ...rest } = args;
+          args = rest;
+          log('warn', 'web_voice.area', 'failed', { reason: 'not_said_or_checked' });
+        }
       }
       if (args.household_size !== undefined && !callerSaidHeadcount()) delete args.household_size;
       for (const field of HOUSEHOLD_FIELDS)

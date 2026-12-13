@@ -60,7 +60,8 @@ function AreaMap({ points }: { points: AreaPoint[] }) {
       })
         .bindTooltip(
           `<strong>${escapeHtml(point.area)}</strong><br>${point.calls} call${point.calls === 1 ? '' : 's'}: ` +
-            `${point.noFever} no fever, ${point.fever} fever, ${point.serious} danger / possible dengue`,
+            `${point.noFever} no fever, ${point.fever} fever, ${point.serious} danger / possible dengue` +
+            point.sources.map((source) => `<br><small>${escapeHtml(source)}</small>`).join(''),
         )
         .addTo(layer.current);
     }
@@ -118,6 +119,7 @@ export default function AreaMapPanel({ rows }: { rows: MonitoringRow[] }) {
                 <th>Fever</th>
                 <th>Danger / possible dengue</th>
                 <th>Map colour</th>
+                <th>Calls behind it</th>
               </tr>
             </thead>
             <tbody>
@@ -131,6 +133,13 @@ export default function AreaMapPanel({ rows }: { rows: MonitoringRow[] }) {
                   <td>{point.fever}</td>
                   <td>{point.serious}</td>
                   <td className={`sheet-cell tone-${point.tone}`}>{LABELS[point.tone]}</td>
+                  <td>
+                    {point.sources.map((source) => (
+                      <div key={source}>
+                        <small>{source}</small>
+                      </div>
+                    ))}
+                  </td>
                 </tr>
               ))}
             </tbody>
