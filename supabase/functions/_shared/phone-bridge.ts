@@ -42,9 +42,10 @@ export const PHONE_LIMITS: Partial<WebVoiceLimits> = {
 /**
  * Supabase allows each function about 2 s of CPU for the whole call, and a live call was killed
  * by "CPU Time exceeded" after two minutes (2026-12-02). Caller audio is therefore forwarded in
- * 100 ms batches (five Twilio frames) instead of one message every 20 ms.
+ * batches instead of one message every 20 ms. The phone now runs on Cloud Run, which has the CPU,
+ * so batches are 40 ms (two frames): the model hears the caller sooner.
  */
-const BATCH_FRAMES = 5;
+const BATCH_FRAMES = 2;
 
 /** Everything the engine needs for one authorised call. */
 export type PhoneSession = Pick<
