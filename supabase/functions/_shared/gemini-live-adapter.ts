@@ -87,7 +87,9 @@ export interface GeminiAdapterOptions {
   afterToolNudgeMs?: number;
 }
 
-const DEFAULT_REPLY_NUDGE_MS = 8_000;
+// Replies start within 2-3 s (slowest seen on live calls: 3.9 s). A live call on 2026-12-13
+// heard the caller, then stalled 7 s until prompted, so the prompt comes after 4.5 s, not 8 s.
+const DEFAULT_REPLY_NUDGE_MS = 4_500;
 const DEFAULT_AFTER_TOOL_NUDGE_MS = 4_000;
 /** Longest wait for the remaining answers of a group before the ones in hand are sent. */
 const TOOL_GROUP_WAIT_MS = 3_000;
