@@ -705,6 +705,7 @@ export function handleWebVoiceSocket(
       return { ...result, notification_recorded: false, demo_only: true };
     }
     if (name === 'end_call') {
+      await saveMissedDays();
       const outcome = String(args.outcome ?? 'completed');
       if (outcome === 'declined' && call.consentStatus === 'unknown') {
         call.consentStatus = 'declined';
@@ -827,6 +828,31 @@ export function handleWebVoiceSocket(
     if (counts.size !== 1) return people;
     const [days] = counts;
     return people.map((person) => (person === fever[0] ? { ...person, fever_days: days } : person));
+  };
+
+  /**
+   * Eval fever02 (2026-12-13): the caller gave the day count to "யாருக்கு இருக்கு?" and the model
+   * never saved it. Before the call ends, a fever report with no count gets the one count the
+   * caller said, under the same rule as withSpokenDays.
+   */
+  const saveMissedDays = async () => {
+    if (call?.consentStatus !== 'given' || !lastReport?.anyone_with_fever) return;
+    const people: unknown[] = lastReport.affected_people.length
+      ? lastReport.affected_people
+      : [{ symptoms: ['fever'] }];
+    const filled = withSpokenDays(people);
+    if (filled === people) return;
+    try {
+      await runTool('log_symptoms', {
+        consent_given: true,
+        anyone_with_fever: true,
+        affected_people: filled,
+        ...(lastReport.red_flag ? { red_flag: true } : {}),
+      });
+      log('info', 'web_voice.fever_days', 'passed', { reason: 'saved_at_end' });
+    } catch {
+      log('warn', 'web_voice.fever_days', 'failed', { reason: 'save_failed' });
+    }
   };
 
   const saveFeverDays = async (callerWords: string) => {

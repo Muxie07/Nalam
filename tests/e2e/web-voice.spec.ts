@@ -63,7 +63,7 @@ test('browser voice demo: microphone, transcript, interruption, mute and end', a
     const state = page.getByTestId('web-voice-state');
     const start = page.getByRole('button', { name: 'Start conversation' });
     await expect(start).toBeDisabled();
-    await page.getByRole('checkbox').check();
+    await page.getByRole('checkbox', { name: /I understand/ }).check();
     await start.click();
     await expect(state).toHaveText('Listening');
     await expect(page.getByText('This server has no database: nothing is saved.')).toBeVisible();

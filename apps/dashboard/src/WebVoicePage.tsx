@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  type ConversationRecorder,
   createPcmPlayer,
   type Microphone,
   type PcmPlayer,
+  startConversationRecorder,
   startMicrophone,
 } from './web-voice-audio';
 
@@ -111,11 +113,23 @@ export default function WebVoicePage({
   const socketRef = useRef<WebSocket | null>(null);
   const microphoneRef = useRef<Microphone | null>(null);
   const playerRef = useRef<PcmPlayer | null>(null);
+  const recorderRef = useRef<ConversationRecorder | null>(null);
+  const [record, setRecord] = useState(false);
+  const [recording, setRecording] = useState<{ url: string; name: string } | null>(null);
   const awaitingDrainRef = useRef(false);
   /** Increments on every start and end, so a superseded start cannot revive a session. */
   const attemptRef = useRef(0);
 
   const release = useCallback(() => {
+    // Stopped first, while the microphone and the agent's voice are still connected.
+    const recorder = recorderRef.current;
+    recorderRef.current = null;
+    if (recorder)
+      void recorder.stop().then((blob) => {
+        if (!blob.size) return;
+        const stamp = new Date().toISOString().slice(0, 19).replaceAll(':', '-');
+        setRecording({ url: URL.createObjectURL(blob), name: `nalam-voice-demo-${stamp}.webm` });
+      });
     microphoneRef.current?.stop();
     microphoneRef.current = null;
     playerRef.current?.close();
@@ -189,6 +203,10 @@ export default function WebVoicePage({
     setSaving(null);
     setMuted(false);
     setElapsed(0);
+    setRecording((previous) => {
+      if (previous) URL.revokeObjectURL(previous.url);
+      return null;
+    });
     setPhase('requesting_mic');
     try {
       const token = await getAccessToken();
@@ -207,6 +225,8 @@ export default function WebVoicePage({
       });
       if (!current()) return microphone.stop();
       microphoneRef.current = microphone;
+      if (record)
+        recorderRef.current = startConversationRecorder([microphone.stream, player.stream]);
       setPhase('connecting');
       const socket = new WebSocket(RELAY_URL);
       socket.binaryType = 'arraybuffer';
@@ -376,6 +396,18 @@ export default function WebVoicePage({
               />
               <span>I understand and want to start a voice session.</span>
             </label>
+            <label className="voice-cost-accept">
+              <input
+                type="checkbox"
+                checked={record}
+                onChange={(event) => setRecord(event.target.checked)}
+                disabled={active}
+              />
+              <span>
+                Record this conversation (your voice and NALAM&apos;s). The file stays on this
+                computer; it is not uploaded.
+              </span>
+            </label>
           </div>
           <div className="voice-test-actions">
             {!active ? (
@@ -402,6 +434,20 @@ export default function WebVoicePage({
               </>
             )}
           </div>
+          {record && active && (
+            <p className="voice-tool-notice" role="status">
+              ● Recording this conversation on this computer.
+            </p>
+          )}
+          {recording && !active && (
+            <div className="report-audio" data-testid="web-voice-recording">
+              <strong>Recording</strong>
+              <audio controls src={recording.url} />
+              <a className="outline-button small" href={recording.url} download={recording.name}>
+                Download
+              </a>
+            </div>
+          )}
           {saving !== null && (
             <p className="voice-tool-notice" role="status">
               {saving
