@@ -78,9 +78,16 @@ export interface GeminiAdapterOptions {
    * once to reply. Live tests saw Gemini occasionally stay silent after a short answer.
    */
   replyNudgeMs?: number;
+  /** Silence allowed after tool answers before Gemini is asked to continue. */
+  afterToolNudgeMs?: number;
 }
 
 const DEFAULT_REPLY_NUDGE_MS = 8_000;
+const DEFAULT_AFTER_TOOL_NUDGE_MS = 4_000;
+/** Longest wait for the remaining answers of a group before the ones in hand are sent. */
+const TOOL_GROUP_WAIT_MS = 3_000;
+const AFTER_TOOL_NUDGE =
+  '(The tools have answered and the caller is waiting in silence. Continue the conversation now with your next line, following your instructions.)';
 const REPLY_NUDGE =
   '(The caller has finished speaking and is waiting. Reply now to what they said, following your instructions.)';
 
@@ -131,16 +138,34 @@ export function createGeminiAgentSocket(
   let nudgeTimer: ReturnType<typeof setTimeout> | undefined;
   let nudgedThisTurn = false;
   const nudgeMs = options.replyNudgeMs ?? DEFAULT_REPLY_NUDGE_MS;
-  /** The caller finished a turn: start waiting for Gemini's reply. */
-  const awaitReply = () => {
+  const afterToolNudgeMs = options.afterToolNudgeMs ?? DEFAULT_AFTER_TOOL_NUDGE_MS;
+  /** The caller finished a turn, or a tool was answered: start waiting for Gemini's reply. */
+  const awaitReply = (ms = nudgeMs, text = REPLY_NUDGE) => {
     if (nudgeTimer) clearTimeout(nudgeTimer);
     nudgeTimer = setTimeout(() => {
       nudgeTimer = undefined;
       if (nudgedThisTurn) return;
       nudgedThisTurn = true;
       options.log?.('reply_nudge');
-      toGemini({ realtimeInput: { text: REPLY_NUDGE } });
-    }, nudgeMs);
+      toGemini({ realtimeInput: { text } });
+    }, ms);
+  };
+  /**
+   * Answers to tools Gemini asked for together, sent back together in one toolResponse. Sent one
+   * by one, Gemini sometimes never spoke again (live, 2026-12-13: silence after consent + area).
+   */
+  let waiting = new Set<string>();
+  let answers: Array<Record<string, unknown>> = [];
+  let flushTimer: ReturnType<typeof setTimeout> | undefined;
+  const flushAnswers = () => {
+    if (flushTimer) clearTimeout(flushTimer);
+    flushTimer = undefined;
+    waiting = new Set();
+    if (!answers.length) return;
+    toGemini({ toolResponse: { functionResponses: answers } });
+    answers = [];
+    // Gemini must now speak; if it stays silent, it is asked to carry on.
+    awaitReply(afterToolNudgeMs, AFTER_TOOL_NUDGE);
   };
   /** Gemini is replying (audio, transcript or a tool call). */
   const replying = () => {
@@ -225,8 +250,12 @@ export function createGeminiAgentSocket(
       // What the agent already said this turn decides whether end_call is answered.
       flushUser();
       flushAgent();
+      flushAnswers();
+      if (nudgeTimer) clearTimeout(nudgeTimer);
+      nudgeTimer = undefined;
       const functions = message.toolCall.functionCalls.map((call) => {
         if (call.name === 'end_call' && call.id) endCallIds.add(call.id);
+        else if (call.id) waiting.add(call.id);
         return {
           id: call.id,
           name: call.name,
@@ -239,6 +268,7 @@ export function createGeminiAgentSocket(
     for (const id of message.toolCallCancellation?.ids ?? []) {
       cancelled.add(id);
       options.log?.('tool_cancelled');
+      if (waiting.delete(id) && !waiting.size) flushAnswers();
     }
     if (message.goAway) options.log?.('go_away');
   };
@@ -271,8 +301,15 @@ export function createGeminiAgentSocket(
         response: { output },
       };
       // end_call is non-blocking: its answer only prompts a goodbye once the agent is idle.
-      if (endCallIds.has(id)) response.scheduling = 'WHEN_IDLE';
-      toGemini({ toolResponse: { functionResponses: [response] } });
+      if (endCallIds.has(id)) {
+        response.scheduling = 'WHEN_IDLE';
+        toGemini({ toolResponse: { functionResponses: [response] } });
+        return;
+      }
+      answers.push(response);
+      waiting.delete(id);
+      if (!waiting.size) flushAnswers();
+      else flushTimer ??= setTimeout(flushAnswers, TOOL_GROUP_WAIT_MS);
     } else if (message.type === 'UpdatePrompt' && typeof message.prompt === 'string') {
       // The relay's language switch: added as context without starting a reply.
       toGemini({
@@ -317,6 +354,7 @@ export function createGeminiAgentSocket(
   raw.addEventListener('error', () => emit('error'));
   raw.addEventListener('close', (event) => {
     if (nudgeTimer) clearTimeout(nudgeTimer);
+    if (flushTimer) clearTimeout(flushTimer);
     // 1007/1008 mean the setup or key was rejected; the relay reports it as a closed session.
     options.log?.('closed', { code: event.code, reason: String(event.reason ?? '').slice(0, 200) });
     void queue.then(() => emit('close'));

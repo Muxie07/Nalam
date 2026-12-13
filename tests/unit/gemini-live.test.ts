@@ -113,6 +113,33 @@ describe('Gemini Live adapter', () => {
     expect(closed).toBe(true);
   });
 
+  it('answers tools asked together in one message, then nudges if Gemini stays silent (live, 2026-12-13)', async () => {
+    const google = fakeGemini();
+    const socket = createGeminiAgentSocket(google.raw, { afterToolNudgeMs: 20 });
+    await google.fromGoogle({
+      toolCall: {
+        functionCalls: [
+          { id: 'a', name: 'log_symptoms', args: {} },
+          { id: 'b', name: 'note_household', args: {} },
+        ],
+      },
+    });
+    const answer = (id: string) =>
+      socket.send(JSON.stringify({ type: 'FunctionCallResponse', id, name: id, content: '{}' }));
+    answer('a');
+    expect(google.sent.filter((message) => 'toolResponse' in message)).toEqual([]);
+    answer('b');
+    const responses = google.sent.filter((message) => 'toolResponse' in message);
+    expect(responses).toHaveLength(1);
+    expect(responses[0]).toMatchObject({
+      toolResponse: { functionResponses: [{ id: 'a' }, { id: 'b' }] },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(google.sent.at(-1)).toMatchObject({
+      realtimeInput: { text: expect.stringContaining('Continue the conversation') },
+    });
+  });
+
   it('sends the setup, then the greeting directive after setupComplete', async () => {
     const google = fakeGemini();
     const { socket, received } = relaySide(google.raw);
