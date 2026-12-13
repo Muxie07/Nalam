@@ -470,6 +470,24 @@ describe('simulated phone call', () => {
     expect(phone.tables.urgent_flags).toHaveLength(1);
   });
 
+  it('saves a day count the model forgot, before the call ends (eval fever02)', async () => {
+    const phone = await phoneCall();
+    await phone.ready();
+    await phone.say('user', 'சரி, note பண்ணிக்கோங்க');
+    await phone.tool('log_symptoms', { consent_given: true, consent_only: true });
+    await until(() => phone.call().consent_status === 'given');
+    await phone.say('user', 'ஆமா, என் பையனுக்கு fever இருக்கு');
+    await phone.tool('log_symptoms', { consent_given: true, anyone_with_fever: true });
+    await phone.say('agent', 'யாருக்கு இருக்கு?');
+    await phone.say('user', 'மூணு நாளா இருக்கு');
+    const ended = await phone.tool('end_call', { outcome: 'completed' });
+    await until(() => Boolean(phone.answer(ended)));
+    const reports = phone.tables.symptom_reports as Array<{
+      affected_people: Array<{ fever_days?: number }>;
+    }>;
+    expect(reports.at(-1)?.affected_people[0]?.fever_days).toBe(3);
+  });
+
   it('stores no transcript or symptoms when the person declines', async () => {
     const phone = await phoneCall();
     await phone.ready();

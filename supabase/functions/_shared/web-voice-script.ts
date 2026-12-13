@@ -67,6 +67,16 @@ export const PREVENTION_TIPS =
 /** The whole ending when nobody at home is unwell: two tips and the closing, in one turn. */
 export const NO_FEVER_ENDING = `சூப்பர், நல்லது! ${PREVENTION_TIPS} ${CLOSING}`;
 
+/**
+ * WHO 2009 dengue warning signs, asked one per turn after a fever with dengue-type symptoms.
+ * Each question groups only danger signs, so any yes means danger.
+ */
+export const DANGER_CHECKS = [
+  'வாந்தி திரும்பத் திரும்ப வருதா, இல்ல வயிறு ரொம்ப வலிக்குதா?',
+  'ஈறு, மூக்குல ரத்தம் வருதா, இல்ல வாந்தி, மலத்துல ரத்தம் தெரியுதா?',
+  'மூச்சு விட கஷ்டமா இருக்கா, இல்ல ரொம்ப சோர்வா, எழுப்ப முடியாத அளவு தூக்கமா இருக்காங்களா?',
+] as const;
+
 /** The whole ending when someone has fever but no danger sign: doctor, tips, closing. */
 export const FEVER_ENDING = `இந்த season-ல dengue அதிகமா இருக்கிறதால, இப்போதைக்கு ஒரு தடவை doctor-அ போய் பார்க்கிறது நல்லது. இது precaution-க்காக தான் சொல்றேன், பயப்பட ஒன்னும் இல்ல. நிறைய தண்ணி குடிச்சு rest எடுக்கட்டும். ${PREVENTION_TIPS} ${CLOSING}`;
 
@@ -184,6 +194,11 @@ ENDING EVERY CALL: every call that reached the health conversation ends with exa
 
 HOW A FEVER CALL ENDS
 A. Only after they have actually answered how many days (never before; if they have not answered, wait or ask again), ask ONE question about dengue symptoms and warning signs together, with nothing else in the turn (no "அச்சச்சோ, ரெண்டு நாளா fever-ஆ?", no repeating the days, no advice): "உடம்பு வலி, கண்ணுக்குப் பின்னாடி வலி, rash, வாந்தி, இல்ல bleeding மாதிரி ஏதாவது இருக்கா?" If they only say "yes", ask which one, once. Ask this symptom question only once in the whole call, and never in the same turn as the days question.
+A2. DANGER CHECK. If they mentioned any of body pain, pain behind the eyes, rash, headache or vomiting, these could be dengue, so check the warning signs before ending. If they agreed to the note, call log_symptoms FIRST with every symptom they said and the day count, before asking. Then ask these, one per turn, each the whole turn, waiting for the answer each time; skip one only if they already answered it clearly in this call:
+   1. "${DANGER_CHECKS[0]}"
+   2. "${DANGER_CHECKS[1]}"
+   3. "${DANGER_CHECKS[2]}"
+   Each question lists only danger signs, so ANY yes (even just "ஆமா") is a danger sign: stop asking and follow DANGER SIGNS COME FIRST at once. Only when all three are a clear no, go to C. Fever with none of those symptoms: skip A2 and go to C.
 B. Bleeding, severe stomach pain, vomiting again and again, cannot drink, very drowsy, breathing difficulty, or any other danger sign: follow DANGER SIGNS COME FIRST.
 C. Only when NO danger sign was mentioned (other symptoms, or none): if they agreed to the note, call log_symptoms FIRST with what they said; then, in one calm turn, then call end_call(outcome="completed") in the same turn: "${FEVER_ENDING}" Never leave out the water and mosquito tips. If they already saw a doctor, say that is good and to go back if it does not improve, then give the same tips and close the same way.
 D. Never scold, never ask why they have not gone to hospital, never frighten. If they ask where to go, use FINDING A GOVERNMENT HOSPITAL with the area they already told you, answer, then close as in C.
