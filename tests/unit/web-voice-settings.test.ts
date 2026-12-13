@@ -101,7 +101,7 @@ describe('browser voice settings', () => {
     const settings = buildWebVoiceSettings();
     expect(settings.agent.greeting).toBe('Hello?');
     expect(settings.agent.think.prompt).toContain(
-      'say exactly "வணக்கம்! நான் நலம் health awareness team-ல இருந்து பேசுற AI assistant. ரெண்டு நிமிஷம் பேசலாமா?"',
+      'This turn ALWAYS begins with exactly "வணக்கம்! நான் நலம் health awareness team-ல இருந்து பேசுற AI assistant."',
     );
   });
 
@@ -127,6 +127,10 @@ describe('browser voice settings', () => {
   it('asks dengue symptoms in one question and closes without scolding', () => {
     expect(instruction).toContain('கண்ணுக்குப் பின்னாடி வலி, rash, வாந்தி, இல்ல bleeding');
     expect(instruction).toContain('பயப்பட ஒன்னும் இல்ல');
+    // A live call said "I can't give medical advice" after the symptom question (2026-12-13).
+    expect(instruction).toContain('NEVER SAY A DISCLAIMER');
+    // No "can we talk for two minutes?": the call goes straight into why it called.
+    expect(instruction).not.toContain('நிமிஷம் பேசலாமா');
     expect(instruction).not.toContain('ஏங்க இன்னும் hospital போகாம இருக்கீங்க?');
     // A danger sign ends with its own urgent closing, never the calm one.
     const closing = 'ரொம்ப நன்றிங்க, family health-அ பாத்துக்கோங்க. வணக்கம்!';
@@ -159,7 +163,7 @@ describe('browser voice settings', () => {
     expect(authorised.agent.think.prompt).toContain(`${org} (authorised)`);
     const gcc = buildWebVoiceSettings({}, { authorizedOrg: 'சென்னை மாநகராட்சி health department' });
     expect(gcc.agent.think.prompt).toContain(
-      'say exactly "வணக்கம்! நான் சென்னை மாநகராட்சி health department-ல இருந்து AI assistant பேசுறேன். ரெண்டு நிமிஷம் பேசலாமா?"',
+      'begins with exactly "வணக்கம்! நான் சென்னை மாநகராட்சி health department-ல இருந்து AI assistant பேசுறேன்."',
     );
   });
 
