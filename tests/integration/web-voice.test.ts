@@ -11,6 +11,10 @@ import type {
   WebVoiceLimits,
   WebVoiceSocket,
 } from '../../supabase/functions/_shared/web-voice-core';
+import {
+  createGeminiAgentSocket,
+  type RawSocket,
+} from '../../supabase/functions/_shared/gemini-live-adapter';
 import { buildWebVoiceSettings } from '../../supabase/functions/_shared/web-voice-settings';
 import { MemoryWebVoiceStore } from '../../supabase/functions/_shared/web-voice-store';
 
@@ -100,6 +104,22 @@ async function readySession(options: Options = {}, user = 'user-1') {
   await browser.waitFor('ready');
   const session = () => [...context.store.sessions.values()][0];
   return { ...context, browser, session };
+}
+
+/** A session on the Gemini settings, with the given agent socket. */
+async function readySessionWith(connectAgent: () => WebVoiceSocket, onSettings: () => void) {
+  const context = await createHost({
+    connectAgent: () => {
+      const socket = connectAgent();
+      // The setup reaches the fake Google socket synchronously; answer it once sent.
+      setTimeout(onSettings, 0);
+      return socket;
+    },
+  });
+  const browser = await openBrowser(context.host.port);
+  browser.send({ type: 'start', accessToken: 'good-user-1' });
+  await browser.waitFor('ready');
+  return { ...context, browser };
 }
 
 describe('access control', () => {
@@ -589,6 +609,40 @@ describe('ending and cleanup', () => {
     if (kind === 'agent error') agent.send({ type: 'Error', code: 'FAILED_TO_THINK' });
     await waitUntil(() => session().endReason === reason);
     await waitUntil(() => agent.openConnections === 0 && activeUsers.size === 0);
+  });
+
+  it('ends with an error, not silence, when Gemini closes after two tools at once (live, 2026-12-13)', async () => {
+    const listeners: Record<string, Array<(event: Record<string, unknown>) => void>> = {};
+    const sentToGoogle: Array<Record<string, unknown>> = [];
+    const raw: RawSocket = {
+      readyState: 1,
+      send: (data) => sentToGoogle.push(JSON.parse(data) as Record<string, unknown>),
+      close: () => undefined,
+      addEventListener: (type, listener) => (listeners[type] ??= []).push(listener),
+    };
+    const fromGoogle = (message: unknown) => {
+      for (const listener of listeners.message ?? [])
+        listener({ data: new TextEncoder().encode(JSON.stringify(message)).buffer });
+    };
+    const { browser } = await readySessionWith(
+      () => createGeminiAgentSocket(raw),
+      () => {
+        fromGoogle({ setupComplete: {} });
+      },
+    );
+    fromGoogle({ serverContent: { inputTranscription: { text: 'சரி, note பண்ணிக்கோங்க' } } });
+    fromGoogle({
+      toolCall: {
+        functionCalls: [
+          { id: 'a', name: 'log_symptoms', args: { consent_given: true, consent_only: true } },
+          { id: 'b', name: 'note_household', args: { area: 'Anna Nagar' } },
+        ],
+      },
+    });
+    await waitUntil(() => sentToGoogle.some((message) => 'toolResponse' in message));
+    for (const listener of listeners.close ?? []) listener({ code: 1000, reason: '' });
+    await browser.waitFor('ended');
+    expect(browser.find('error')?.code).toBe('agent_closed');
   });
 
   it('enforces the session time limit', async () => {
