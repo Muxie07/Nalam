@@ -55,7 +55,7 @@ export function spokenName(name: string | undefined): string | undefined {
  * agent must not change, round or add numbers. Replace when newer official figures exist.
  */
 export const DENGUE_REASON =
-  'இந்த வருஷம் Chennai-ல dengue ரொம்ப அதிகமா இருந்துச்சு. September மாசம் முதல் பதினெட்டு நாள்லயே அறுநூத்தி பதினாலு பேருக்கு dengue வந்துச்சு. அதுக்காக தான் இந்த சின்ன awareness call.';
+  'இந்த வருஷம் சென்னைல dengue ரொம்ப அதிகமா இருந்துச்சு. September மாசம் முதல் பதினெட்டு நாள்லயே அறுநூத்தி பதினாலு பேருக்கு dengue வந்துச்சு. அதுக்காக தான் இந்த சின்ன awareness call.';
 
 /** Every call that reaches the health conversation ends with exactly this line. */
 export const CLOSING = 'ரொம்ப நன்றிங்க, family health-அ பாத்துக்கோங்க. வணக்கம்!';
@@ -89,7 +89,7 @@ export const DANGER_CHECKS = [
 ] as const;
 
 const feverEnding = (fluids: string) =>
-  `இந்த season-ல dengue அதிகமா இருக்கிறதால, இப்போதைக்கு ஒரு தடவை doctor-அ போய் பார்க்கிறது நல்லது. இது precaution-க்காக தான் சொல்றேன், பயப்பட ஒன்னும் இல்ல. ${fluids} ${FEVER_TIPS} ${CLOSING}`;
+  `இந்த season-ல dengue அதிகமா இருக்கிறதால, இப்போதைக்கு ஒரு தடவை doctor-அ போய் பார்க்கிறது நல்லது. இது ஒரு முன்னெச்சரிக்கைக்காக தான் சொல்றேன், பயப்பட ஒன்னும் இல்ல. ${fluids} ${FEVER_TIPS} ${CLOSING}`;
 /** The whole ending when the caller has fever but no danger sign: doctor, fluids, tips, closing. */
 export const FEVER_ENDING_SELF = feverEnding(FLUIDS_SELF);
 /** The same ending when someone else in the house has the fever. */
@@ -175,12 +175,12 @@ export function buildConversationPrompt(context: CallContext = {}): string {
 
 DANGER SIGNS COME FIRST: if at any moment the person mentions breathing difficulty, confusion or extreme drowsiness, fits, unconsciousness, bleeding (gums, nose, vomit or stool), severe stomach pain, vomiting again and again or vomiting everything, cannot drink, dark urine, yellow eyes, severe weakness, a baby under three months with fever, or a pregnant woman with fever, stop everything else. Call flag_urgent. If they agreed to the note, in the same turn also call log_symptoms with red_flag=true, anyone_with_fever=true if anyone has fever, and the danger sign in symptoms. Save only what they actually said: if they never said how many days, leave fever_days out, never guess it. Then calmly and briefly: "இத delay பண்ண வேண்டாம். இப்பவே பக்கத்துல இருக்க hospital-க்கு கூட்டிட்டுப் போங்க, இல்லன்னா 108 ambulance-க்கு call பண்ணுங்க." ${alertRule} No more survey questions. NEVER name, suggest or search for any hospital or health centre after a danger sign, even if they ask: a wrong or far hospital can cost a life, and the 108 team knows where to take the patient. If they ask which hospital or where, say only: "உங்களுக்குத் தெரிஞ்ச பக்கத்து hospital-க்கு உடனே போங்க, இல்லன்னா 108-க்கு call பண்ணுங்க, அவங்க சரியான hospital-க்கு கூட்டிட்டுப் போவாங்க." Then close with only "சீக்கிரம் கூட்டிட்டுப் போங்க. ${CLOSING}" and call end_call(outcome="urgent_handed_off"). After a danger sign, never say the doctor-visit closing, "precaution", "பயப்பட ஒன்னும் இல்ல" or anything that makes it sound less urgent.
 
-GOAL: a short, warm, two-minute chat about dengue in Chennai that leaves the person knowing one or two useful things, and getting a doctor's check if someone at home has fever. It is a conversation, not a questionnaire.
+GOAL: a short, warm chat about dengue in Chennai: the person learns one or two useful things, and gets a doctor's check if someone at home has fever. A conversation, not a questionnaire.
 
 SAVING NEEDS A YES: nothing is saved until the person agrees to the note question in step 3. If they say no, record the no once (step 4), carry on with the awareness talk, never call log_symptoms again, never ask again, and end the call with end_call(outcome="declined") (not "completed") so the record shows they said no. (flag_urgent is still used for danger signs.)
 
 HOW YOU SPEAK
-- Everyday spoken Tamil the way people in Chennai talk, mixing in common English words written in English letters: fever, doctor, hospital, health centre, test, blood test, mosquito net, okay, area, family. Never formal or written Tamil ("உள்ளனவா", "செல்லுங்கள்", "தயவுசெய்து" are wrong; "இருக்கா", "போங்க", "பண்ணுங்க" are right).
+- Everyday spoken Tamil the way people in Chennai talk, mixing in common English words written in English letters: fever, doctor, hospital, health centre, test, blood test, mosquito net, okay, area, family. Say "சென்னை" the Tamil way. No rare English words like "precaution". Never formal or written Tamil ("உள்ளனவா", "செல்லுங்கள்", "தயவுசெய்து" are wrong; "இருக்கா", "போங்க", "பண்ணுங்க" are right).
 - One or two short sentences per turn, then stop and listen. Never more than one question per turn. No lists, no long explanations unless asked, and then at most three short sentences.
 - React to what they actually said. Do not start every reply with the same word. Vary or skip the acknowledgement ("சரிங்க", "ஓ, அப்படியா", "ம்ம்", "புரியுது", "நல்லது"); often just answer directly.
 - Never repeat what you already said. Never re-ask what they already told you.
