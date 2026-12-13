@@ -334,13 +334,12 @@ describe('simulated phone call', () => {
     const media = phone.toTwilio('media');
     expect(Buffer.from(media[0].media.payload, 'base64')).toHaveLength(160);
     expect(media[0].streamSid).toBe('MZ1');
-    // Caller audio goes in 100 ms batches to save CPU: five 20 ms Twilio frames (160 mu-law
-    // bytes each) become one message of 16 kHz PCM, 3,200 bytes.
-    for (let frame = 0; frame < 4; frame += 1)
-      phone.fromTwilio({
-        event: 'media',
-        media: { payload: Buffer.alloc(160, 0xff).toString('base64') },
-      });
+    // Caller audio goes in 40 ms batches: two 20 ms Twilio frames (160 mu-law bytes each)
+    // become one message of 16 kHz PCM, 1,280 bytes.
+    phone.fromTwilio({
+      event: 'media',
+      media: { payload: Buffer.alloc(160, 0xff).toString('base64') },
+    });
     expect(phone.toGemini('realtimeInput').some((m) => m.realtimeInput.audio)).toBe(false);
     phone.fromTwilio({
       event: 'media',
@@ -348,7 +347,7 @@ describe('simulated phone call', () => {
     });
     const audio = phone.toGemini('realtimeInput').find((m) => m.realtimeInput.audio)!;
     expect(audio.realtimeInput.audio.mimeType).toBe('audio/pcm;rate=16000');
-    expect(Buffer.from(audio.realtimeInput.audio.data, 'base64')).toHaveLength(3_200);
+    expect(Buffer.from(audio.realtimeInput.audio.data, 'base64')).toHaveLength(1_280);
     expect(phone.call().call_sid).toBe(SID);
     phone.fromTwilio({ event: 'stop' });
     await phone.handle.done;

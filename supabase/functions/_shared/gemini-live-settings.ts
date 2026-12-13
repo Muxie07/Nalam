@@ -81,14 +81,17 @@ export function buildGeminiLiveSetup(
       generationConfig: {
         responseModalities: ['AUDIO'],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
+        // No thinkingConfig: gemini-3.8-live closes the session for both thinkingLevel and
+        // thinkingBudget (tested 2026-12-13).
       },
       systemInstruction: { parts: [{ text: buildGeminiLiveInstruction(call) }] },
       tools: [{ functionDeclarations: declarations(model, call.channel) }],
       realtimeInputConfig: {
         automaticActivityDetection: {
           disabled: false,
-          // Google recommends 500-800 ms; shorter cuts callers off mid-thought.
-          silenceDurationMs: 700,
+          // How long the caller must be quiet before their turn ends. 700 ms felt slow; 450 ms
+          // ended "ஆமா, என் பொண்ணுக்கு fever இருக்கு" after "ஆமா," (eval fever04, 2026-12-13).
+          silenceDurationMs: 600,
           // Noisy homes: a cough, a horn or a TV line must not count as the caller starting to
           // talk (real call, 2026-12-02: a TV restarted the greeting again and again). Low
           // start sensitivity plus 300 ms of sustained speech before an interruption counts.
