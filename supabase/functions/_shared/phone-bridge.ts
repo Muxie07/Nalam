@@ -129,6 +129,32 @@ export function handlePhoneStream(
   let awaitingHello: { until: number; speech: number; quiet: number } | undefined;
   let recipientName: string | undefined;
   let introEndsAt = 0;
+  /**
+   * Logs each stretch of caller speech (no audio): when it started, how long, and whether the
+   * noise gate let it through. A call where the agent "did not hear" shows which side lost it.
+   */
+  let voiceRun: { at: number; frames: number; passed: number } | undefined;
+  let quietFrames = 0;
+  const noticeCallerVoice = (pcm: Uint8Array, gated: Uint8Array, muted: boolean) => {
+    const loud = Date.now() >= agentPlaysUntil && frameRms(pcm) > 500;
+    if (loud) {
+      quietFrames = 0;
+      voiceRun ??= { at: Date.now(), frames: 0, passed: 0 };
+      voiceRun.frames += 1;
+      if (!muted && frameRms(gated) > 500) voiceRun.passed += 1;
+      return;
+    }
+    if (!voiceRun || ++quietFrames < 25) return;
+    if (voiceRun.frames >= 5)
+      log('info', {
+        session_id: sessionId,
+        gate: 'phone.caller_voice',
+        status: 'event',
+        ms: voiceRun.frames * 20,
+        passed_percent: Math.round((100 * voiceRun.passed) / voiceRun.frames),
+      });
+    voiceRun = undefined;
+  };
   const playIntro = () => {
     const intro = options.intro;
     if (!intro) return;
@@ -374,6 +400,7 @@ export function handlePhoneStream(
       const muted = hearHello(pcm);
       if (!muted && Date.now() >= agentPlaysUntil && frameRms(gated) > 500)
         callerVoiceAt = Date.now();
+      noticeCallerVoice(pcm, gated, muted);
       batch.push(muted ? new Uint8Array(gated.length) : gated);
       if (batch.length >= BATCH_FRAMES) flushBatch();
     } else if (message.event === 'mark' && message.mark?.name) {
