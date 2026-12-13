@@ -24,7 +24,10 @@ function fakeGemini() {
       listener({ data: new TextEncoder().encode(JSON.stringify(message)).buffer });
     await new Promise((resolve) => setTimeout(resolve, 0));
   };
-  return { raw, sent, fromGoogle };
+  const close = () => {
+    for (const listener of listeners.close ?? []) listener({ code: 1000 });
+  };
+  return { raw, sent, fromGoogle, close };
 }
 
 function relaySide(raw: RawSocket) {
@@ -90,6 +93,26 @@ describe('Gemini Live settings', () => {
 });
 
 describe('Gemini Live adapter', () => {
+  it('keeps passing messages and the close on after one message fails (live, 2026-12-13)', async () => {
+    const google = fakeGemini();
+    const logged: string[] = [];
+    const socket = createGeminiAgentSocket(google.raw, { log: (event) => logged.push(event) });
+    let calls = 0;
+    socket.addEventListener('message', () => {
+      calls += 1;
+      if (calls === 1) throw new Error('handler failed');
+    });
+    let closed = false;
+    socket.addEventListener('close', () => (closed = true));
+    await google.fromGoogle({ setupComplete: {} });
+    await google.fromGoogle({ setupComplete: {} });
+    expect(calls).toBe(2);
+    expect(logged).toContain('message_failed');
+    google.close();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(closed).toBe(true);
+  });
+
   it('sends the setup, then the greeting directive after setupComplete', async () => {
     const google = fakeGemini();
     const { socket, received } = relaySide(google.raw);
