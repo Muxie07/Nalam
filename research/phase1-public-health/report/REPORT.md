@@ -142,8 +142,8 @@
 ## 4. Downloaded dataset inventory
 
 - **78 files downloaded; 15 attempts failed** or were inaccessible.
-- Every attempt is in [`raw/manifest_annotated.csv`](../raw/manifest_annotated.csv): URL, retrieval time, file name, format, size, SHA-256, coverage, access status and limitations. The human-readable list is [DATA_INVENTORY.md](DATA_INVENTORY.md).
-- Original files are in this research folder's `raw/` directory, one subfolder per source.
+- Every attempt is listed in [DATA_INVENTORY.md](DATA_INVENTORY.md). It is generated from `raw/manifest_annotated.csv`, which records URL, retrieval time, file name, format, size, SHA-256, coverage, access status and limitations.
+- The original files (one subfolder per source) and the manifest live in this research folder's `raw/` directory, which is git-ignored. Re-create them with `scripts/fetch.py` and `scripts/inventory.py` (see the commands below).
 
 **Structured outputs** (`processed/`):
 
