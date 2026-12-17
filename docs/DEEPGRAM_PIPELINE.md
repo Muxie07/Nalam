@@ -8,7 +8,7 @@ functions. Hosting and environment details: [DEEPGRAM_HOSTING.md](DEEPGRAM_HOSTI
 
 NALAM does not require TypeScript for this part. Supabase Edge Functions cannot run Python, so the bridge is
 a separate process that needs its own host; NALAM's TypeScript functions place the calls and point Twilio's
-stream at it. (An earlier TypeScript translation exists only in git history, commit `fc3d1f4`.)
+stream at it. (An earlier TypeScript translation exists only in git history, commit `1e69330`.)
 
 ## Call flow
 
