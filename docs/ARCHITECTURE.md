@@ -1,6 +1,16 @@
 # NALAM architecture
 
-## Live audio path
+## Current phone path
+
+Real calls use the `phone-stream` relay on Google Cloud Run, which shares one conversation engine
+with the browser demo (`phone-bridge.ts` ⇄ `web-voice-core.ts` ⇄ `gemini-live-adapter.ts`).
+Calls are not recorded, except numbers listed in `DEMO_RECORD_NUMBERS`; the Tamil transcript is
+saved after the caller agrees to the note. See `docs/PHONE_PATH.md` and `docs/CLOUD_RUN.md`.
+
+The sections below describe the original `media-stream` relay and its recording-based post-call
+analysis. That code is kept and tested, but real calls no longer use it.
+
+## Original live audio path (`media-stream`)
 
 ```mermaid
 sequenceDiagram

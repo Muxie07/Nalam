@@ -18,14 +18,14 @@ Browser mic (16 kHz PCM) --WSS, sign-in token in first message--> web-voice rela
 Browser speaker (24 kHz PCM) <---- audio, state, transcript -------/        \--> health tools --> web_voice_* tables
 ```
 
-| Part                         | File                                                                                           |
-| ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| Page and audio               | `apps/dashboard/src/WebVoicePage.tsx`, `web-voice-audio.ts` (reuses `voice-test-processor.js`) |
-| Relay                        | `supabase/functions/_shared/web-voice-core.ts`                                                 |
-| Prompt, tools, voice         | `web-voice-settings.ts` (existing NALAM instructions and tool definitions)                     |
-| Storage                      | `web-voice-store.ts` (existing `health-tools.ts` rules)                                        |
-| Local host                   | `scripts/web-voice-server.ts`                                                                  |
-| Edge Function (not deployed) | `supabase/functions/web-voice/index.ts`                                                        |
+| Part                 | File                                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| Page and audio       | `apps/dashboard/src/WebVoicePage.tsx`, `web-voice-audio.ts` (reuses `voice-test-processor.js`) |
+| Relay                | `supabase/functions/_shared/web-voice-core.ts`                                                 |
+| Prompt, tools, voice | `web-voice-settings.ts` (existing NALAM instructions and tool definitions)                     |
+| Storage              | `web-voice-store.ts` (existing `health-tools.ts` rules)                                        |
+| Local host           | `scripts/web-voice-server.ts`                                                                  |
+| Edge Function        | `supabase/functions/web-voice/index.ts` (deployed to Supabase)                                 |
 
 ## Run locally
 
@@ -133,8 +133,7 @@ kept outside the repository, and storage was memory.
   interruption. Nothing was stored without consent.
 
 **Not verified:** a human speaking into a physical microphone; how natural or intelligible the Tamil sounds; echo, noise and
-accents; real sign-in against your Supabase project; database storage and the SQL tests (Docker was not running); the Edge
-Function (not deployed); long sessions; mute against the live service.
+accents; real sign-in against your Supabase project; database storage and the SQL tests (Docker was not running); long sessions; mute against the live service.
 
 ## Fixed 2026-11-27: `UNPARSABLE_CLIENT_MESSAGE` on every session
 

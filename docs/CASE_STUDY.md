@@ -66,11 +66,14 @@ a pilot. Twilio's Media Streams fee is not included and unverified.
 Real phone calls (3 test calls to India on 2026-12-09, Cloud Run relay with RNNoise, 27 agent
 replies, from `phone.reply_latency` logs): median reply 1.5–1.7 s per call, slowest 2.6 s,
 measured from the end of the caller's speech on the relay; the phone network adds a little on top.
-Two of those calls ran at the same time without trouble.
+Two of those calls ran at the same time without trouble. Later real calls on 2026-12-12 and 13
+(25 calls, 138 replies): typical reply about 1.9 s (the middle of the 25 per-call medians; 20 of
+the 25 under 2 s), slowest logged 5.5 s. Gaps of 6 s or more are treated as silence and are not
+counted as replies.
 
 Not measured yet: accuracy with many real people, and more than two calls at once. A real call
 also showed a misheard area name (Choolaimedu heard as "துளைமேடு"); area names are now matched
-to 805 OpenStreetMap places by sound (see DECISIONS.md).
+to about 800 OpenStreetMap places by sound (see DECISIONS.md).
 
 ## Trade-offs (and why)
 
@@ -83,13 +86,14 @@ to 805 OpenStreetMap places by sound (see DECISIONS.md).
 | Consent asked in the call, saved only after "yes" | Health data is sensitive (India's DPDP Act 2023). A "no" still gets the awareness talk and danger-sign advice; nothing is saved.                                                                                                                                                                                                                                                   | —                                                                                                                        |
 | Recorded "Hello?" clip at the start               | Plays instantly when the call connects, while the model session starts, so the caller never hears silence.                                                                                                                                                                                                                                                                         | —                                                                                                                        |
 | Scripted AI callers for evaluation                | Repeatable, free, and runs in 15 minutes, so every prompt change is re-tested on all 30 scenarios.                                                                                                                                                                                                                                                                                 | Real-caller testing needs consenting participants and an ethics/health-department process.                               |
-| Trial Twilio number, no live deployment           | Calling citizens needs health-department approval, clinical review of the script and danger-sign list, and a privacy review.                                                                                                                                                                                                                                                       | Those approvals, an Indian number and an upgraded Twilio account.                                                        |
+| Test numbers only, no public deployment           | Calling citizens needs health-department approval, clinical review of the script and danger-sign list, and a privacy review.                                                                                                                                                                                                                                                       | Those approvals and an Indian caller number.                                                                             |
 
 ## Limitations
 
 - Evaluation uses scripted AI callers; real callers mumble, interrupt and answer out of order, so
   expect lower accuracy.
-- The Cloud Run relay passed its live connection and security checks, but no real phone call has gone through it yet.
+- Real calls have gone only to test numbers; there is no public deployment and no load test.
+- Calls come from a non-Indian Twilio number, so people see a foreign caller ID.
 - Loud background speech can still get through the noise gate while the caller talks.
 - The danger-sign list and advice have not been reviewed by a clinician. Nalam is not a medical
   device and is not affiliated with any government body.

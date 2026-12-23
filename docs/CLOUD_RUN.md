@@ -3,8 +3,8 @@
 **Status: deployed (2026-12-09), live phone calls route here.** Service `nalam-phone-stream` in
 `asia-south1` (Mumbai), 1 vCPU, 512 MiB, 0–3 instances, 600 s request timeout, calls up to 4
 minutes. Checked live: a plain request gets `426`, a WebSocket opens in ~340 ms, and a stream with a
-bad signature is refused with code 1008. A real phone call through it has not been made yet. The
-Supabase function stays deployed as the fallback.
+bad signature is refused with code 1008. Real calls to test numbers have gone through it since
+2026-12-09. The Supabase function stays deployed as the fallback.
 
 **RNNoise: on since 2026-12-09** (`NOISE_SUPPRESSION=rnnoise`, `--concurrency 4`). In the
 street-noise evaluation (11 fever calls, steady traffic-like noise at half the caller's loudness)
