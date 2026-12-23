@@ -36,7 +36,7 @@ export interface NoiseGateOptions {
 export const PHONE_NOISE_GATE: NoiseGateOptions = {
   ratio: 2.0,
   minRms: 350,
-  holdFrames: 30,
+  holdFrames: 15,
   lookaheadFrames: 5,
   windowFrames: 400,
   learnFrames: 10,
