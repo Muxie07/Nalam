@@ -7,6 +7,8 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type AreaPoint, areaPoints } from './area-points';
+import type { MessageKey, Translate } from './i18n';
+import { useLanguage } from './language';
 import type { MonitoringRow } from './monitoring';
 
 const COLOURS: Record<AreaPoint['tone'], string> = {
@@ -14,23 +16,23 @@ const COLOURS: Record<AreaPoint['tone'], string> = {
   orange: '#e07b00',
   red: '#c0262d',
 };
-const LABELS: Record<AreaPoint['tone'], string> = {
-  green: 'No fever',
-  orange: 'Fever',
-  red: 'Danger sign / possible dengue',
+const LABELS: Record<AreaPoint['tone'], MessageKey> = {
+  green: 'map.green',
+  orange: 'map.orange',
+  red: 'map.red',
 };
-const PERIODS: Array<[string, number | null]> = [
-  ['Last 72 hours', 3],
-  ['Last 7 days', 7],
-  ['Last 30 days', 30],
-  ['All calls', null],
+const PERIODS: Array<[MessageKey, number | null]> = [
+  ['map.last72h', 3],
+  ['map.last7d', 7],
+  ['map.last30d', 30],
+  ['map.allCalls', null],
 ];
 
 /** Area names come from what callers said: never trust them as HTML. */
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-function AreaMap({ points }: { points: AreaPoint[] }) {
+function AreaMap({ points, t }: { points: AreaPoint[]; t: Translate }) {
   const element = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -59,24 +61,25 @@ function AreaMap({ points }: { points: AreaPoint[] }) {
         fillOpacity: 0.55,
       })
         .bindTooltip(
-          `<strong>${escapeHtml(point.area)}</strong><br>${point.calls} call${point.calls === 1 ? '' : 's'}: ` +
-            `${point.noFever} no fever, ${point.fever} fever, ${point.serious} danger / possible dengue` +
+          `<strong>${escapeHtml(point.area)}</strong><br>` +
+            escapeHtml(
+              t(point.calls === 1 ? 'map.tooltipOne' : 'map.tooltipOther', {
+                count: point.calls,
+                noFever: point.noFever,
+                fever: point.fever,
+                serious: point.serious,
+              }),
+            ) +
             point.sources.map((source) => `<br><small>${escapeHtml(source)}</small>`).join(''),
         )
         .addTo(layer.current);
     }
-  }, [points]);
-  return (
-    <div
-      ref={element}
-      className="directory-map"
-      role="img"
-      aria-label="Map of areas reported on calls, coloured by fever status"
-    />
-  );
+  }, [points, t]);
+  return <div ref={element} className="directory-map" role="img" aria-label={t('map.aria')} />;
 }
 
 export default function AreaMapPanel({ rows }: { rows: MonitoringRow[] }) {
+  const { t } = useLanguage();
   const [days, setDays] = useState<number | null>(30);
   const { points, unplaced } = useMemo(() => {
     const since = days === null ? 0 : Date.now() - days * 86_400_000;
@@ -86,10 +89,10 @@ export default function AreaMapPanel({ rows }: { rows: MonitoringRow[] }) {
     <div className="table-panel">
       <div className="table-toolbar">
         <div>
-          <strong>Area map</strong>
-          <small>One circle per area named on a call. Bigger circle, more calls.</small>
+          <strong>{t('map.title')}</strong>
+          <small>{t('map.hint')}</small>
         </div>
-        <div className="report-filters" role="group" aria-label="Period">
+        <div className="report-filters" role="group" aria-label={t('map.period')}>
           {PERIODS.map(([label, value]) => (
             <button
               key={label}
@@ -97,29 +100,29 @@ export default function AreaMapPanel({ rows }: { rows: MonitoringRow[] }) {
               aria-pressed={days === value}
               onClick={() => setDays(value)}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
       </div>
       <div className="sheet-legend">
-        <span className="tone-chip tone-green">No fever</span>
-        <span className="tone-chip tone-orange">Fever</span>
-        <span className="tone-chip tone-red">Danger sign or possible dengue</span>
+        <span className="tone-chip tone-green">{t('map.green')}</span>
+        <span className="tone-chip tone-orange">{t('map.orange')}</span>
+        <span className="tone-chip tone-red">{t('map.legendRed')}</span>
       </div>
-      <AreaMap points={points} />
+      <AreaMap points={points} t={t} />
       {points.length ? (
         <div className="table-scroll">
           <table data-testid="area-table">
             <thead>
               <tr>
-                <th>Area</th>
-                <th>Calls</th>
-                <th>No fever</th>
-                <th>Fever</th>
-                <th>Danger / possible dengue</th>
-                <th>Map colour</th>
-                <th>Calls behind it</th>
+                <th>{t('col.area')}</th>
+                <th>{t('col.calls')}</th>
+                <th>{t('col.noFever')}</th>
+                <th>{t('col.fever')}</th>
+                <th>{t('col.serious')}</th>
+                <th>{t('col.mapColour')}</th>
+                <th>{t('col.sources')}</th>
               </tr>
             </thead>
             <tbody>
@@ -132,7 +135,7 @@ export default function AreaMapPanel({ rows }: { rows: MonitoringRow[] }) {
                   <td>{point.noFever}</td>
                   <td>{point.fever}</td>
                   <td>{point.serious}</td>
-                  <td className={`sheet-cell tone-${point.tone}`}>{LABELS[point.tone]}</td>
+                  <td className={`sheet-cell tone-${point.tone}`}>{t(LABELS[point.tone])}</td>
                   <td>
                     {point.sources.map((source) => (
                       <div key={source}>
@@ -148,15 +151,12 @@ export default function AreaMapPanel({ rows }: { rows: MonitoringRow[] }) {
       ) : (
         <div className="empty-state">
           <div className="empty-mark">◉</div>
-          <strong>No areas in this period</strong>
-          <p>When a caller agrees to the note and names their area, it appears here as a circle.</p>
+          <strong>{t('map.empty')}</strong>
+          <p>{t('map.emptyHint')}</p>
         </div>
       )}
       {unplaced.length > 0 && (
-        <p className="map-note">
-          Named on calls but not in the Chennai place list, so not on the map: {unplaced.join(', ')}
-          .
-        </p>
+        <p className="map-note">{t('map.unplaced', { areas: unplaced.join(', ') })}</p>
       )}
     </div>
   );

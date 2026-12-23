@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { type MessageKey, msg, raw, render, type Text } from './i18n';
+import { useLanguage } from './language';
 
 type ConnectionState =
   | 'checking'
@@ -55,27 +57,34 @@ function mergeTranscript(lines: TranscriptLine[], role: 'user' | 'assistant', te
   return [...lines.slice(0, -1), { role, text: `${previous.text} ${text}` }];
 }
 
-function microphoneError(error: unknown): string {
+/** A start-up failure whose message is a dashboard string, so it can be shown translated. */
+class StartError extends Error {
+  constructor(readonly key: MessageKey) {
+    super(key);
+  }
+}
+
+function microphoneError(error: unknown): Text {
   if (error instanceof DOMException) {
     if (error.name === 'NotAllowedError' || error.name === 'SecurityError')
-      return 'Microphone permission was denied. Allow microphone access for localhost in your browser settings, then try again.';
-    if (error.name === 'NotFoundError')
-      return 'No microphone was found. Connect a microphone and try again.';
-    if (error.name === 'NotReadableError')
-      return 'The microphone is unavailable or already in use by another application.';
+      return msg('vtest.micDenied');
+    if (error.name === 'NotFoundError') return msg('vtest.micMissing');
+    if (error.name === 'NotReadableError') return msg('vtest.micBusy');
   }
-  return error instanceof Error ? error.message : 'Could not start the microphone.';
+  if (error instanceof StartError) return msg(error.key);
+  return error instanceof Error ? raw(error.message) : msg('vtest.micFailed');
 }
 
 export default function VoiceTestPage() {
+  const { t } = useLanguage();
   const [state, setState] = useState<ConnectionState>('checking');
-  const [backendMessage, setBackendMessage] = useState('Checking the local voice-test server…');
+  const [backendMessage, setBackendMessage] = useState<MessageKey>('vtest.checking');
   const [model, setModel] = useState('gemini-3.8-live');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<Text | null>(null);
   const [acceptedCost, setAcceptedCost] = useState(false);
   const [transcript, setTranscript] = useState<TranscriptLine[]>([]);
   const [elapsedMs, setElapsedMs] = useState(0);
-  const [toolNotice, setToolNotice] = useState('');
+  const [toolNotice, setToolNotice] = useState<Text | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const playbackContextRef = useRef<AudioContext | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -141,24 +150,18 @@ export default function VoiceTestPage() {
         setModel(result.model ?? 'gemini-3.8-live');
         if (response.ok && result.ready) {
           setState('ready');
-          setBackendMessage(
-            'Local backend is running and a server-side Gemini credential is configured. Google will verify it when you connect.',
-          );
+          setBackendMessage('vtest.ready');
         } else {
           setState('offline');
           setBackendMessage(
-            result.code === 'missing_api_key'
-              ? 'Gemini API key is missing. Add it to the server-side Supabase functions env file.'
-              : 'Gemini API credential is missing or malformed. Check the server-side env file; credentials are checked by Google when connecting.',
+            result.code === 'missing_api_key' ? 'vtest.missingKey' : 'vtest.badKey',
           );
         }
       })
       .catch(() => {
         if (!active) return;
         setState('offline');
-        setBackendMessage(
-          'Local voice-test server is not running. Start it with npm run voice:test:server.',
-        );
+        setBackendMessage('vtest.notRunning');
       });
     return () => {
       active = false;
@@ -178,17 +181,15 @@ export default function VoiceTestPage() {
   const startSession = async () => {
     if (!acceptedCost || state !== 'ready') return;
     setState('connecting');
-    setError('');
+    setError(null);
     setTranscript([]);
-    setToolNotice('');
+    setToolNotice(null);
     setElapsedMs(0);
     userStoppedRef.current = false;
     sessionFailedRef.current = false;
     try {
       if (!navigator.mediaDevices?.getUserMedia || !('audioWorklet' in AudioContext.prototype))
-        throw new Error(
-          'This browser does not support microphone streaming. Use current Chrome or Edge.',
-        );
+        throw new StartError('vtest.noStreaming');
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           channelCount: 1,
@@ -206,9 +207,7 @@ export default function VoiceTestPage() {
       const context = new AudioContext({ sampleRate: 16_000 });
       if (context.sampleRate !== 16_000) {
         await context.close();
-        throw new Error(
-          'The browser could not provide the 16 kHz PCM input Gemini Live requires. Use current Chrome or Edge.',
-        );
+        throw new StartError('vtest.no16k');
       }
       audioContextRef.current = context;
       const playbackContext = new AudioContext();
@@ -252,7 +251,7 @@ export default function VoiceTestPage() {
         try {
           message = JSON.parse(event.data) as VoiceServerMessage;
         } catch {
-          setError('The local backend returned an invalid response.');
+          setError(msg('vtest.invalidResponse'));
           sessionFailedRef.current = true;
           return;
         }
@@ -286,7 +285,7 @@ export default function VoiceTestPage() {
             sourceNode.start(startAt);
           } catch (audioError) {
             setError(
-              audioError instanceof Error ? audioError.message : 'Could not play Gemini audio.',
+              audioError instanceof Error ? raw(audioError.message) : msg('vtest.playFailed'),
             );
           }
         } else if (message.type === 'interrupted') {
@@ -301,24 +300,21 @@ export default function VoiceTestPage() {
           playbackEndRef.current = 0;
           setState('listening');
         } else if (message.type === 'tool' || message.type === 'urgent') {
-          setToolNotice(message.message ?? 'Local test tool activity.');
+          setToolNotice(message.message ? raw(message.message) : msg('vtest.toolActivity'));
         } else if (message.type === 'error') {
-          setError(message.message ?? 'Gemini Live session failed.');
+          setError(message.message ? raw(message.message) : msg('vtest.sessionFailed'));
           sessionFailedRef.current = true;
           setState('error');
           releaseAudio();
         } else if (message.type === 'ended') {
-          if (message.reason === 'four_minute_limit')
-            setToolNotice('The four-minute local test limit was reached.');
+          if (message.reason === 'four_minute_limit') setToolNotice(msg('vtest.limitReached'));
           setState(sessionFailedRef.current ? 'error' : 'stopped');
           releaseAudio();
         }
       };
       socket.onerror = () => {
         if (userStoppedRef.current) return;
-        setError(
-          'Cannot connect to the local voice-test backend. Check that it is running on port 8787.',
-        );
+        setError(msg('vtest.cannotConnect'));
         sessionFailedRef.current = true;
         setState('error');
         releaseAudio();
@@ -345,58 +341,29 @@ export default function VoiceTestPage() {
   return (
     <section className="voice-test-page">
       <div className="page-heading">
-        <span className="eyebrow">LOCAL DEVELOPMENT</span>
-        <h1>Voice test</h1>
-        <p>
-          Talk to NALAM through your microphone and hear Gemini Live respond. This never uses
-          Twilio.
-        </p>
+        <span className="eyebrow">{t('vtest.eyebrow')}</span>
+        <h1>{t('vtest.title')}</h1>
+        <p>{t('vtest.intro')}</p>
       </div>
 
       <div className="voice-test-grid">
         <section className="panel voice-test-main">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">SESSION</span>
-              <h2>Browser voice conversation</h2>
+              <span className="eyebrow">{t('common.session')}</span>
+              <h2>{t('vtest.sessionTitle')}</h2>
             </div>
             <span className={`voice-state voice-state-${state}`} role="status">
-              {state === 'checking'
-                ? 'Checking…'
-                : state === 'offline'
-                  ? 'Not ready'
-                  : state === 'connecting'
-                    ? 'Connecting'
-                    : state === 'speaking'
-                      ? 'AI speaking'
-                      : state === 'listening'
-                        ? 'Listening'
-                        : state === 'stopping'
-                          ? 'Stopping'
-                          : state === 'error'
-                            ? 'Error'
-                            : state === 'stopped'
-                              ? 'Stopped'
-                              : 'Ready'}
+              {t(`vtest.state.${state}` as const)}
             </span>
           </div>
           <p className="voice-backend-status">
-            {backendMessage} Model: <code>{model}</code>
+            {t(backendMessage)} {t('vtest.model')} <code>{model}</code>
           </p>
           <div className="voice-cost-card" role="note">
-            <strong>Gemini usage and privacy</strong>
-            <p>
-              Starting sends live microphone audio to Google Gemini. Google currently lists a free
-              tier for this model, but your account quota and billing status are not visible here.
-              If paid standard usage applies, its listed audio rates are $0.005/min input and
-              $0.018/min output; actual cost varies with audio and conversation context. This test
-              stops after four minutes.
-            </p>
-            <p>
-              NALAM does not save this test’s audio, transcript, or symptom answers. Advisory and
-              facility lookups are unavailable; tool responses are local simulations. Avoid sharing
-              real patient information.
-            </p>
+            <strong>{t('vtest.usageTitle')}</strong>
+            <p>{t('vtest.usageCost')}</p>
+            <p>{t('vtest.usagePrivacy')}</p>
             <label className="voice-cost-accept">
               <input
                 type="checkbox"
@@ -404,10 +371,7 @@ export default function VoiceTestPage() {
                 onChange={(event) => setAcceptedCost(event.target.checked)}
                 disabled={sessionActive}
               />
-              <span>
-                I understand that microphone audio is sent to Google and may incur Gemini API
-                charges.
-              </span>
+              <span>{t('vtest.accept')}</span>
             </label>
           </div>
           <div className="voice-test-actions">
@@ -417,11 +381,11 @@ export default function VoiceTestPage() {
                 onClick={() => void startSession()}
                 disabled={!acceptedCost || state !== 'ready'}
               >
-                ▶ &nbsp;Start Voice Test
+                {t('vtest.start')}
               </button>
             ) : (
               <button className="outline-button" onClick={stopSession}>
-                ■ &nbsp;Stop session
+                {t('vtest.stop')}
               </button>
             )}
             {sessionActive && (
@@ -432,12 +396,12 @@ export default function VoiceTestPage() {
           </div>
           {error && (
             <p className="voice-error" role="alert">
-              {error}
+              {render(t, error)}
             </p>
           )}
           {toolNotice && (
             <p className="voice-tool-notice" role="status">
-              {toolNotice}
+              {render(t, toolNotice)}
             </p>
           )}
         </section>
@@ -445,10 +409,10 @@ export default function VoiceTestPage() {
         <section className="panel voice-transcript-panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">LIVE TRANSCRIPT</span>
-              <h2>Conversation</h2>
+              <span className="eyebrow">{t('common.liveTranscript')}</span>
+              <h2>{t('common.conversation')}</h2>
             </div>
-            <span className="voice-transcript-label">When Gemini provides it</span>
+            <span className="voice-transcript-label">{t('vtest.transcriptNote')}</span>
           </div>
           {transcript.length ? (
             <ol className="voice-transcript-list" aria-live="polite">
@@ -457,7 +421,7 @@ export default function VoiceTestPage() {
                   className={`voice-transcript-line voice-transcript-${line.role}`}
                   key={`${index}-${line.role}`}
                 >
-                  <strong>{line.role === 'user' ? 'You' : 'NALAM AI'}</strong>
+                  <strong>{line.role === 'user' ? t('common.you') : t('common.agent')}</strong>
                   <span>{line.text}</span>
                 </li>
               ))}
@@ -465,16 +429,13 @@ export default function VoiceTestPage() {
           ) : (
             <div className="voice-transcript-empty">
               <span>◖</span>
-              <strong>No transcript yet</strong>
-              <small>Start the voice test. Audio is streamed directly to Gemini Live.</small>
+              <strong>{t('common.noTranscript')}</strong>
+              <small>{t('vtest.emptyHint')}</small>
             </div>
           )}
         </section>
       </div>
-      <p className="voice-test-footnote">
-        Local tools do not create calls, records, symptom reports, or urgent notifications. For a
-        real emergency, contact local emergency services directly.
-      </p>
+      <p className="voice-test-footnote">{t('vtest.footnote')}</p>
     </section>
   );
 }

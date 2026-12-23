@@ -3,15 +3,23 @@
  * with search, filters, an expandable transcript and an Excel download of what is shown.
  */
 import { Fragment, useMemo, useState } from 'react';
-import { emergencyTone, feverTone, type MonitoringRow, monitoringWorkbook } from './monitoring';
+import type { Lang, MessageKey } from './i18n';
+import { useLanguage } from './language';
+import {
+  emergencyTone,
+  feverLabel,
+  feverTone,
+  type MonitoringRow,
+  monitoringWorkbook,
+} from './monitoring';
 
 type Filter = 'all' | 'fever' | 'no-fever' | 'emergency';
 
-const FILTERS: Array<[Filter, string]> = [
-  ['all', 'All calls'],
-  ['fever', 'Fever'],
-  ['no-fever', 'No fever'],
-  ['emergency', 'Emergency'],
+const FILTERS: Array<[Filter, MessageKey]> = [
+  ['all', 'reports.filterAll'],
+  ['fever', 'reports.filterFever'],
+  ['no-fever', 'reports.filterNoFever'],
+  ['emergency', 'reports.filterEmergency'],
 ];
 
 function matches(row: MonitoringRow, filter: Filter, search: string): boolean {
@@ -24,8 +32,8 @@ function matches(row: MonitoringRow, filter: Filter, search: string): boolean {
 }
 
 /** Saves the given rows as an Excel file, coloured like the table. */
-function download(rows: MonitoringRow[]) {
-  const bytes = monitoringWorkbook(rows);
+function download(rows: MonitoringRow[], lang: Lang) {
+  const bytes = monitoringWorkbook(rows, lang);
   const blob = new Blob([bytes.slice().buffer], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
@@ -39,10 +47,10 @@ function download(rows: MonitoringRow[]) {
 
 export default function ReportsPage(props: {
   rows: MonitoringRow[];
-  ta: boolean;
   sample?: boolean;
   loadRecording?: (callId: string) => Promise<string>;
 }) {
+  const { lang, t } = useLanguage();
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<string | null>(null);
@@ -70,21 +78,17 @@ export default function ReportsPage(props: {
     <>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">REPORTS</span>
-          <h1>{props.ta ? 'அழைப்பு அறிக்கைகள்' : 'Call reports'}</h1>
-          <p>
-            Every phone call as one row: household, fever, symptoms and emergency. Only calls where
-            the person agreed to the note have household details. &quot;Possible dengue&quot; is for
-            staff only; callers are never told.
-          </p>
+          <span className="eyebrow">{t('reports.eyebrow')}</span>
+          <h1>{t('reports.title')}</h1>
+          <p>{t('reports.description')}</p>
         </div>
         <button
           data-testid="download-excel"
           className="primary-button"
-          onClick={() => download(shown)}
+          onClick={() => download(shown, lang)}
           disabled={!shown.length}
         >
-          ⬇ Download Excel ({shown.length})
+          {t('reports.download', { count: shown.length })}
         </button>
       </div>
 
@@ -92,36 +96,33 @@ export default function ReportsPage(props: {
         <div className="campaign-notice" role="note">
           <span>◎</span>
           <div>
-            <strong>SAMPLE data: demo mode</strong>
-            <p>
-              These four households are fictional, to show the layout and colours. Real calls appear
-              here when the dashboard is connected to the database.
-            </p>
+            <strong>{t('reports.sampleTitle')}</strong>
+            <p>{t('reports.sampleText')}</p>
           </div>
         </div>
       )}
       <div className="report-summary">
         <div>
           <strong>{counts.calls}</strong>
-          <span>Phone calls</span>
+          <span>{t('reports.summaryCalls')}</span>
         </div>
         <div className="summary-orange">
           <strong>{counts.fever}</strong>
-          <span>Households with fever</span>
+          <span>{t('reports.summaryFever')}</span>
         </div>
         <div className="summary-red">
           <strong>{counts.emergency}</strong>
-          <span>Danger signs</span>
+          <span>{t('reports.summaryDanger')}</span>
         </div>
         <div className="summary-red">
           <strong>{counts.dengue}</strong>
-          <span>Possible dengue (staff only)</span>
+          <span>{t('reports.summaryDengue')}</span>
         </div>
       </div>
 
       <div className="table-panel">
         <div className="table-toolbar report-toolbar">
-          <div className="report-filters" role="group" aria-label="Filter calls">
+          <div className="report-filters" role="group" aria-label={t('reports.filterAria')}>
             {FILTERS.map(([value, label]) => (
               <button
                 key={value}
@@ -129,23 +130,23 @@ export default function ReportsPage(props: {
                 onClick={() => setFilter(value)}
                 aria-pressed={filter === value}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
           <input
             className="report-search"
             type="search"
-            placeholder="Search name, area, symptom"
+            placeholder={t('reports.searchPlaceholder')}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            aria-label="Search reports"
+            aria-label={t('reports.searchAria')}
           />
         </div>
         <div className="sheet-legend">
-          <span className="tone-chip tone-orange">Fever: yes</span>
-          <span className="tone-chip tone-green">Fever: no</span>
-          <span className="tone-chip tone-red">Fever with emergency / emergency</span>
+          <span className="tone-chip tone-orange">{t('reports.legendFever')}</span>
+          <span className="tone-chip tone-green">{t('reports.legendNoFever')}</span>
+          <span className="tone-chip tone-red">{t('reports.legendEmergency')}</span>
         </div>
         {shown.length ? (
           <div className="table-scroll sheet-scroll">
@@ -153,14 +154,14 @@ export default function ReportsPage(props: {
               <thead>
                 <tr>
                   <th className="sheet-index">#</th>
-                  <th>Date</th>
-                  <th>Contact</th>
-                  <th>Area</th>
-                  <th>Fever</th>
-                  <th>Symptoms</th>
-                  <th>Emergency</th>
-                  <th>Outcome</th>
-                  <th>Transcript</th>
+                  <th>{t('col.date')}</th>
+                  <th>{t('col.contact')}</th>
+                  <th>{t('col.area')}</th>
+                  <th>{t('col.fever')}</th>
+                  <th>{t('col.symptoms')}</th>
+                  <th>{t('col.emergency')}</th>
+                  <th>{t('col.outcome')}</th>
+                  <th>{t('col.transcript')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -171,7 +172,9 @@ export default function ReportsPage(props: {
                       <td className="nowrap">{row.date}</td>
                       <td>{row.contact}</td>
                       <td>{row.area || '—'}</td>
-                      <td className={`sheet-cell tone-${feverTone(row)}`}>{row.fever}</td>
+                      <td className={`sheet-cell tone-${feverTone(row)}`}>
+                        {feverLabel(row, lang)}
+                      </td>
                       <td className="wide">{row.symptoms || '—'}</td>
                       <td className={`sheet-cell tone-${emergencyTone(row)}`}>
                         {row.emergency || '—'}
@@ -184,7 +187,7 @@ export default function ReportsPage(props: {
                             onClick={() => void toggle(row)}
                             aria-expanded={open === row.callId}
                           >
-                            {open === row.callId ? 'Hide' : 'View'}
+                            {open === row.callId ? t('reports.hide') : t('reports.view')}
                           </button>
                         ) : (
                           '—'
@@ -196,16 +199,13 @@ export default function ReportsPage(props: {
                         <td />
                         <td colSpan={8}>
                           <div className="report-audio">
-                            <strong>Recording</strong>
+                            <strong>{t('common.recording')}</strong>
                             {!row.recorded ? (
-                              <span>
-                                No recording for this call. Only calls to numbers on the recording
-                                list are recorded.
-                              </span>
+                              <span>{t('reports.noRecording')}</span>
                             ) : audio[row.callId] === 'loading' ? (
-                              <span>Loading recording…</span>
+                              <span>{t('reports.loadingRecording')}</span>
                             ) : audio[row.callId] === 'failed' || !audio[row.callId] ? (
-                              <span>The recording could not be loaded. Try again later.</span>
+                              <span>{t('reports.recordingFailed')}</span>
                             ) : (
                               <audio controls src={audio[row.callId]} />
                             )}
@@ -222,12 +222,8 @@ export default function ReportsPage(props: {
         ) : (
           <div className="empty-state">
             <div className="empty-mark">⌁</div>
-            <strong>{props.rows.length ? 'No calls match' : 'No phone calls yet'}</strong>
-            <p>
-              {props.rows.length
-                ? 'Change the filter or search to see more calls.'
-                : 'After a phone call, its row appears here and in the Excel download.'}
-            </p>
+            <strong>{props.rows.length ? t('reports.noMatch') : t('reports.noCalls')}</strong>
+            <p>{props.rows.length ? t('reports.noMatchHint') : t('reports.noCallsHint')}</p>
           </div>
         )}
       </div>

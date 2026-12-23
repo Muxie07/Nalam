@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { msg, raw, render, type MessageKey, type Text, valueLabel } from './i18n';
+import { useLanguage } from './language';
 import {
   type ConversationRecorder,
   createPcmPlayer,
@@ -20,25 +22,6 @@ type Phase =
   | 'ending'
   | 'ended'
   | 'error';
-
-const PHASE_LABELS: Record<Phase, string> = {
-  idle: 'Ready',
-  requesting_mic: 'Waiting for microphone',
-  connecting: 'Connecting',
-  listening: 'Listening',
-  thinking: 'Thinking',
-  speaking: 'NALAM speaking',
-  ending: 'Ending',
-  ended: 'Ended',
-  error: 'Error',
-};
-
-const RESULT_LABELS: Record<string, string> = {
-  green: 'Green: no health problem reported',
-  follow_up: 'Follow-up: a health problem was reported',
-  see_doctor_today: 'See a doctor today',
-  urgent: 'Urgent: danger sign reported',
-};
 
 interface RelayMessage {
   type?: string;
@@ -75,15 +58,18 @@ const PROVIDER_LABELS: Record<string, string> = {
   deepgram: 'Deepgram Voice Agent',
 };
 
-function describeError(error: unknown): string {
+/** Thrown when there is no signed-in session, so the message can be shown translated. */
+class SignInRequired extends Error {}
+
+function describeError(error: unknown): Text {
   if (error instanceof DOMException) {
     if (error.name === 'NotAllowedError' || error.name === 'SecurityError')
-      return 'Microphone permission was denied. Allow microphone access for this site, then try again.';
-    if (error.name === 'NotFoundError') return 'No microphone was found.';
-    if (error.name === 'NotReadableError')
-      return 'The microphone is in use by another application.';
+      return msg('voice.micDenied');
+    if (error.name === 'NotFoundError') return msg('voice.micMissing');
+    if (error.name === 'NotReadableError') return msg('voice.micBusy');
   }
-  return error instanceof Error ? error.message : 'The voice session could not start.';
+  if (error instanceof SignInRequired) return msg('voice.signIn');
+  return error instanceof Error ? raw(error.message) : msg('voice.startFailed');
 }
 
 export default function WebVoicePage({
@@ -91,11 +77,12 @@ export default function WebVoicePage({
 }: {
   getAccessToken: () => Promise<string | null>;
 }) {
+  const { t } = useLanguage();
   const [phase, setPhase] = useState<Phase>('idle');
   const [muted, setMuted] = useState(false);
   const [accepted, setAccepted] = useState(false);
-  const [error, setError] = useState('');
-  const [urgent, setUrgent] = useState('');
+  const [error, setError] = useState<Text | null>(null);
+  const [urgent, setUrgent] = useState<Text | null>(null);
   const [consent, setConsent] = useState('unknown');
   const [result, setResult] = useState<{ level: string; reasons: string[] } | null>(null);
   const [saving, setSaving] = useState<boolean | null>(null);
@@ -109,7 +96,7 @@ export default function WebVoicePage({
     origin: string;
     results: FacilityResult[];
   } | null>(null);
-  const [locationNote, setLocationNote] = useState('');
+  const [locationNote, setLocationNote] = useState<MessageKey | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const microphoneRef = useRef<Microphone | null>(null);
   const playerRef = useRef<PcmPlayer | null>(null);
@@ -161,7 +148,7 @@ export default function WebVoicePage({
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
   };
 
-  const failWith = (message: string) => {
+  const failWith = (message: Text) => {
     attemptRef.current += 1;
     setError(message);
     setPhase('error');
@@ -195,8 +182,8 @@ export default function WebVoicePage({
     if (!accepted || active) return;
     const attempt = (attemptRef.current += 1);
     const current = () => attemptRef.current === attempt;
-    setError('');
-    setUrgent('');
+    setError(null);
+    setUrgent(null);
     setLines([]);
     setConsent('unknown');
     setResult(null);
@@ -210,7 +197,7 @@ export default function WebVoicePage({
     setPhase('requesting_mic');
     try {
       const token = await getAccessToken();
-      if (!token) throw new Error('Sign in to use the voice demo.');
+      if (!token) throw new SignInRequired();
       const player = await createPcmPlayer(() => {
         if (!awaitingDrainRef.current) return;
         awaitingDrainRef.current = false;
@@ -247,7 +234,7 @@ export default function WebVoicePage({
         try {
           message = JSON.parse(event.data) as RelayMessage;
         } catch {
-          failWith('The voice server sent an unreadable message.');
+          failWith(msg('voice.unreadable'));
           return;
         }
         if (message.type === 'ready') {
@@ -259,11 +246,9 @@ export default function WebVoicePage({
           // goes only to the NALAM server, is used for this one search and is not stored.
           if (!('geolocation' in navigator)) {
             send({ type: 'location_denied' });
-            setLocationNote('This browser cannot share a location.');
+            setLocationNote('voice.noGeolocation');
           } else {
-            setLocationNote(
-              'NALAM asked for your location. Allow it in the browser prompt, or block it to answer with an area name.',
-            );
+            setLocationNote('voice.locationAsked');
             navigator.geolocation.getCurrentPosition(
               (position) => {
                 send({
@@ -271,11 +256,11 @@ export default function WebVoicePage({
                   lat: position.coords.latitude,
                   lng: position.coords.longitude,
                 });
-                setLocationNote('Location shared for this search only.');
+                setLocationNote('voice.locationShared');
               },
               () => {
                 send({ type: 'location_denied' });
-                setLocationNote('Location not shared.');
+                setLocationNote('voice.locationDenied');
               },
               { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },
             );
@@ -321,10 +306,10 @@ export default function WebVoicePage({
           // A danger sign is never downgraded by a later report.
           setResult((previous) => (previous?.level === 'urgent' ? previous : next));
         } else if (message.type === 'urgent') {
-          setUrgent(message.reason || 'A danger sign was reported.');
+          setUrgent(message.reason ? raw(message.reason) : msg('voice.defaultUrgent'));
         } else if (message.type === 'error') {
           finished = true;
-          failWith(message.message ?? 'The voice session failed.');
+          failWith(message.message ? raw(message.message) : msg('voice.sessionFailed'));
         } else if (message.type === 'ended') {
           finished = true;
           attemptRef.current += 1;
@@ -336,9 +321,7 @@ export default function WebVoicePage({
       socket.onclose = () => {
         if (!current() || finished) return;
         failWith(
-          opened
-            ? 'The connection to the voice server was lost.'
-            : `Cannot reach the voice server at ${RELAY_URL}. Start it with npm run web-voice:server.`,
+          opened ? msg('voice.connectionLost') : msg('voice.unreachable', { url: RELAY_URL }),
         );
       };
     } catch (startError) {
@@ -351,42 +334,34 @@ export default function WebVoicePage({
   return (
     <section className="voice-test-page">
       <div className="page-heading">
-        <span className="eyebrow">BROWSER DEMO</span>
-        <h1>Voice demo</h1>
-        <p>Talk to NALAM in Tamil through your microphone. No phone call is placed.</p>
+        <span className="eyebrow">{t('voice.eyebrow')}</span>
+        <h1>{t('voice.title')}</h1>
+        <p>{t('voice.intro')}</p>
       </div>
       {urgent && (
         <p className="web-voice-urgent" role="alert">
-          <strong>Danger sign reported: {urgent}</strong> Call <strong>108</strong> for an
-          ambulance. This demo does not notify anyone.
+          <strong>{t('voice.dangerReported', { reason: render(t, urgent) })}</strong>{' '}
+          {t('voice.call108')}
         </p>
       )}
       <div className="voice-test-grid">
         <section className="panel voice-test-main">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">SESSION</span>
-              <h2>Conversation</h2>
+              <span className="eyebrow">{t('common.session')}</span>
+              <h2>{t('common.conversation')}</h2>
             </div>
             <span
               className={`voice-state voice-state-${phase}`}
               role="status"
               data-testid="web-voice-state"
             >
-              {muted && live ? 'Muted' : PHASE_LABELS[phase]}
+              {muted && live ? t('voice.muted') : t(`voice.phase.${phase}` as const)}
             </span>
           </div>
           <div className="voice-cost-card" role="note">
-            <strong>Before you start</strong>
-            <p>
-              Your microphone audio is sent to this server’s voice service (Google Gemini Live by
-              default, or Deepgram), and usage is billed to the server’s account. Audio is not
-              stored by NALAM. Text is saved only after you agree aloud, and only if the server has
-              a database; a conversation in another language is saved translated into Tamil, with
-              the original words kept. If you ask for a nearby hospital, only the area name you say
-              (or your location, if you allow it) is used for the search. Use made-up details. This
-              is not medical advice and no one is alerted. In an emergency call 108.
-            </p>
+            <strong>{t('voice.beforeStart')}</strong>
+            <p>{t('voice.costText')}</p>
             <label className="voice-cost-accept">
               <input
                 type="checkbox"
@@ -394,7 +369,7 @@ export default function WebVoicePage({
                 onChange={(event) => setAccepted(event.target.checked)}
                 disabled={active}
               />
-              <span>I understand and want to start a voice session.</span>
+              <span>{t('voice.accept')}</span>
             </label>
             <label className="voice-cost-accept">
               <input
@@ -403,16 +378,13 @@ export default function WebVoicePage({
                 onChange={(event) => setRecord(event.target.checked)}
                 disabled={active}
               />
-              <span>
-                Record this conversation (your voice and NALAM&apos;s). The file stays on this
-                computer; it is not uploaded.
-              </span>
+              <span>{t('voice.recordOption')}</span>
             </label>
           </div>
           <div className="voice-test-actions">
             {!active ? (
               <button className="primary-button" onClick={() => void start()} disabled={!accepted}>
-                Start conversation
+                {t('voice.start')}
               </button>
             ) : (
               <>
@@ -422,10 +394,10 @@ export default function WebVoicePage({
                   disabled={!live}
                   aria-pressed={muted}
                 >
-                  {muted ? 'Unmute' : 'Mute'}
+                  {muted ? t('voice.unmute') : t('voice.mute')}
                 </button>
                 <button className="outline-button" onClick={end} disabled={phase === 'ending'}>
-                  End call
+                  {t('voice.end')}
                 </button>
                 <span className="voice-session-timer">
                   {clock} / {Math.floor(limitSeconds / 60)}:
@@ -436,23 +408,23 @@ export default function WebVoicePage({
           </div>
           {record && active && (
             <p className="voice-tool-notice" role="status">
-              ● Recording this conversation on this computer.
+              {t('voice.recordingNow')}
             </p>
           )}
           {recording && !active && (
             <div className="report-audio" data-testid="web-voice-recording">
-              <strong>Recording</strong>
+              <strong>{t('common.recording')}</strong>
               <audio controls src={recording.url} />
               <a className="outline-button small" href={recording.url} download={recording.name}>
-                Download
+                {t('common.download')}
               </a>
             </div>
           )}
           {saving !== null && (
             <p className="voice-tool-notice" role="status">
               {saving
-                ? `Saving: ${consent === 'given' ? 'on (you agreed)' : 'off until you agree'}.`
-                : 'This server has no database: nothing is saved.'}
+                ? t(consent === 'given' ? 'voice.savingOn' : 'voice.savingOff')
+                : t('voice.noDatabase')}
             </p>
           )}
           {result && (
@@ -460,25 +432,28 @@ export default function WebVoicePage({
               className={`web-voice-result web-voice-result-${result.level}`}
               data-testid="web-voice-result"
             >
-              <strong>Survey result: {RESULT_LABELS[result.level] ?? result.level}</strong>
+              <strong>
+                {t('voice.surveyResult', { label: valueLabel(t, 'voice.result', result.level) })}
+              </strong>
               {result.reasons.length > 0 && <span> ({result.reasons.join(', ')})</span>}
             </p>
           )}
           {provider && (
             <p className="voice-tool-notice" data-testid="web-voice-provider">
-              Voice: {PROVIDER_LABELS[provider] ?? provider}
+              {t('voice.provider', { provider: PROVIDER_LABELS[provider] ?? provider })}
             </p>
           )}
           {locationNote && (
             <p className="voice-tool-notice" role="status">
-              {locationNote}
+              {t(locationNote)}
             </p>
           )}
           {facilities && (
             <div className="web-voice-facilities" data-testid="web-voice-facilities">
               <strong>
-                Verified government facilities
-                {facilities.origin ? ` near ${facilities.origin}` : ''}
+                {facilities.origin
+                  ? t('voice.facilitiesNear', { origin: facilities.origin })
+                  : t('voice.facilities')}
               </strong>
               <ol>
                 {facilities.results.map((facility) => (
@@ -486,38 +461,43 @@ export default function WebVoicePage({
                     <span className="facility-name">{facility.name}</span>
                     <small>
                       {facility.type}
+                      {' · '}
                       {facility.distance_km === null
-                        ? ' · distance not available'
-                        : ` · ${facility.location_approximate ? 'about ' : ''}${facility.distance_km} km (straight line)`}
+                        ? t('voice.noDistance')
+                        : t(
+                            facility.location_approximate
+                              ? 'voice.distanceAbout'
+                              : 'voice.distance',
+                            {
+                              km: facility.distance_km,
+                            },
+                          )}
                       {facility.drive_minutes !== null
-                        ? ` · ${facility.drive_minutes} min by road`
+                        ? ` · ${t('voice.drive', { minutes: facility.drive_minutes })}`
                         : ''}
                     </small>
                     <small>{facility.address}</small>
-                    {facility.phone && <small>Phone: {facility.phone}</small>}
+                    {facility.phone && <small>{t('voice.phone', { phone: facility.phone })}</small>}
                     <a href={facility.directions_url} target="_blank" rel="noreferrer">
-                      Directions in Google Maps
+                      {t('voice.directions')}
                     </a>
                   </li>
                 ))}
               </ol>
-              <small>
-                From the official directory; it may not include every facility. Distances are
-                approximate.
-              </small>
+              <small>{t('voice.facilitiesNote')}</small>
             </div>
           )}
           {error && (
             <p className="voice-error" role="alert">
-              {error}
+              {render(t, error)}
             </p>
           )}
         </section>
         <section className="panel voice-transcript-panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">LIVE TRANSCRIPT</span>
-              <h2>Transcript</h2>
+              <span className="eyebrow">{t('common.liveTranscript')}</span>
+              <h2>{t('common.transcript')}</h2>
             </div>
           </div>
           {lines.length ? (
@@ -527,11 +507,11 @@ export default function WebVoicePage({
                   className={`voice-transcript-line voice-transcript-${line.role}`}
                   key={`${index}-${line.role}`}
                 >
-                  <strong>{line.role === 'user' ? 'You' : 'NALAM AI'}</strong>
+                  <strong>{line.role === 'user' ? t('common.you') : t('common.agent')}</strong>
                   <span>{line.text}</span>
                   {line.tamil && (
                     <small lang="ta" className="voice-transcript-tamil">
-                      தமிழில்: {line.tamil}
+                      {t('voice.inTamil', { text: line.tamil })}
                     </small>
                   )}
                 </li>
@@ -539,8 +519,8 @@ export default function WebVoicePage({
             </ol>
           ) : (
             <div className="voice-transcript-empty">
-              <strong>No transcript yet</strong>
-              <small>Start the conversation and wait for the greeting.</small>
+              <strong>{t('common.noTranscript')}</strong>
+              <small>{t('voice.emptyHint')}</small>
             </div>
           )}
         </section>

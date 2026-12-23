@@ -131,7 +131,8 @@ legal compliance or clinical suitability.
 - Three calls at a time per account, no durable call queue, and no load test.
 - Calls come from a non-Indian Twilio number, so people see a foreign caller ID.
 - Another person's voice, such as a loud TV, cannot be removed from the line.
-- The dashboard is only partly translated into Tamil.
+- The dashboard's Tamil has not yet been reviewed by health-department staff. Saved data (names,
+  areas, reasons, transcripts) is shown as it was stored, in whatever language it was saved.
 
 ## Further reading
 
