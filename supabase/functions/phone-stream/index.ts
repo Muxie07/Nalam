@@ -24,6 +24,7 @@ import { handlePhoneStream } from '../_shared/phone-bridge.ts';
 import { loadPhoneCall, PhoneCallStore } from '../_shared/phone-session.ts';
 import type { RelaySocket } from '../_shared/relay-core.ts';
 import { verifyStreamCall, verifyStreamToken } from '../_shared/security.ts';
+import { startSlotHeartbeat } from '../_shared/slot-heartbeat.ts';
 import { hangupTwilioCall, isTelephonyEnabled } from '../_shared/telephony.ts';
 import { afterIntro } from '../_shared/web-voice-script.ts';
 import { GeminiTranscriptTranslator } from '../_shared/transcript-translator.ts';
@@ -95,6 +96,7 @@ deno.serve((request) => {
   const secret = env.get('STREAM_SIGNING_SECRET') ?? '';
   const geminiKey = env.get('GEMINI_API_KEY') ?? '';
   let claimed = '';
+  let stopHeartbeat = () => undefined as void;
   socket.onopen = () => {
     const { done } = handlePhoneStream(socket as unknown as RelaySocket, {
       openingClip: decodeBase64(HELLO_CLIP_BASE64),
@@ -117,6 +119,16 @@ deno.serve((request) => {
         // Refuse a missing or malformed key before touching the call record.
         if (!isValidGeminiApiKey(geminiKey)) throw new Error('GEMINI_API_KEY not found');
         const call = await loadPhoneCall(db, claimed, start.callSid);
+        // Keeps this call's concurrency slot while the relay lives; a dead relay frees it in
+        // minutes (heartbeat_outbound_call_slot, migration 202612230015).
+        stopHeartbeat = startSlotHeartbeat({
+          beat: (ttlSeconds) =>
+            db.rpc<boolean>('heartbeat_outbound_call_slot', {
+              p_call_id: claimed,
+              p_ttl_seconds: ttlSeconds,
+            }),
+          log: (event) => console.warn(JSON.stringify({ gate: event, call_id: claimed })),
+        });
         const maxSeconds = positiveInteger(env.get('CALL_TIME_LIMIT_SECONDS'), 240);
         return {
           recipientName: call.recipientName,
@@ -166,7 +178,10 @@ deno.serve((request) => {
       },
     });
     // Saving (including translation) continues after the caller has hung up.
-    const finished = done.finally(() => liveCalls.delete(claimed));
+    const finished = done.finally(() => {
+      stopHeartbeat();
+      liveCalls.delete(claimed);
+    });
     (
       globalThis as { EdgeRuntime?: { waitUntil(promise: Promise<unknown>): void } }
     ).EdgeRuntime?.waitUntil(finished);

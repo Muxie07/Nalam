@@ -573,6 +573,7 @@ export default function App() {
         error?: string;
         started?: number;
         pending_contact_ids?: string[];
+        queued_contact_ids?: string[];
         results?: Array<{
           status: string;
           failure_code?: string;
@@ -581,6 +582,7 @@ export default function App() {
         }>;
       };
       const pending = result.pending_contact_ids ?? [];
+      const queued = result.queued_contact_ids ?? [];
       const failed = result.results?.filter((item) => item.status === 'failed').length ?? 0;
       const failureDetails = [
         ...new Set(
@@ -610,7 +612,7 @@ export default function App() {
         .eq('status', 'active');
       setNotice(
         response.ok
-          ? `${result.started ?? 0} call(s) started by this campaign.${onLine ? ` ${onLine} call(s) on the line now.` : ''}${remainingNote}${pending.length ? ` ${pending.length} contact(s) remain selected; retry after active calls finish.` : ''}${failed ? ` ${failed} call(s) failed.${failureDetails.length ? ` Diagnostic: ${failureDetails.join(', ')}.` : ' Review the call log before retrying.'}` : ''}`
+          ? `${result.started ?? 0} call(s) started by this campaign.${onLine ? ` ${onLine} call(s) on the line now.` : ''}${remainingNote}${pending.length ? ` ${pending.length} contact(s) remain selected; retry after active calls finish.` : ''}${queued.length ? ` ${queued.length} contact(s) queued; they are called automatically as lines free up.` : ''}${failed ? ` ${failed} call(s) failed.${failureDetails.length ? ` Diagnostic: ${failureDetails.join(', ')}.` : ' Review the call log before retrying.'}` : ''}`
           : `Campaign could not start: ${result.error ?? response.statusText}`,
       );
       await refresh();
