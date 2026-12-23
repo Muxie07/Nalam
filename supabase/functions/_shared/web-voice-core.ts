@@ -87,6 +87,8 @@ export const OPENING_CHECK_LIMITS = {
 
 /** How long the browser has to return a location after the caller agreed to share it. */
 const GPS_WAIT_MS = 20_000;
+/** Reminders per call to save the fever days: one after the early save, one if it was missed. */
+const MAX_DAYS_REMINDERS = 2;
 
 type GpsReply = { lat: number; lng: number } | null;
 
@@ -396,6 +398,8 @@ export function handleWebVoiceSocket(
         turn.role === 'user' &&
         (HEADCOUNT.test(turn.text) || /[^\s\p{P}\p{N}\u0B80-\u0BFFA-Za-z]/u.test(turn.text)),
     );
+  /** How often the model was reminded to save the fever days (see MAX_DAYS_REMINDERS). */
+  let daysReminders = 0;
   let audioSinceKeepAlive = false;
   let silenceTimer: ReturnType<typeof setTimeout> | undefined;
   let firstAudioTimer: ReturnType<typeof setTimeout> | undefined;
@@ -706,9 +710,16 @@ export function handleWebVoiceSocket(
         );
       } else toBrowser({ type: 'result', ...assessment });
       // The early "fever" save has no day count yet; remind the model to save the answer.
-      const daysMissing = saved.affected_people.some(
-        (person) => person.symptoms.includes('fever') && !person.fever_days,
-      );
+      // At most twice a call: when the caller's count was misheard (eval fever07, 2026-12-23:
+      // "ஒரு வாரமா" heard as "ஒரு வரமா"), the code drops it every time and the reminder made the
+      // model save again and again for 150 s in silence. The count the caller said is still
+      // parsed from their words before the call ends (saveMissedDays).
+      const daysMissing =
+        daysReminders < MAX_DAYS_REMINDERS &&
+        saved.affected_people.some(
+          (person) => person.symptoms.includes('fever') && !person.fever_days,
+        );
+      if (daysMissing) daysReminders += 1;
       return {
         ...result,
         ...(daysMissing
