@@ -10,7 +10,7 @@
  *   stop    -> {type:'end'}                                      once the audio has played)
  *                                           'closing'         -> hang up the call
  */
-import { convertModelAudio, convertTwilioAudio } from './audio.ts';
+import { convertModelAudio, convertTwilioAudio, ModelAudioDownsampler } from './audio.ts';
 import { decodeBase64, encodeBase64 } from './base64.ts';
 import { logGate } from './logger.ts';
 import { frameRms, NoiseGate } from './noise-gate.ts';
@@ -215,6 +215,8 @@ export function handlePhoneStream(
   let hungUp = false;
   /** Model audio not yet forming a whole 20 ms frame. */
   let carry = new Uint8Array();
+  /** Filters the agent's voice before it is cut to 8 kHz; it keeps state between chunks. */
+  let downsampler = new ModelAudioDownsampler();
   let markCount = 0;
   /** When the agent audio sent so far will have finished playing on the phone. */
   let agentPlaysUntil = 0;
@@ -250,7 +252,7 @@ export function handlePhoneStream(
       if (gap < 6_000) replyMs.push(gap);
       callerVoiceAt = 0;
     }
-    const mulaw = convertModelAudio(joined.subarray(0, whole));
+    const mulaw = convertModelAudio(joined.subarray(0, whole), downsampler);
     // 8 kHz mu-law: 8 bytes per millisecond of playback; audio arrives faster than it plays.
     agentPlaysUntil = Math.max(Date.now(), agentPlaysUntil) + mulaw.length / 8;
     toTwilio({ event: 'media', media: { payload: encodeBase64(mulaw) } });
@@ -290,6 +292,8 @@ export function handlePhoneStream(
         for (const audio of held) toEngine('message', audio);
       } else if (message.type === 'interrupted') {
         carry = new Uint8Array();
+        // The next reply starts afresh, without the end of the interrupted one in the filter.
+        downsampler = new ModelAudioDownsampler();
         agentPlaysUntil = 0;
         // Twilio returns cleared marks at once; they do not mean the audio was heard.
         pendingMarks.clear();
