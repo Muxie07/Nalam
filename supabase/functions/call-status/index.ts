@@ -66,6 +66,22 @@ deno.serve(async (request) => {
       },
       body: JSON.stringify({ callId }),
     });
+    // The call freed a slot (or queued a retry): wake the dispatcher without making Twilio wait.
+    const wake = fetch(`${supabaseUrl}/functions/v1/call-dispatcher`, {
+      method: 'POST',
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: '{}',
+    }).then(
+      (wakeResponse) => void wakeResponse.body?.cancel(),
+      () => console.error(JSON.stringify({ event: 'dispatcher_wake_failed', call_id: callId })),
+    );
+    (
+      globalThis as { EdgeRuntime?: { waitUntil(promise: Promise<unknown>): void } }
+    ).EdgeRuntime?.waitUntil(wake);
     if (!response.ok) return new Response('Post-call processing failed', { status: 500 });
   }
   return new Response(null, { status: 204 });

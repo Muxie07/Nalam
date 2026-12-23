@@ -610,6 +610,7 @@ function Dashboard() {
         error?: string;
         started?: number;
         pending_contact_ids?: string[];
+        queued_contact_ids?: string[];
         results?: Array<{
           status: string;
           failure_code?: string;
@@ -618,6 +619,7 @@ function Dashboard() {
         }>;
       };
       const pending = result.pending_contact_ids ?? [];
+      const queued = result.queued_contact_ids ?? [];
       const failed = result.results?.filter((item) => item.status === 'failed').length ?? 0;
       const failureDetails = [
         ...new Set(
@@ -659,6 +661,7 @@ function Dashboard() {
               ...(onLine ? [msg('notice.onLine', { count: onLine })] : []),
               ...remainingNote,
               ...(pending.length ? [msg('notice.pendingRetry', { count: pending.length })] : []),
+              ...(queued.length ? [msg('notice.queued', { count: queued.length })] : []),
               ...(failed
                 ? [
                     msg('notice.callsFailed', { count: failed }),

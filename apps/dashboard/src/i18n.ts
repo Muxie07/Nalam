@@ -257,6 +257,10 @@ export const messages = {
     en: '{count} contact(s) remain selected; retry after active calls finish.',
     ta: '{count} தொடர்பு(கள்) தேர்விலேயே உள்ளன; நடப்பு அழைப்புகள் முடிந்ததும் மீண்டும் முயலுங்கள்.',
   },
+  'notice.queued': {
+    en: '{count} contact(s) queued; they are called automatically as lines free up.',
+    ta: '{count} தொடர்பு(கள்) வரிசையில் உள்ளன; இணைப்புகள் காலியானதும் தானாக அழைக்கப்படும்.',
+  },
   'notice.callsFailed': {
     en: '{count} call(s) failed.',
     ta: '{count} அழைப்பு(கள்) தோல்வியடைந்தன.',

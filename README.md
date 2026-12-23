@@ -128,7 +128,9 @@ legal compliance or clinical suitability.
 
 - Accuracy with many real callers has not been measured; the evaluation uses scripted AI callers.
 - No clinical review of the danger-sign list or the advice yet.
-- Three calls at a time per account, no durable call queue, and no load test.
+- Three calls at a time per account by default (a setting, up to 100), with a durable call queue. A
+  local load test puts one relay instance at 4 calls with RNNoise; nothing above 3 concurrent calls
+  has been tried with real phones ([docs/SCALING.md](docs/SCALING.md)).
 - Calls come from a non-Indian Twilio number, so people see a foreign caller ID.
 - Another person's voice, such as a loud TV, cannot be removed from the line.
 - The dashboard's Tamil has not yet been reviewed by health-department staff. Saved data (names,
