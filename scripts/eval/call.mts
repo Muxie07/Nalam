@@ -320,6 +320,22 @@ const createDenoiser =
         await load(shared + 'denoiser.ts')
       ).loadRnnoise(() => import('@shiguredo/rnnoise-wasm'))
     : undefined;
+/**
+ * A/B variants tried against the production setup without changing it:
+ *   EVAL_LANGUAGE=ta-IN   speechConfig.languageCode (voices otherwise default to en-US)
+ *   BLOCKING_TOOLS=1      every tool but end_call BLOCKING, as on 3.8, for models that would
+ *                         default to NON_BLOCKING (gemini-live-1, gemini-4-live)
+ */
+function evalVariant(setup: any) {
+  const config = setup.setup;
+  if (process.env.EVAL_LANGUAGE)
+    config.generationConfig.speechConfig.languageCode = process.env.EVAL_LANGUAGE;
+  if (process.env.BLOCKING_TOOLS)
+    for (const tool of config.tools[0].functionDeclarations)
+      tool.behavior = tool.name === 'end_call' ? 'NON_BLOCKING' : 'BLOCKING';
+  return setup;
+}
+
 const handle = handlePhoneStream(twilio, {
   openingClip: new Uint8Array(Buffer.from(HELLO_CLIP_BASE64, 'base64')),
   createDenoiser,
@@ -350,10 +366,12 @@ const handle = handlePhoneStream(twilio, {
         return agent;
       },
       settings: () =>
-        withoutOpening(
-          buildGeminiLiveSetup(
-            { model, voice: call.voice },
-            { channel: 'phone', recipientName: call.recipientName, authorizedOrg },
+        evalVariant(
+          withoutOpening(
+            buildGeminiLiveSetup(
+              { model, voice: call.voice },
+              { channel: 'phone', recipientName: call.recipientName, authorizedOrg },
+            ),
           ),
         ),
     };
