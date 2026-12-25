@@ -8,6 +8,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { type Translate, valueLabel } from './i18n';
+import { useLanguage } from './language';
 
 export interface DirectoryRow {
   id: string;
@@ -44,30 +46,15 @@ interface Candidate {
   status: string;
 }
 
-const CATEGORY: Record<string, [string, string]> = {
-  A: ['Major government hospital', 'முக்கிய அரசு மருத்துவமனை'],
-  B: ['Medical college hospital', 'மருத்துவக் கல்லூரி மருத்துவமனை'],
-  C: ['Peripheral hospital', 'புறநகர் மருத்துவமனை'],
-  D: ['Maternity hospital', 'மகப்பேறு மருத்துவமனை'],
-  E: ["Children's hospital", 'குழந்தைகள் மருத்துவமனை'],
-  F: ['Specialty hospital', 'சிறப்பு மருத்துவமனை'],
-  G: ['UCHC', 'நகர்ப்புற சமுதாய சுகாதார நிலையம்'],
-  H: ['UPHC', 'நகர்ப்புற ஆரம்ப சுகாதார நிலையம்'],
-  I: ['Other primary (restricted)', 'பிற ஆரம்ப மையம்'],
-  X: ['Central govt (restricted)', 'மத்திய அரசு'],
-};
-const STATUS: Record<string, [string, string]> = {
-  verified_official: ['Verified (official source)', 'சரிபார்க்கப்பட்டது'],
-  verified_official_multiple: [
-    'Verified (several official sources)',
-    'பல ஆதாரங்களில் சரிபார்க்கப்பட்டது',
-  ],
-  ownership_secondary: ['Ownership not officially confirmed', 'உரிமை உறுதிப்படுத்தப்படவில்லை'],
-  needs_review: ['Needs review', 'சரிபார்க்க வேண்டும்'],
-  closed_or_moved: ['Closed or moved', 'மூடப்பட்டது / இடம் மாறியது'],
-};
+const CATEGORIES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'X'] as const;
+const STATUSES = [
+  'verified_official',
+  'verified_official_multiple',
+  'ownership_secondary',
+  'needs_review',
+  'closed_or_moved',
+] as const;
 const HOSPITALS = new Set(['A', 'B', 'C', 'D', 'E', 'F']);
-const t = (ta: boolean, en: string, tamil: string) => (ta ? tamil : en);
 
 /** Same rule as the gov_facilities_recommendable view. */
 export function isRecommendable(row: DirectoryRow): boolean {
@@ -98,10 +85,12 @@ function FacilityMap({
   rows,
   selected,
   onSelect,
+  t,
 }: {
   rows: DirectoryRow[];
   selected?: string;
   onSelect: (id: string) => void;
+  t: Translate;
 }) {
   const element = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -134,29 +123,24 @@ function FacilityMap({
         fillOpacity: isRecommendable(row) ? 0.6 : 0.1,
       })
         .bindTooltip(
-          `${row.common_name ?? row.official_name}${approximate ? ' (approximate location)' : ''}`,
+          `${row.common_name ?? row.official_name}${approximate ? t('dir.approximate') : ''}`,
         )
         .on('click', () => onSelect(row.id))
         .addTo(layer.current);
     }
-  }, [rows, selected, onSelect]);
-  return (
-    <div
-      ref={element}
-      className="directory-map"
-      role="img"
-      aria-label="Map of government facilities in Chennai"
-    />
-  );
+  }, [rows, selected, onSelect, t]);
+  return <div ref={element} className="directory-map" role="img" aria-label={t('dir.mapAria')} />;
 }
 
 export default function HospitalDirectoryPage(props: {
   supabase: SupabaseClient | null;
   mockMode: boolean;
   admin: boolean;
-  ta: boolean;
 }) {
-  const { supabase, mockMode, admin, ta } = props;
+  const { supabase, mockMode, admin } = props;
+  const { t } = useLanguage();
+  const categoryLabel = (code: string) => valueLabel(t, 'facility', code);
+  const statusLabel = (value: string) => valueLabel(t, 'verification', value);
   const [rows, setRows] = useState<DirectoryRow[]>([]);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -196,10 +180,7 @@ export default function HospitalDirectoryPage(props: {
           if (current && !pending.error) setCandidates((pending.data ?? []) as Candidate[]);
         }
       } catch (loadError) {
-        if (current)
-          setError(
-            loadError instanceof Error ? loadError.message : 'The directory could not be loaded.',
-          );
+        if (current) setError(loadError instanceof Error ? loadError.message : t('dir.loadFailed'));
       } finally {
         if (current) setLoading(false);
       }
@@ -260,13 +241,7 @@ export default function HospitalDirectoryPage(props: {
           item.id === selected.id ? { ...item, ...change, phone: change.phone } : item,
         ),
       );
-      setMessage(
-        t(
-          ta,
-          'Updated in this demo only; nothing was saved.',
-          'டெமோவில் மட்டும் மாற்றப்பட்டது; சேமிக்கப்படவில்லை.',
-        ),
-      );
+      setMessage(t('dir.demoSaved'));
       return;
     }
     const { error: saveError } = await supabase
@@ -280,7 +255,7 @@ export default function HospitalDirectoryPage(props: {
           item.id === selected.id ? { ...item, ...change, phone: change.phone } : item,
         ),
       );
-      setMessage(t(ta, 'Saved. The change is in the audit log.', 'சேமிக்கப்பட்டது.'));
+      setMessage(t('dir.saved'));
     }
   };
 
@@ -296,7 +271,7 @@ export default function HospitalDirectoryPage(props: {
   if (loading)
     return (
       <section className="panel" aria-busy="true">
-        {t(ta, 'Loading the directory…', 'பட்டியல் ஏற்றப்படுகிறது…')}
+        {t('dir.loading')}
       </section>
     );
   if (error)
@@ -305,43 +280,33 @@ export default function HospitalDirectoryPage(props: {
         <p className="voice-error" role="alert">
           {error}
         </p>
-        <p>
-          {t(
-            ta,
-            'Has the facility directory migration been applied?',
-            'மைக்ரேஷன் செயல்படுத்தப்பட்டதா?',
-          )}
-        </p>
+        <p>{t('dir.migration')}</p>
       </section>
     );
 
   return (
     <section className="directory-page">
       <div className="page-heading">
-        <span className="eyebrow">{t(ta, 'GOVERNMENT HEALTHCARE', 'அரசு சுகாதார நிலையங்கள்')}</span>
-        <h1>{t(ta, 'Hospital directory', 'மருத்துவமனை பட்டியல்')}</h1>
+        <span className="eyebrow">{t('dir.eyebrow')}</span>
+        <h1>{t('dir.title')}</h1>
         <p>
-          {t(
-            ta,
-            `The ${rows.length} government health facilities in Chennai that Nalam can suggest, from official sources. When a caller asks where to go, Nalam finds the nearest suitable one from their area and tells them its name, location and distance. The numbers below count facilities of each kind across Chennai, not in one area. Only verified, public facilities with a location are recommended. This list is not exhaustive.`,
-            'அதிகாரப்பூர்வ ஆதாரங்களிலிருந்து அரசு நிலையங்கள். இது முழுமையான பட்டியல் அல்ல.',
-          )}
-          {mockMode && ` ${t(ta, '(Demo data; edits are not saved.)', '(டெமோ தரவு)')}`}
+          {t('dir.description', { count: rows.length })}
+          {mockMode && ` ${t('dir.demoNote')}`}
         </p>
       </div>
 
       <div className="directory-kpis">
         <div className="panel">
           <strong>{rows.length}</strong>
-          <span>{t(ta, 'records', 'பதிவுகள்')}</span>
+          <span>{t('dir.records')}</span>
         </div>
         <div className="panel">
           <strong>{recommendableCount}</strong>
-          <span>{t(ta, 'recommendable to callers', 'பரிந்துரைக்கக்கூடியவை')}</span>
+          <span>{t('dir.recommendable')}</span>
         </div>
         <div className="panel">
           <strong>{rows.filter((r) => HOSPITALS.has(r.category)).length}</strong>
-          <span>{t(ta, 'hospitals', 'மருத்துவமனைகள்')}</span>
+          <span>{t('dir.hospitals')}</span>
         </div>
         <div className="panel">
           <strong>
@@ -353,24 +318,24 @@ export default function HospitalDirectoryPage(props: {
               ).length
             }
           </strong>
-          <span>{t(ta, 'need review', 'சரிபார்க்க வேண்டியவை')}</span>
+          <span>{t('dir.needReview')}</span>
         </div>
       </div>
 
       <div className="directory-grid">
         <section className="panel">
-          <h2>{t(ta, 'By category', 'வகை வாரியாக')}</h2>
+          <h2>{t('dir.byCategory')}</h2>
           <table className="data-table compact">
             <tbody>
-              {Object.entries(CATEGORY).map(([code, label]) => (
+              {CATEGORIES.map((code) => (
                 <tr key={code}>
-                  <td>{label[Number(ta)]}</td>
+                  <td>{categoryLabel(code)}</td>
                   <td>{byCategory[code] ?? 0}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <h2>{t(ta, 'By GCC zone (corporation centres)', 'மண்டல வாரியாக')}</h2>
+          <h2>{t('dir.byZone')}</h2>
           <table className="data-table compact">
             <tbody>
               {byZone.map(([zone, count]) => (
@@ -383,45 +348,34 @@ export default function HospitalDirectoryPage(props: {
           </table>
         </section>
         <section className="panel">
-          <h2>{t(ta, 'Map', 'வரைபடம்')}</h2>
-          <FacilityMap rows={filtered} selected={selectedId} onSelect={select} />
-          <small>
-            {t(
-              ta,
-              'Red: hospitals. Green: health centres. Dashed: approximate location. Faint: not recommended.',
-              'சிவப்பு: மருத்துவமனை. பச்சை: சுகாதார நிலையம். கோடு: தோராயமான இடம்.',
-            )}
-          </small>
+          <h2>{t('dir.map')}</h2>
+          <FacilityMap rows={filtered} selected={selectedId} onSelect={select} t={t} />
+          <small>{t('dir.mapLegend')}</small>
         </section>
       </div>
 
       {selected && draft && (
-        <section
-          className="panel directory-detail"
-          aria-label={t(ta, 'Selected facility', 'தேர்ந்தெடுத்த நிலையம்')}
-        >
+        <section className="panel directory-detail" aria-label={t('dir.selected')}>
           <h2>{selected.official_name}</h2>
           <p>
-            {CATEGORY[selected.category]?.[Number(ta)]} · {selected.department}
+            {categoryLabel(selected.category)} · {selected.department}
           </p>
           <p>
-            {selected.address ?? t(ta, 'Address unknown', 'முகவரி தெரியவில்லை')}
+            {selected.address ?? t('dir.addressUnknown')}
             {selected.pincode && !selected.address?.includes(selected.pincode)
               ? ` · ${selected.pincode}`
               : ''}
           </p>
           <p>
-            {t(ta, 'Location', 'இடம்')}:{' '}
-            {selected.coordinate_accuracy ?? t(ta, 'not placed', 'இல்லை')}
+            {t('dir.location')}: {selected.coordinate_accuracy ?? t('dir.notPlaced')}
             {selected.coordinate_source ? ` (${selected.coordinate_source})` : ''}
           </p>
           <p>
-            {t(ta, '24x7', '24x7')}: {selected.emergency_24x7} · {t(ta, 'Access', 'அனுமதி')}:{' '}
-            {selected.access}
+            {t('dir.allDay')}: {selected.emergency_24x7} · {t('dir.access')}: {selected.access}
           </p>
           {selected.source_urls && (
             <p>
-              {t(ta, 'Sources', 'ஆதாரங்கள்')}:{' '}
+              {t('dir.sources')}:{' '}
               {selected.source_urls.map((url, index) => (
                 <a key={url} href={url} target="_blank" rel="noreferrer">
                   {selected.source_ids?.[index] ?? url}{' '}
@@ -437,29 +391,29 @@ export default function HospitalDirectoryPage(props: {
           {admin ? (
             <div className="directory-edit">
               <label>
-                {t(ta, 'Verification status', 'சரிபார்ப்பு நிலை')}
+                {t('dir.verification')}
                 <select
                   value={draft.verification_status}
                   onChange={(event) =>
                     setDraft({ ...draft, verification_status: event.target.value })
                   }
                 >
-                  {Object.entries(STATUS).map(([value, label]) => (
+                  {STATUSES.map((value) => (
                     <option key={value} value={value}>
-                      {label[Number(ta)]}
+                      {statusLabel(value)}
                     </option>
                   ))}
                 </select>
               </label>
               <label>
-                {t(ta, 'Official phone', 'அதிகாரப்பூர்வ தொலைபேசி')}
+                {t('dir.officialPhone')}
                 <input
                   value={draft.phone}
                   onChange={(event) => setDraft({ ...draft, phone: event.target.value })}
                 />
               </label>
               <label>
-                {t(ta, 'Evidence / note (required to verify)', 'ஆதாரம் / குறிப்பு')}
+                {t('dir.evidence')}
                 <input
                   value={draft.note}
                   onChange={(event) => setDraft({ ...draft, note: event.target.value })}
@@ -474,19 +428,13 @@ export default function HospitalDirectoryPage(props: {
                   !draft.note.trim()
                 }
               >
-                {t(ta, 'Save', 'சேமி')}
+                {t('dir.save')}
               </button>
               {message && <p role="status">{message}</p>}
             </div>
           ) : (
             <p>
-              <small>
-                {t(
-                  ta,
-                  'Only administrators can change records.',
-                  'நிர்வாகிகள் மட்டுமே மாற்ற முடியும்.',
-                )}
-              </small>
+              <small>{t('dir.adminOnly')}</small>
             </p>
           )}
         </section>
@@ -495,32 +443,32 @@ export default function HospitalDirectoryPage(props: {
       <section className="panel">
         <div className="directory-filters">
           <input
-            aria-label={t(ta, 'Search', 'தேடு')}
-            placeholder={t(ta, 'Search name, area or address', 'பெயர், பகுதி அல்லது முகவரி')}
+            aria-label={t('dir.search')}
+            placeholder={t('dir.searchPlaceholder')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
           <select
-            aria-label={t(ta, 'Category', 'வகை')}
+            aria-label={t('dir.category')}
             value={category}
             onChange={(event) => setCategory(event.target.value)}
           >
-            <option value="all">{t(ta, 'All categories', 'அனைத்து வகைகள்')}</option>
-            {Object.entries(CATEGORY).map(([code, label]) => (
+            <option value="all">{t('dir.allCategories')}</option>
+            {CATEGORIES.map((code) => (
               <option key={code} value={code}>
-                {label[Number(ta)]}
+                {categoryLabel(code)}
               </option>
             ))}
           </select>
           <select
-            aria-label={t(ta, 'Status', 'நிலை')}
+            aria-label={t('dir.status')}
             value={status}
             onChange={(event) => setStatus(event.target.value)}
           >
-            <option value="all">{t(ta, 'All statuses', 'அனைத்து நிலைகள்')}</option>
-            {Object.entries(STATUS).map(([value, label]) => (
+            <option value="all">{t('dir.allStatuses')}</option>
+            {STATUSES.map((value) => (
               <option key={value} value={value}>
-                {label[Number(ta)]}
+                {statusLabel(value)}
               </option>
             ))}
           </select>
@@ -530,7 +478,7 @@ export default function HospitalDirectoryPage(props: {
               checked={onlyRecommendable}
               onChange={(event) => setOnlyRecommendable(event.target.checked)}
             />
-            {t(ta, 'Recommendable only', 'பரிந்துரைக்கக்கூடியவை மட்டும்')}
+            {t('dir.recommendableOnly')}
           </label>
         </div>
         {filtered.length ? (
@@ -538,11 +486,11 @@ export default function HospitalDirectoryPage(props: {
             <table className="data-table" data-testid="directory-table">
               <thead>
                 <tr>
-                  <th>{t(ta, 'Facility', 'நிலையம்')}</th>
-                  <th>{t(ta, 'Type', 'வகை')}</th>
-                  <th>{t(ta, 'Address', 'முகவரி')}</th>
-                  <th>{t(ta, 'Phone', 'தொலைபேசி')}</th>
-                  <th>{t(ta, 'Status', 'நிலை')}</th>
+                  <th>{t('col.facility')}</th>
+                  <th>{t('col.type')}</th>
+                  <th>{t('col.address')}</th>
+                  <th>{t('col.phone')}</th>
+                  <th>{t('dir.status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -552,18 +500,16 @@ export default function HospitalDirectoryPage(props: {
                       <button className="link-button" onClick={() => select(row.id)}>
                         {row.common_name ?? row.official_name}
                       </button>
-                      {!row.in_gcc && (
-                        <small> · {t(ta, 'outside GCC', 'மாநகராட்சிக்கு வெளியே')}</small>
-                      )}
+                      {!row.in_gcc && <small> · {t('dir.outsideGcc')}</small>}
                     </td>
-                    <td>{CATEGORY[row.category]?.[Number(ta)]}</td>
-                    <td>{row.address ?? t(ta, 'unknown', 'தெரியவில்லை')}</td>
+                    <td>{categoryLabel(row.category)}</td>
+                    <td>{row.address ?? t('dir.unknown')}</td>
                     <td>{row.phone ?? '—'}</td>
                     <td>
                       <span
                         className={`directory-status directory-status-${row.verification_status}`}
                       >
-                        {STATUS[row.verification_status]?.[Number(ta)] ?? row.verification_status}
+                        {statusLabel(row.verification_status)}
                       </span>
                     </td>
                   </tr>
@@ -572,23 +518,15 @@ export default function HospitalDirectoryPage(props: {
             </table>
           </div>
         ) : (
-          <p>{t(ta, 'No facility matches these filters.', 'பொருந்தும் நிலையம் இல்லை.')}</p>
+          <p>{t('dir.noMatch')}</p>
         )}
       </section>
 
       {admin && !mockMode && (
         <section className="panel">
-          <h2>
-            {t(ta, 'Unverified additions from external search', 'சரிபார்க்கப்படாத புதிய இடங்கள்')}
-          </h2>
+          <h2>{t('dir.candidates')}</h2>
           <p>
-            <small>
-              {t(
-                ta,
-                'Never shown to callers. Add a verified facility to the directory only with an official source.',
-                'அழைப்பாளர்களுக்கு காட்டப்படாது.',
-              )}
-            </small>
+            <small>{t('dir.candidatesHint')}</small>
           </p>
           {candidates.length ? (
             <ul>
@@ -599,19 +537,19 @@ export default function HospitalDirectoryPage(props: {
                     className="outline-button"
                     onClick={() => void review(candidate, 'duplicate')}
                   >
-                    {t(ta, 'Duplicate', 'நகல்')}
+                    {t('dir.duplicate')}
                   </button>{' '}
                   <button
                     className="outline-button"
                     onClick={() => void review(candidate, 'rejected')}
                   >
-                    {t(ta, 'Not government', 'அரசு அல்ல')}
+                    {t('dir.notGovernment')}
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p>{t(ta, 'No pending candidates.', 'நிலுவையில் இல்லை.')}</p>
+            <p>{t('dir.noCandidates')}</p>
           )}
         </section>
       )}

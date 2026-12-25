@@ -3,6 +3,14 @@
  * their symptoms and whether it needs attention. Used by the Calls page table and its Excel file.
  * "Possible dengue" is for staff only; the caller is never told.
  */
+import {
+  formatDateTime,
+  type Lang,
+  type MessageKey,
+  type Translate,
+  translator,
+  valueLabel,
+} from './i18n';
 import { buildXlsx, type Column } from './xlsx';
 
 export type HouseholdMember = { name?: string; age?: number };
@@ -58,20 +66,6 @@ export interface MonitoringRow {
   recorded: boolean;
 }
 
-const SYMPTOM_LABELS: Record<string, string> = {
-  fever: 'fever',
-  cough: 'cough',
-  breathlessness: 'breathing difficulty',
-  rash: 'rash',
-  joint_pain: 'body / joint pain',
-  headache: 'headache',
-  eye_pain: 'pain behind the eyes',
-  vomiting: 'vomiting',
-  loose_stools: 'loose stools',
-  bleeding: 'bleeding',
-  unusual_sleepiness: 'unusual sleepiness',
-};
-
 /**
  * WHO 2009 "probable dengue": fever with at least two of nausea/vomiting, rash, aches and pains,
  * or a warning sign. Only what the caller reported is used; it is a flag for review, not a test.
@@ -89,23 +83,25 @@ export function possibleDengue(person: UnwellPerson): boolean {
   return groups.filter(Boolean).length >= 2;
 }
 
-function describePerson(person: UnwellPerson): string {
+function describePerson(person: UnwellPerson, t: Translate): string {
   const who = [person.name, person.relation && `(${person.relation})`].filter(Boolean).join(' ');
-  const symptoms = (person.symptoms ?? []).map((key) => SYMPTOM_LABELS[key] ?? key).join(', ');
+  const symptoms = (person.symptoms ?? []).map((key) => valueLabel(t, 'symptom', key)).join(', ');
   const days = person.fever_days
-    ? ` - ${person.fever_days} day${person.fever_days === 1 ? '' : 's'}`
+    ? ` - ${t(person.fever_days === 1 ? 'monitoring.dayOne' : 'monitoring.dayOther', { count: person.fever_days })}`
     : '';
-  return `${who || 'Someone'}: ${symptoms || 'unwell'}${days}`;
+  return `${who || t('monitoring.someone')}: ${symptoms || t('monitoring.unwell')}${days}`;
 }
 
-function names(report: MonitoringSymptom): string {
+function names(report: MonitoringSymptom, t: Translate): string {
   const members = (report.members ?? []).filter(
     (member) => member.name || member.age !== undefined,
   );
   if (members.length)
     return members
       .map((member) =>
-        member.age !== undefined ? `${member.name ?? 'Unnamed'} (${member.age})` : member.name,
+        member.age !== undefined
+          ? `${member.name ?? t('monitoring.unnamed')} (${member.age})`
+          : member.name,
       )
       .join(', ');
   return report.affected_people
@@ -119,7 +115,9 @@ export function buildMonitoringRows(
   symptoms: MonitoringSymptom[],
   flags: MonitoringFlag[],
   reports: MonitoringReport[],
+  lang: Lang = 'en',
 ): MonitoringRow[] {
+  const t = translator(lang);
   return calls.map((call) => {
     // Reports are loaded newest first; the newest one for a call is its final state.
     const report = symptoms.find((item) => item.call_id === call.id);
@@ -130,12 +128,9 @@ export function buildMonitoringRows(
     return {
       callId: call.id,
       startedAt: call.started_at,
-      date: new Date(call.started_at).toLocaleString('en-IN', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }),
-      contact: call.contact_name ?? 'Unknown contact',
-      names: report ? names(report) : '',
+      date: formatDateTime(call.started_at, lang),
+      contact: call.contact_name ?? t('common.unknownContact'),
+      names: report ? names(report, t) : '',
       area: report?.area ?? '',
       members: report?.household_size ?? (report?.members?.length || null),
       fever: report
@@ -145,17 +140,21 @@ export function buildMonitoringRows(
         : call.consent_status === 'declined'
           ? 'Declined to share'
           : 'Not recorded',
-      symptoms: report?.affected_people.map(describePerson).join('; ') ?? '',
+      symptoms: report?.affected_people.map((person) => describePerson(person, t)).join('; ') ?? '',
       emergency:
         emergencyKind === 'danger'
-          ? `Yes - danger sign${reasons.length ? `: ${reasons.join('; ')}` : ''}`
+          ? reasons.length
+            ? t('monitoring.dangerWith', { reasons: reasons.join('; ') })
+            : t('monitoring.danger')
           : emergencyKind === 'possible_dengue'
-            ? 'Yes - possible dengue (staff only)'
+            ? t('monitoring.dengue')
             : report
-              ? 'No'
+              ? t('monitoring.no')
               : '',
       emergencyKind,
-      outcome: call.outcome?.replaceAll('_', ' ') ?? call.status,
+      outcome: call.outcome
+        ? valueLabel(t, 'outcome', call.outcome)
+        : valueLabel(t, 'status', call.status),
       transcript: reports.find((item) => item.call_id === call.id)?.transcript ?? '',
       recorded: Boolean(call.recording_sid) && call.consent_status === 'given',
     };
@@ -166,11 +165,12 @@ export function buildMonitoringRows(
  * SAMPLE rows for demo mode only (no database): fictional households that show each colour.
  * Never used with real data.
  */
-export function sampleMonitoringRows(): MonitoringRow[] {
+export function sampleMonitoringRows(lang: Lang = 'en'): MonitoringRow[] {
+  const t = translator(lang);
   const started = '2026-12-02T06:30:00Z';
   const calls = [1, 2, 3, 4].map((n) => ({
     id: `sample-${n}`,
-    contact_name: `SAMPLE household ${n}`,
+    contact_name: t('sample.household', { n }),
     started_at: started,
     status: 'completed',
     outcome: n === 4 ? 'urgent_handed_off' : 'completed',
@@ -203,7 +203,9 @@ export function sampleMonitoringRows(): MonitoringRow[] {
           { name: 'Arun', age: 10 },
         ],
         anyone_with_fever: true,
-        affected_people: [{ name: 'Meena', relation: 'wife', fever_days: 2, symptoms: ['fever'] }],
+        affected_people: [
+          { name: 'Meena', relation: t('sample.wife'), fever_days: 2, symptoms: ['fever'] },
+        ],
       },
       {
         ...base,
@@ -220,7 +222,7 @@ export function sampleMonitoringRows(): MonitoringRow[] {
         affected_people: [
           {
             name: 'Divya',
-            relation: 'daughter',
+            relation: t('sample.daughter'),
             fever_days: 3,
             symptoms: ['fever', 'eye_pain', 'rash'],
           },
@@ -239,11 +241,16 @@ export function sampleMonitoringRows(): MonitoringRow[] {
         anyone_with_fever: true,
         red_flag: true,
         affected_people: [
-          { name: 'Nila', relation: 'daughter', fever_days: 3, symptoms: ['fever', 'bleeding'] },
+          {
+            name: 'Nila',
+            relation: t('sample.daughter'),
+            fever_days: 3,
+            symptoms: ['fever', 'bleeding'],
+          },
         ],
       },
     ],
-    [{ call_id: 'sample-4', reason: 'Child with fever and bleeding gums' }],
+    [{ call_id: 'sample-4', reason: t('sample.reason') }],
     [
       {
         call_id: 'sample-2',
@@ -251,6 +258,7 @@ export function sampleMonitoringRows(): MonitoringRow[] {
           'SAMPLE: உதவியாளர்: Hello?\nஅழைப்பாளர்: ஹலோ\n(sample transcript, not a real call)',
       },
     ],
+    lang,
   );
 }
 
@@ -274,27 +282,40 @@ export function emergencyTone(row: MonitoringRow): Tone {
   return row.emergencyKind === 'none' ? 'none' : 'red';
 }
 
-const SHEET_COLUMNS: Column[] = [
-  { header: 'Date', width: 20 },
-  { header: 'Contact', width: 18 },
-  { header: 'Area', width: 18 },
-  { header: 'Fever', width: 14 },
-  { header: 'Symptoms', width: 44 },
-  { header: 'Emergency', width: 34 },
-  { header: 'Call outcome', width: 16 },
-  { header: 'Transcript', width: 90 },
+const SHEET_COLUMNS: Array<{ header: MessageKey; width: number }> = [
+  { header: 'col.date', width: 20 },
+  { header: 'col.contact', width: 18 },
+  { header: 'col.area', width: 18 },
+  { header: 'col.fever', width: 14 },
+  { header: 'col.symptoms', width: 44 },
+  { header: 'col.emergency', width: 34 },
+  { header: 'col.callOutcome', width: 16 },
+  { header: 'col.transcript', width: 90 },
 ];
 
-/** The monitoring sheet as an Excel workbook, coloured like the dashboard table. */
-export function monitoringWorkbook(rows: MonitoringRow[]): Uint8Array {
+/** How a row's fever value is shown: the stored value stays English for filters and colours. */
+export function feverLabel(row: MonitoringRow, lang: Lang): string {
+  return translator(lang)(`fever.${row.fever}` as const);
+}
+
+/**
+ * The monitoring sheet as an Excel workbook, coloured like the dashboard table. Column headers
+ * and cell values follow the dashboard language the rows were built in.
+ */
+export function monitoringWorkbook(rows: MonitoringRow[], lang: Lang = 'en'): Uint8Array {
+  const t = translator(lang);
+  const columns: Column[] = SHEET_COLUMNS.map((column) => ({
+    header: t(column.header),
+    width: column.width,
+  }));
   return buildXlsx(
-    'NALAM calls',
-    SHEET_COLUMNS,
+    t('reports.sheetName'),
+    columns,
     rows.map((row) => [
       { value: row.date },
       { value: row.contact },
       { value: row.area },
-      { value: row.fever, tone: feverTone(row) },
+      { value: feverLabel(row, lang), tone: feverTone(row) },
       { value: row.symptoms, wrap: true },
       { value: row.emergency, tone: emergencyTone(row) },
       { value: row.outcome },

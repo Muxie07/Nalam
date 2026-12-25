@@ -70,7 +70,8 @@ gcloud billing budgets create --billing-account=BILLING_ACCOUNT   --display-name
 `--allow-unauthenticated` is needed because Twilio cannot send a Google identity token; every
 stream is still refused unless it carries the call id signature and short-lived token that
 `outbound-call` creates (same check as on Supabase). `--concurrency 4` leaves CPU headroom for
-RNNoise (~12% of a vCPU per call while the caller speaks).
+RNNoise: the 2026-12-23 load test measured ~14% of one laptop core per call, 4 calls healthy and 6
+calls already stalling ([SCALING.md](SCALING.md)). Add instances, not vCPUs, for more calls.
 
 ```bash
 # 6. Point outbound calls at the new relay.

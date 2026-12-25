@@ -6,6 +6,18 @@ import {
 } from '../../../supabase/functions/_shared/telephony';
 import { takeBatch, validateContactsCsv } from '../../../src/domain/data';
 import {
+  formatDateTime,
+  type Lang,
+  type MessageKey,
+  msg,
+  raw,
+  render,
+  type Text,
+  type Translate,
+  valueLabel,
+} from './i18n';
+import { LanguageProvider, useLanguage } from './language';
+import {
   buildMonitoringRows,
   type MonitoringRow,
   type MonitoringSymptom,
@@ -127,19 +139,6 @@ const pages: Page[] = [
   'voice-test',
   'web-voice',
 ];
-const labels: Record<Page, [string, string]> = {
-  overview: ['Overview', 'கண்ணோட்டம்'],
-  contacts: ['Contacts', 'தொடர்புகள்'],
-  calls: ['Calls & campaigns', 'அழைப்புகள்'],
-  reports: ['Reports', 'அறிக்கைகள்'],
-  urgent: ['Urgent queue', 'அவசர வரிசை'],
-  advisories: ['Advisories', 'ஆலோசனைகள்'],
-  hospitals: ['Hospital directory', 'மருத்துவமனை பட்டியல்'],
-  surveillance: ['Surveillance', 'கண்காணிப்பு'],
-  settings: ['Settings', 'அமைப்புகள்'],
-  'voice-test': ['Voice test', 'குரல் சோதனை'],
-  'web-voice': ['Voice demo', 'குரல் டெமோ'],
-};
 const symbols: Record<Page, string> = {
   overview: '⌂',
   contacts: '♧',
@@ -153,7 +152,30 @@ const symbols: Record<Page, string> = {
   'voice-test': '♫',
   'web-voice': '◎',
 };
-const text = (ta: boolean, en: string, tamil: string) => (ta ? tamil : en);
+const pageLabel = (t: Translate, page: Page) => t(`nav.${page}` as const);
+/** Known reasons from validateContactsCsv, shown in the selected language. */
+function csvReason(reason: string): Text {
+  if (reason.startsWith('Missing columns: '))
+    return msg('csv.missingColumns', { columns: reason.slice('Missing columns: '.length) });
+  const known: Record<string, MessageKey> = {
+    'No contact rows found.': 'csv.noRows',
+    'Name is required.': 'csv.nameRequired',
+    'Phone must be in E.164 format.': 'csv.phoneFormat',
+    'Duplicate phone number; row skipped.': 'csv.duplicate',
+  };
+  return known[reason] ? msg(known[reason]) : raw(reason);
+}
+const rowsFor = (
+  lang: Lang,
+  calls: Call[],
+  symptoms: Symptom[],
+  flags: UrgentFlag[],
+  reports: Report[],
+) =>
+  // Demo mode has no database: it shows clearly marked SAMPLE rows instead.
+  mockMode
+    ? sampleMonitoringRows(lang)
+    : buildMonitoringRows(calls, symptoms, flags, reports, lang);
 const indiaTime = () =>
   new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kolkata',
@@ -179,15 +201,23 @@ async function webVoiceAccessToken(): Promise<string | null> {
 }
 
 export default function App() {
+  return (
+    <LanguageProvider>
+      <Dashboard />
+    </LanguageProvider>
+  );
+}
+
+function Dashboard() {
+  const { lang, t } = useLanguage();
   const [userId, setUserId] = useState<string | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [loginError, setLoginError] = useState('');
+  const [loginError, setLoginError] = useState<Text | null>(null);
   const [page, setPage] = useState<Page>('overview');
   const [selectedCall, setSelectedCall] = useState<Call | null>(null);
-  const [isTamil, setIsTamil] = useState(false);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [calls, setCalls] = useState<Call[]>([]);
   // Campaign simulations live only in this tab, apart from telephone records and statistics.
@@ -199,7 +229,8 @@ export default function App() {
   const [urgentFlags, setUrgentFlags] = useState<UrgentFlag[]>([]);
   const [clusters, setClusters] = useState<Cluster[]>([]);
   const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
-  const [notice, setNotice] = useState('');
+  // Kept as message keys so a notice follows a language switch.
+  const [notice, setNotice] = useState<Text[] | null>(null);
   const [importText, setImportText] = useState('');
   const [busy, setBusy] = useState(false);
   const [recordingUrl, setRecordingUrl] = useState('');
@@ -268,10 +299,7 @@ export default function App() {
     setUrgentFlags((results[6].data ?? []) as UrgentFlag[]);
     setClusters((results[7].data ?? []) as Cluster[]);
     const failed = results.find((result) => result.error);
-    if (failed?.error)
-      setNotice(
-        'Some dashboard data could not be loaded. Check the Supabase connection and row policies.',
-      );
+    if (failed?.error) setNotice([msg('notice.loadFailed')]);
   }, [userId]);
 
   useEffect(() => {
@@ -328,12 +356,8 @@ export default function App() {
     : 0;
   const openUrgent = urgentFlags.filter((flag) => !flag.acknowledged_at).length;
   const monitoring = useMemo(
-    // Demo mode has no database: it shows clearly marked SAMPLE rows instead.
-    () =>
-      mockMode
-        ? sampleMonitoringRows()
-        : buildMonitoringRows(calls, symptoms, urgentFlags, reports),
-    [calls, symptoms, urgentFlags, reports],
+    () => rowsFor(lang, calls, symptoms, urgentFlags, reports),
+    [lang, calls, symptoms, urgentFlags, reports],
   );
   const reportForCall = selectedCall
     ? reports.find((report) => report.call_id === selectedCall.id)
@@ -344,21 +368,21 @@ export default function App() {
 
   async function signIn(event: React.FormEvent) {
     event.preventDefault();
-    setLoginError('');
+    setLoginError(null);
     if (mockMode) {
       setLoggedIn(true);
       setIsAdmin(true);
       setUserId('demo-operator');
-      setNotice('Demo mode is active. No real calls or citizen records are used.');
+      setNotice([msg('notice.demoActive')]);
       return;
     }
     if (!supabase) {
-      setLoginError('Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to enable sign in.');
+      setLoginError(msg('login.configMissing'));
       return;
     }
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      setLoginError(error.message);
+      setLoginError(raw(error.message));
       return;
     }
     setUserId(data.user.id);
@@ -382,11 +406,18 @@ export default function App() {
     );
     if (!parsed.rows.length) {
       setNotice(
-        parsed.errors.map((item) => `Line ${item.line}: ${item.reason}`).join(' · ') ||
-          'No valid rows.',
+        parsed.errors.length
+          ? parsed.errors.flatMap((item) => [
+              msg('notice.csvLine', { line: item.line }),
+              csvReason(item.reason),
+            ])
+          : [msg('notice.noValidRows')],
       );
       return;
     }
+    const skipped = parsed.errors.length
+      ? [msg('notice.rowsSkipped', { count: parsed.errors.length })]
+      : [];
     if (mockMode) {
       const rows = parsed.rows.map((row) => ({
         id: `demo-contact-${Date.now()}-${Math.random().toString(16).slice(2)}`,
@@ -399,9 +430,12 @@ export default function App() {
         consent_to_call: row.consentToCall,
       }));
       setContacts((current) => [...rows, ...current]);
-      setNotice(
-        `${rows.length} contact${rows.length === 1 ? '' : 's'} imported into this local demo.${parsed.errors.length ? ` ${parsed.errors.length} row(s) skipped.` : ''}`,
-      );
+      setNotice([
+        msg(rows.length === 1 ? 'notice.importedDemoOne' : 'notice.importedDemoOther', {
+          count: rows.length,
+        }),
+        ...skipped,
+      ]);
     } else if (supabase && userId) {
       const rows = parsed.rows.map((row) => ({
         name: row.name,
@@ -416,13 +450,11 @@ export default function App() {
       }));
       const { error } = await supabase.from('contacts').insert(rows);
       if (error) {
-        setNotice(`Import failed: ${error.message}`);
+        setNotice([msg('notice.importFailed', { error: error.message })]);
         return;
       }
       await refresh();
-      setNotice(
-        `${rows.length} contacts imported.${parsed.errors.length ? ` ${parsed.errors.length} row(s) skipped.` : ''}`,
-      );
+      setNotice([msg('notice.imported', { count: rows.length }), ...skipped]);
     }
     setImportText('');
   }
@@ -434,7 +466,9 @@ export default function App() {
       contacts.map((contact) => contact.phone),
     );
     if (parsed.rows.length !== 1) {
-      setNotice(parsed.errors[0]?.reason ?? 'Contact could not be added.');
+      setNotice([
+        parsed.errors[0] ? csvReason(parsed.errors[0].reason) : msg('notice.contactNotAdded'),
+      ]);
       return;
     }
     const row = parsed.rows[0];
@@ -462,15 +496,13 @@ export default function App() {
         is_sample: false,
       });
       if (error) {
-        setNotice(`Could not add contact: ${error.message}`);
+        setNotice([msg('notice.addContactFailed', { error: error.message })]);
         return;
       }
       await refresh();
     }
     setNewContact({ name: '', phone: '', district: '', consent: false });
-    setNotice(
-      'Contact added. Permission to call is separate from consent to note health answers, which is asked on the call.',
-    );
+    setNotice([msg('notice.contactAdded')]);
   }
 
   async function updateContact(id: string, values: Record<string, string | boolean>) {
@@ -489,17 +521,16 @@ export default function App() {
         .eq('id', id)
         .eq('user_id', userId);
       if (error) {
-        setNotice(`Could not update contact: ${error.message}`);
+        setNotice([msg('notice.updateContactFailed', { error: error.message })]);
         return;
       }
       await refresh();
     }
-    setNotice('Contact updated.');
+    setNotice([msg('notice.contactUpdated')]);
   }
 
   async function deleteContact(contact: Contact) {
-    if (!window.confirm(`Delete contact ${contact.name}? Existing call records will remain.`))
-      return;
+    if (!window.confirm(t('confirm.deleteContact', { name: contact.name }))) return;
     if (mockMode) setContacts((rows) => rows.filter((row) => row.id !== contact.id));
     else if (supabase && userId) {
       const { error } = await supabase
@@ -508,13 +539,13 @@ export default function App() {
         .eq('id', contact.id)
         .eq('user_id', userId);
       if (error) {
-        setNotice(`Could not delete contact: ${error.message}`);
+        setNotice([msg('notice.deleteContactFailed', { error: error.message })]);
         return;
       }
       await refresh();
     }
     setSelectedContacts((ids) => ids.filter((id) => id !== contact.id));
-    setNotice('Contact deleted. Call history is retained.');
+    setNotice([msg('notice.contactDeleted')]);
   }
 
   async function startCalls() {
@@ -525,17 +556,20 @@ export default function App() {
         (!selectedContacts.length || selectedContacts.includes(contact.id)),
     );
     if (!targets.length) {
-      setNotice('Select at least one contact with explicit call consent.');
+      setNotice([msg('notice.selectConsented')]);
       return;
     }
     const { batch, remaining } = takeBatch(targets);
     const remainingNote = remaining.length
-      ? ` ${remaining.length} more contact(s) stay selected; start again after these finish.`
-      : '';
+      ? [msg('notice.remaining', { count: remaining.length })]
+      : [];
     if (telephonyEnabled && !withinCallWindow()) {
-      setNotice(
-        `Live calls are allowed only between ${clock(callingWindow.startMinutes)} and ${clock(callingWindow.endMinutes)} India time.`,
-      );
+      setNotice([
+        msg('notice.callWindow', {
+          start: clock(callingWindow.startMinutes),
+          end: clock(callingWindow.endMinutes),
+        }),
+      ]);
       return;
     }
     setBusy(true);
@@ -555,9 +589,12 @@ export default function App() {
       setSimulations((current) => [...newCalls, ...current]);
       setSelectedCall(null);
       setPage('calls');
-      setNotice(
-        `${newCalls.length} campaign simulation${newCalls.length === 1 ? '' : 's'} created. No phone calls were placed.${remainingNote}`,
-      );
+      setNotice([
+        msg(newCalls.length === 1 ? 'notice.simulationsOne' : 'notice.simulationsOther', {
+          count: newCalls.length,
+        }),
+        ...remainingNote,
+      ]);
     } else if (supabase) {
       const { data } = await supabase.auth.getSession();
       const response = await fetch(`${supabaseUrl.replace(/\/$/, '')}/functions/v1/outbound-call`, {
@@ -573,6 +610,7 @@ export default function App() {
         error?: string;
         started?: number;
         pending_contact_ids?: string[];
+        queued_contact_ids?: string[];
         results?: Array<{
           status: string;
           failure_code?: string;
@@ -581,6 +619,7 @@ export default function App() {
         }>;
       };
       const pending = result.pending_contact_ids ?? [];
+      const queued = result.queued_contact_ids ?? [];
       const failed = result.results?.filter((item) => item.status === 'failed').length ?? 0;
       const failureDetails = [
         ...new Set(
@@ -588,10 +627,17 @@ export default function App() {
             ?.filter((item) => item.status === 'failed')
             .map((item) => {
               if (item.failure_code === 'twilio_trial_parameters_restricted') {
-                return 'The telephony provider does not allow the audio-stream connection for this account (twilio_trial_parameters_restricted). No call was placed.';
+                return t('notice.trialRestricted');
               }
+              // Codes, stages and provider messages are diagnostics: shown as received.
+              const code = item.failure_stage
+                ? t('notice.failureStage', {
+                    code: item.failure_code ?? '',
+                    stage: item.failure_stage,
+                  })
+                : item.failure_code;
               return item.failure_code
-                ? `${item.failure_code}${item.failure_stage ? ` at ${item.failure_stage}` : ''}${item.failure_message ? `: ${item.failure_message}` : ''}`
+                ? `${code}${item.failure_message ? `: ${item.failure_message}` : ''}`
                 : undefined;
             })
             .filter((item): item is string => Boolean(item)),
@@ -610,8 +656,22 @@ export default function App() {
         .eq('status', 'active');
       setNotice(
         response.ok
-          ? `${result.started ?? 0} call(s) started by this campaign.${onLine ? ` ${onLine} call(s) on the line now.` : ''}${remainingNote}${pending.length ? ` ${pending.length} contact(s) remain selected; retry after active calls finish.` : ''}${failed ? ` ${failed} call(s) failed.${failureDetails.length ? ` Diagnostic: ${failureDetails.join(', ')}.` : ' Review the call log before retrying.'}` : ''}`
-          : `Campaign could not start: ${result.error ?? response.statusText}`,
+          ? [
+              msg('notice.callsStarted', { count: result.started ?? 0 }),
+              ...(onLine ? [msg('notice.onLine', { count: onLine })] : []),
+              ...remainingNote,
+              ...(pending.length ? [msg('notice.pendingRetry', { count: pending.length })] : []),
+              ...(queued.length ? [msg('notice.queued', { count: queued.length })] : []),
+              ...(failed
+                ? [
+                    msg('notice.callsFailed', { count: failed }),
+                    failureDetails.length
+                      ? msg('notice.diagnostic', { details: failureDetails.join(', ') })
+                      : msg('notice.reviewLog'),
+                  ]
+                : []),
+            ]
+          : [msg('notice.campaignFailed', { error: result.error ?? response.statusText })],
       );
       await refresh();
     }
@@ -632,14 +692,18 @@ export default function App() {
         .update({ acknowledged_at: new Date().toISOString(), acknowledged_by: userId })
         .eq('id', flag.id)
         .eq('user_id', userId);
-      if (error) setNotice(`Could not acknowledge alert: ${error.message}`);
+      if (error) setNotice([msg('notice.ackFailed', { error: error.message })]);
       else await refresh();
     }
   }
   /** A danger call saved before alerts were written: record its alert as already handled. */
   async function handleDangerCall(row: MonitoringRow) {
     const now = new Date().toISOString();
-    const reason = (row.symptoms || 'Danger sign reported').slice(0, 500);
+    // The stored reason stays in English, whatever language the dashboard shows.
+    const stored = rowsFor('en', calls, symptoms, urgentFlags, reports).find(
+      (item) => item.callId === row.callId,
+    );
+    const reason = (stored?.symptoms || 'Danger sign reported').slice(0, 500);
     if (mockMode) {
       setUrgentFlags((items) => [
         ...items,
@@ -655,7 +719,7 @@ export default function App() {
       acknowledged_at: now,
       acknowledged_by: userId,
     });
-    if (error) setNotice(`Could not mark the call handled: ${error.message}`);
+    if (error) setNotice([msg('notice.markHandledFailed', { error: error.message })]);
     else await refresh();
   }
   async function acknowledgeCluster(cluster: Cluster) {
@@ -669,7 +733,7 @@ export default function App() {
         .update({ status: 'ack' })
         .eq('id', cluster.id)
         .eq('user_id', userId);
-      if (error) setNotice(`Could not acknowledge signal: ${error.message}`);
+      if (error) setNotice([msg('notice.ackSignalFailed', { error: error.message })]);
       else await refresh();
     }
   }
@@ -677,7 +741,7 @@ export default function App() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     if (mockMode) {
-      setNotice('Demo settings are local to this session.');
+      setNotice([msg('notice.demoSettings')]);
       return;
     }
     if (supabase && userId) {
@@ -688,7 +752,11 @@ export default function App() {
         call_time_limit_seconds: Number(form.get('limit')),
         voice: String(form.get('voice')),
       });
-      setNotice(error ? `Settings were not saved: ${error.message}` : 'Settings saved.');
+      setNotice([
+        error
+          ? msg('notice.settingsFailed', { error: error.message })
+          : msg('notice.settingsSaved'),
+      ]);
       if (!error) await refresh();
     }
   }
@@ -720,7 +788,11 @@ export default function App() {
       ]);
     else if (supabase) {
       const { error } = await supabase.from('advisories').insert(row);
-      setNotice(error ? `Could not add advisory: ${error.message}` : 'Advisory added.');
+      setNotice([
+        error
+          ? msg('notice.addAdvisoryFailed', { error: error.message })
+          : msg('notice.advisoryAdded'),
+      ]);
       if (!error) await refresh();
     }
   }
@@ -751,15 +823,16 @@ export default function App() {
         .eq('id', id)
         .eq('user_id', userId);
       if (error) {
-        setNotice(`Could not update advisory: ${error.message}`);
+        setNotice([msg('notice.updateAdvisoryFailed', { error: error.message })]);
         return;
       }
       await refresh();
     }
-    setNotice('Advisory updated.');
+    setNotice([msg('notice.advisoryUpdated')]);
   }
   async function deleteAdvisory(item: Advisory) {
-    if (!window.confirm(`Delete advisory ${item.disease_name_en}?`)) return;
+    const name = lang === 'ta' ? item.disease_name_ta : item.disease_name_en;
+    if (!window.confirm(t('confirm.deleteAdvisory', { name }))) return;
     if (mockMode) setAdvisories((rows) => rows.filter((row) => row.id !== item.id));
     else if (supabase && userId) {
       const { error } = await supabase
@@ -768,12 +841,12 @@ export default function App() {
         .eq('id', item.id)
         .eq('user_id', userId);
       if (error) {
-        setNotice(`Could not delete advisory: ${error.message}`);
+        setNotice([msg('notice.deleteAdvisoryFailed', { error: error.message })]);
         return;
       }
       await refresh();
     }
-    setNotice('Advisory deleted.');
+    setNotice([msg('notice.advisoryDeleted')]);
   }
   async function openCall(call: Call) {
     setSelectedCall(call);
@@ -810,7 +883,8 @@ export default function App() {
         setEmail={setEmail}
         setPassword={setPassword}
         signIn={signIn}
-        error={loginError}
+        error={loginError && render(t, loginError)}
+        toggle={<LanguageToggle />}
       />
     );
   const localHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
@@ -830,7 +904,7 @@ export default function App() {
         }}
       >
         <span className="nav-symbol">{symbols[item]}</span>
-        <span>{labels[item][Number(isTamil)]}</span>
+        <span>{pageLabel(t, item)}</span>
       </button>
     ));
   return (
@@ -843,29 +917,31 @@ export default function App() {
             <small>நலம்</small>
           </div>
         </div>
-        <div className="workspace-label">OPERATOR WORKSPACE</div>
-        <nav>{nav}</nav>
+        <div className="workspace-label">{t('shell.workspaceLabel')}</div>
+        <nav aria-label={t('nav.label')}>{nav}</nav>
         <div className="sidebar-bottom">
           <span className="status-dot" />
-          {mockMode ? 'Demo mode · offline' : 'Connected workspace'}
-          <small>Data is private to this workspace</small>
+          {mockMode ? t('shell.demoOffline') : t('shell.connected')}
+          <small>{t('shell.private')}</small>
         </div>
       </aside>
       <main className="main-area">
         <header className="topbar">
           <div className="breadcrumb">
-            <span>Workspace</span>
+            <span>{t('shell.workspace')}</span>
             <b>/</b>
-            <strong>{selectedCall ? 'Call detail' : labels[page][Number(isTamil)]}</strong>
+            <strong>{selectedCall ? t('shell.callDetail') : pageLabel(t, page)}</strong>
           </div>
           <div className="top-actions">
-            <span className="clock-chip">IST&nbsp; {indiaTime()}</span>
-            <button className="language-toggle" onClick={() => setIsTamil((value) => !value)}>
-              {isTamil ? 'EN' : 'தமிழ்'}
-            </button>
-            <div className="avatar">{mockMode ? 'D' : (email[0]?.toUpperCase() ?? 'O')}</div>
+            <span className="clock-chip" title={t('shell.indiaTime')}>
+              IST&nbsp; {indiaTime()}
+            </span>
+            <LanguageToggle />
+            <div className="avatar" aria-hidden="true">
+              {mockMode ? 'D' : (email[0]?.toUpperCase() ?? 'O')}
+            </div>
             <button className="text-button" onClick={() => void signOut()}>
-              {text(isTamil, 'Sign out', 'வெளியேறு')}
+              {t('shell.signOut')}
             </button>
           </div>
         </header>
@@ -874,22 +950,19 @@ export default function App() {
             <div className="demo-banner">
               <span className="demo-icon">◈</span>
               <div>
-                <strong>DEMO MODE</strong>
-                <span>
-                  Dashboard demo data stays in this browser session and no phone calls are placed. A
-                  real Voice demo conversation needs a signed-in workspace.
-                </span>
+                <strong>{t('shell.demoTitle')}</strong>
+                <span>{t('shell.demoText')}</span>
               </div>
-              <button onClick={() => setNotice('Demo mode uses synthetic local data only.')}>
-                About demo
+              <button onClick={() => setNotice([msg('notice.demoAbout')])}>
+                {t('shell.aboutDemo')}
               </button>
             </div>
           )}
           {/* Notices come from phone and data actions; the browser demo reports its own status. */}
           {notice && page !== 'web-voice' && (
             <div className="notice" role="status">
-              <span>{notice}</span>
-              <button aria-label="Dismiss notice" onClick={() => setNotice('')}>
+              <span>{render(t, notice)}</span>
+              <button aria-label={t('shell.dismissNotice')} onClick={() => setNotice(null)}>
                 ×
               </button>
             </div>
@@ -911,7 +984,6 @@ export default function App() {
                   consentRate={consentRate}
                   urgent={openUrgent}
                   clusters={clusters}
-                  ta={isTamil}
                   onNavigate={setPage}
                 />
               )}
@@ -928,7 +1000,6 @@ export default function App() {
                   addContact={addContact}
                   updateContact={updateContact}
                   deleteContact={deleteContact}
-                  ta={isTamil}
                 />
               )}
               {page === 'calls' && (
@@ -945,12 +1016,7 @@ export default function App() {
                 />
               )}
               {page === 'reports' && (
-                <ReportsPage
-                  rows={monitoring}
-                  ta={isTamil}
-                  sample={mockMode}
-                  loadRecording={loadRecording}
-                />
+                <ReportsPage rows={monitoring} sample={mockMode} loadRecording={loadRecording} />
               )}
               {page === 'urgent' && (
                 <UrgentPage
@@ -971,13 +1037,8 @@ export default function App() {
                 />
               )}
               {page === 'hospitals' && (
-                <Suspense fallback={<section className="panel">Loading…</section>}>
-                  <HospitalDirectoryPage
-                    supabase={supabase}
-                    mockMode={mockMode}
-                    admin={isAdmin}
-                    ta={isTamil}
-                  />
+                <Suspense fallback={<section className="panel">{t('common.loading')}</section>}>
+                  <HospitalDirectoryPage supabase={supabase} mockMode={mockMode} admin={isAdmin} />
                 </Suspense>
               )}
               {page === 'surveillance' && (
@@ -1007,8 +1068,10 @@ function Login(props: {
   setEmail: (value: string) => void;
   setPassword: (value: string) => void;
   signIn: (event: React.FormEvent) => void;
-  error: string;
+  error: string | null;
+  toggle: React.ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <main className="login-shell">
       <section className="login-card">
@@ -1016,31 +1079,30 @@ function Login(props: {
           <div className="brand-mark">ந</div>
           <div>
             <strong>NALAM</strong>
-            <small>நலம் · community health</small>
+            <small>நலம் · {t('login.tagline')}</small>
           </div>
+          <div className="login-toggle">{props.toggle}</div>
         </div>
         <div className="login-heading">
-          <span className="eyebrow">HEALTH OPERATIONS</span>
-          <h1>Good care starts with clear information.</h1>
-          <p>Sign in to manage consented outreach, health advisories and urgent follow-up.</p>
+          <span className="eyebrow">{t('login.eyebrow')}</span>
+          <h1>{t('login.title')}</h1>
+          <p>{t('login.subtitle')}</p>
         </div>
         {props.mockMode ? (
           <div className="demo-login">
-            <span className="demo-badge">LOCAL DEMO</span>
-            <p>
-              No account or external service is used. Demo data remains in this browser session.
-            </p>
+            <span className="demo-badge">{t('login.demoBadge')}</span>
+            <p>{t('login.demoText')}</p>
             <button
               className="primary-button wide"
               onClick={() => props.signIn({ preventDefault: () => undefined } as React.FormEvent)}
             >
-              Enter demo dashboard <span>→</span>
+              {t('login.enterDemo')} <span>→</span>
             </button>
           </div>
         ) : (
           <form className="login-form" onSubmit={props.signIn}>
             <label>
-              Email address
+              {t('login.email')}
               <input
                 type="email"
                 autoComplete="username"
@@ -1050,7 +1112,7 @@ function Login(props: {
               />
             </label>
             <label>
-              Password
+              {t('login.password')}
               <input
                 type="password"
                 autoComplete="current-password"
@@ -1061,14 +1123,14 @@ function Login(props: {
             </label>
             {props.error && <p className="form-error">{props.error}</p>}
             <button className="primary-button wide">
-              Sign in <span>→</span>
+              {t('login.signIn')} <span>→</span>
             </button>
-            <small>Authentication is handled by Supabase Auth.</small>
+            <small>{t('login.authNote')}</small>
           </form>
         )}
         <div className="login-footer">
-          <span>◉ &nbsp;Consent-led outreach</span>
-          <span>Secure operator access</span>
+          <span>◉ &nbsp;{t('login.footerConsent')}</span>
+          <span>{t('login.footerSecure')}</span>
         </div>
       </section>
       <aside className="login-art">
@@ -1077,17 +1139,31 @@ function Login(props: {
         <div className="art-center">
           <div className="heart-mark">✳</div>
           <span>நலம்</span>
-          <small>Care. Clarity. Community.</small>
+          <small>{t('login.artTagline')}</small>
         </div>
         <div className="art-note note-one">
-          <span>01</span> Listen with care
+          <span>01</span> {t('login.note1')}
         </div>
         <div className="art-note note-two">
-          <span>02</span> Share verified guidance
+          <span>02</span> {t('login.note2')}
         </div>
-        <div className="art-footer">PUBLIC HEALTH · TAMIL NADU</div>
+        <div className="art-footer">{t('login.artFooter')}</div>
       </aside>
     </main>
+  );
+}
+
+function LanguageToggle() {
+  const { lang, t, setLang } = useLanguage();
+  return (
+    <button
+      className="language-toggle"
+      lang={lang === 'ta' ? 'en' : 'ta'}
+      title={t('lang.switchLabel')}
+      onClick={() => setLang(lang === 'ta' ? 'en' : 'ta')}
+    >
+      {t('lang.switch')}
+    </button>
   );
 }
 
@@ -1142,53 +1218,48 @@ function Overview(props: {
   consentRate: number;
   urgent: number;
   clusters: Cluster[];
-  ta: boolean;
   onNavigate: (page: Page) => void;
 }) {
+  const { lang, t } = useLanguage();
   const answered = props.calls.filter((call) => !call.isMock && call.status === 'completed').length;
   return (
     <>
       <PageHeading
-        eyebrow="FIELD PICTURE"
-        title={text(props.ta, 'Community health overview', 'சுகாதாரக் கண்ணோட்டம்')}
-        description={text(
-          props.ta,
-          'A clear view of consented outreach and follow-up across your service area.',
-          'உங்கள் சேவைப் பகுதியில் ஒப்புதல் பெற்ற அழைப்புகள் மற்றும் தொடர்ச்சியான உதவியின் நிலை.',
-        )}
+        eyebrow={t('overview.eyebrow')}
+        title={t('overview.title')}
+        description={t('overview.description')}
         action={
           <span className="updated-label">
-            <span className="status-dot" />{' '}
-            {text(props.ta, 'Updated just now', 'இப்போது புதுப்பிக்கப்பட்டது')}
+            <span className="status-dot" /> {t('overview.updated')}
           </span>
         }
       />
       <section className="stat-grid">
         <StatCard
-          label="Calls placed"
+          label={t('overview.callsPlaced')}
           value={props.calls.length}
-          note={`${answered} answered · phone records only`}
+          note={t('overview.callsPlacedNote', { answered })}
           tone="mint"
           icon="◷"
         />
         <StatCard
-          label="Call consent rate"
+          label={t('overview.consentRate')}
           value={`${props.consentRate}%`}
-          note="Calls where the person said yes to the note question"
+          note={t('overview.consentRateNote')}
           tone="blue"
           icon="✓"
         />
         <StatCard
-          label="Households reporting fever"
+          label={t('overview.feverHouseholds')}
           value={props.fever}
-          note="From consented symptom reports"
+          note={t('overview.feverNote')}
           tone="gold"
           icon="⌁"
         />
         <StatCard
-          label="Urgent follow-ups"
+          label={t('overview.urgent')}
           value={props.urgent}
-          note="Awaiting operator acknowledgement"
+          note={t('overview.urgentNote')}
           tone="rose"
           icon="⚑"
         />
@@ -1197,41 +1268,37 @@ function Overview(props: {
         <article className="panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">RECENT ACTIVITY</span>
-              <h2>Latest calls</h2>
+              <span className="eyebrow">{t('overview.recentEyebrow')}</span>
+              <h2>{t('overview.latestCalls')}</h2>
             </div>
-            <span className="panel-count">{props.calls.length} total</span>
+            <span className="panel-count">
+              {t('overview.total', { count: props.calls.length })}
+            </span>
           </div>
           {props.calls.length ? (
             <div className="mini-list">
               {props.calls.slice(0, 5).map((call) => (
                 <div className="mini-row" key={call.id}>
-                  <div className="person-avatar">{(call.contact_name ?? 'C')[0]}</div>
+                  <div className="person-avatar" aria-hidden="true">
+                    {(call.contact_name ?? 'C')[0]}
+                  </div>
                   <div className="mini-person">
-                    <strong>{call.contact_name ?? 'Unknown contact'}</strong>
-                    <small>
-                      {new Date(call.started_at).toLocaleString('en-IN', {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                      })}
-                    </small>
+                    <strong>{call.contact_name ?? t('common.unknownContact')}</strong>
+                    <small>{formatDateTime(call.started_at, lang)}</small>
                   </div>
                   <StatusPill status={call.isMock ? 'simulated' : call.status} />
                 </div>
               ))}
             </div>
           ) : (
-            <Empty
-              title="No calls yet"
-              message="Import consented contacts and start a campaign when you are ready."
-            />
+            <Empty title={t('overview.noCalls')} message={t('overview.noCallsMessage')} />
           )}
         </article>
         <article className="panel signal-panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">SURVEILLANCE</span>
-              <h2>Signals for review</h2>
+              <span className="eyebrow">{t('overview.surveillanceEyebrow')}</span>
+              <h2>{t('overview.signalsTitle')}</h2>
             </div>
             <span className="signal-icon">◉</span>
           </div>
@@ -1242,45 +1309,37 @@ function Overview(props: {
                 <div>
                   <strong>{cluster.ward ?? cluster.district}</strong>
                   <small>
-                    {cluster.fever_reports} fever reports · {Math.round(Number(cluster.rate) * 100)}
-                    % signal rate
+                    {t('overview.signalLine', {
+                      reports: cluster.fever_reports,
+                      rate: Math.round(Number(cluster.rate) * 100),
+                    })}
                   </small>
                 </div>
-                <span className="review-label">Human review</span>
+                <span className="review-label">{t('overview.humanReview')}</span>
               </div>
             ))
           ) : (
-            <Empty
-              title="No signals to review"
-              message="Checked every hour from consented fever reports. No area has passed the thresholds."
-            />
+            <Empty title={t('overview.noSignals')} message={t('overview.noSignalsMessage')} />
           )}
-          <div className="signal-footnote">
-            Signals support human review; they are not confirmed outbreaks.
-          </div>
+          <div className="signal-footnote">{t('overview.signalFootnote')}</div>
         </article>
       </section>
       <section className="bottom-grid">
         <article className="panel start-panel">
           <div className="start-symbol">＋</div>
           <div>
-            <span className="eyebrow">GET STARTED</span>
-            <h2>Build a consent-first campaign</h2>
-            <p>
-              Import your contact list, confirm call consent, then review each call and follow-up.
-            </p>
+            <span className="eyebrow">{t('overview.getStarted')}</span>
+            <h2>{t('overview.buildCampaign')}</h2>
+            <p>{t('overview.buildCampaignText')}</p>
           </div>
           <button className="subtle-link" onClick={() => props.onNavigate('contacts')}>
-            Add contacts <span>→</span>
+            {t('overview.addContacts')} <span>→</span>
           </button>
         </article>
         <article className="panel guidance-panel">
-          <span className="eyebrow">DATA NOTE</span>
-          <p>
-            Advisories are entered by staff from official sources only; the agent never states an
-            alert that is not in that list.
-          </p>
-          <small>Health guidance is informational and does not replace clinical care.</small>
+          <span className="eyebrow">{t('overview.dataNote')}</span>
+          <p>{t('overview.dataNoteText')}</p>
+          <small>{t('overview.clinicalNote')}</small>
         </article>
       </section>
     </>
@@ -1288,12 +1347,8 @@ function Overview(props: {
 }
 
 function StatusPill({ status }: { status: string }) {
-  const name =
-    status === 'no_answer'
-      ? 'No answer'
-      : status === 'simulated'
-        ? 'Mock simulation'
-        : status.replaceAll('_', ' ');
+  const { t } = useLanguage();
+  const name = valueLabel(t, 'status', status);
   return (
     <span
       className={`status-pill ${['completed', 'handled'].includes(status) ? 'success' : ['failed', 'urgent'].includes(status) ? 'danger' : status === 'simulated' ? 'demo' : ''}`}
@@ -1320,24 +1375,32 @@ function ContactsPage(props: {
   addContact: (event: React.FormEvent) => void;
   updateContact: (id: string, values: Record<string, string | boolean>) => Promise<void>;
   deleteContact: (contact: Contact) => Promise<void>;
-  ta: boolean;
 }) {
+  const { t } = useLanguage();
   const [showAdd, setShowAdd] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [editing, setEditing] = useState<Contact | null>(null);
   return (
     <>
       <PageHeading
-        eyebrow="PEOPLE & PERMISSION"
-        title={text(props.ta, 'Contacts', 'தொடர்புகள்')}
-        description="Maintain the minimum contact details needed for outreach. Call consent is off by default."
+        eyebrow={t('contacts.eyebrow')}
+        title={t('contacts.title')}
+        description={t('contacts.description')}
         action={
           <div className="button-row">
-            <button className="outline-button" onClick={() => setShowImport((value) => !value)}>
-              ⇧ &nbsp;Import CSV
+            <button
+              className="outline-button"
+              aria-expanded={showImport}
+              onClick={() => setShowImport((value) => !value)}
+            >
+              ⇧ &nbsp;{t('contacts.importCsv')}
             </button>
-            <button className="primary-button" onClick={() => setShowAdd((value) => !value)}>
-              ＋ &nbsp;Add contact
+            <button
+              className="primary-button"
+              aria-expanded={showAdd}
+              onClick={() => setShowAdd((value) => !value)}
+            >
+              ＋ &nbsp;{t('contacts.add')}
             </button>
           </div>
         }
@@ -1351,7 +1414,7 @@ function ContactsPage(props: {
           }}
         >
           <label>
-            Name
+            {t('contacts.name')}
             <input
               required
               value={props.newContact.name}
@@ -1361,7 +1424,7 @@ function ContactsPage(props: {
             />
           </label>
           <label>
-            Phone (E.164)
+            {t('contacts.phone')}
             <input
               required
               placeholder="+919876543210"
@@ -1372,7 +1435,7 @@ function ContactsPage(props: {
             />
           </label>
           <label>
-            District
+            {t('contacts.district')}
             <input
               value={props.newContact.district}
               onChange={(event) =>
@@ -1388,23 +1451,22 @@ function ContactsPage(props: {
                 props.setNewContact({ ...props.newContact, consent: event.target.checked })
               }
             />{' '}
-            Caller has consented to be called
+            {t('contacts.consentLabel')}
           </label>
-          <button className="primary-button">Save contact</button>
+          <button className="primary-button">{t('contacts.save')}</button>
         </form>
       )}
       {showImport && (
         <div className="panel import-panel">
           <div>
-            <span className="eyebrow">CSV IMPORT</span>
-            <h2>Bring in a contact list</h2>
+            <span className="eyebrow">{t('contacts.csvEyebrow')}</span>
+            <h2>{t('contacts.csvTitle')}</h2>
             <p>
-              Required columns: <code>name,phone</code>. Optional: district, ward, pincode,
-              preferred_language, consent_to_call.
+              {t('contacts.csvRequired')} <code>name,phone</code>. {t('contacts.csvOptional')}
             </p>
           </div>
           <textarea
-            aria-label="Contact CSV"
+            aria-label={t('contacts.csvAria')}
             placeholder={
               'name,phone,district,consent_to_call\nLakshmi,+919999999991,Thanjavur,true'
             }
@@ -1412,23 +1474,23 @@ function ContactsPage(props: {
             onChange={(event) => props.setImportText(event.target.value)}
           />
           <div className="import-actions">
-            <span>Phones must use E.164 format. Duplicate numbers are skipped.</span>
+            <span>{t('contacts.csvHint')}</span>
             <button className="primary-button" onClick={props.importContacts}>
-              Import contacts
+              {t('contacts.importButton')}
             </button>
           </div>
         </div>
       )}
       {editing && (
         <RecordEditor
-          title={`Edit ${editing.name}`}
+          title={t('common.editTitle', { name: editing.name })}
           fields={[
-            { name: 'name', label: 'Name', value: editing.name },
-            { name: 'phone', label: 'Phone (E.164)', value: editing.phone, type: 'tel' },
-            { name: 'district', label: 'District', value: editing.district ?? '' },
+            { name: 'name', label: t('contacts.name'), value: editing.name },
+            { name: 'phone', label: t('contacts.phone'), value: editing.phone, type: 'tel' },
+            { name: 'district', label: t('contacts.district'), value: editing.district ?? '' },
             {
               name: 'consent_to_call',
-              label: 'Caller has consented to be called',
+              label: t('contacts.consentLabel'),
               value: editing.consent_to_call,
               type: 'checkbox',
             },
@@ -1440,26 +1502,28 @@ function ContactsPage(props: {
       <div className="table-panel">
         <div className="table-toolbar">
           <div>
-            <strong>Contact directory</strong>
+            <strong>{t('contacts.directory')}</strong>
             <small>
-              {props.contacts.length} records ·{' '}
-              {props.contacts.filter((item) => item.consent_to_call).length} with call consent
+              {t('contacts.counts', {
+                total: props.contacts.length,
+                consented: props.contacts.filter((item) => item.consent_to_call).length,
+              })}
             </small>
           </div>
-          <span className="muted-tag">Private to this workspace</span>
+          <span className="muted-tag">{t('common.privateTag')}</span>
         </div>
         {props.contacts.length ? (
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
-                  <th>Select</th>
-                  <th>Name</th>
-                  <th>Phone</th>
-                  <th>Area</th>
-                  <th>Language</th>
-                  <th>Call consent</th>
-                  <th>Actions</th>
+                  <th>{t('col.select')}</th>
+                  <th>{t('col.name')}</th>
+                  <th>{t('col.phone')}</th>
+                  <th>{t('col.area')}</th>
+                  <th>{t('col.language')}</th>
+                  <th>{t('col.callConsent')}</th>
+                  <th>{t('col.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1467,7 +1531,7 @@ function ContactsPage(props: {
                   <tr key={contact.id}>
                     <td>
                       <input
-                        aria-label={`Select ${contact.name}`}
+                        aria-label={t('contacts.selectAria', { name: contact.name })}
                         type="checkbox"
                         checked={props.selected.includes(contact.id)}
                         onChange={(event) =>
@@ -1484,24 +1548,28 @@ function ContactsPage(props: {
                     </td>
                     <td className="mono">{contact.phone}</td>
                     <td>{[contact.ward, contact.district].filter(Boolean).join(', ') || '—'}</td>
-                    <td>{contact.preferred_language === 'ta' ? 'தமிழ்' : 'English'}</td>
+                    <td>
+                      {contact.preferred_language === 'ta' ? t('lang.tamil') : t('lang.english')}
+                    </td>
                     <td>
                       <span
                         className={`consent-chip ${contact.consent_to_call ? 'consented' : ''}`}
                       >
-                        {contact.consent_to_call ? '✓ Consented' : 'Not consented'}
+                        {contact.consent_to_call
+                          ? t('contacts.consented')
+                          : t('contacts.notConsented')}
                       </span>
                     </td>
                     <td>
                       <div className="row-actions">
                         <button className="table-link" onClick={() => setEditing(contact)}>
-                          Edit
+                          {t('common.edit')}
                         </button>
                         <button
                           className="table-danger"
                           onClick={() => void props.deleteContact(contact)}
                         >
-                          Delete
+                          {t('common.delete')}
                         </button>
                       </div>
                     </td>
@@ -1511,10 +1579,7 @@ function ContactsPage(props: {
             </table>
           </div>
         ) : (
-          <Empty
-            title="Your contact list is empty"
-            message="Add one contact or import a CSV. Call permission remains off unless it was explicitly provided."
-          />
+          <Empty title={t('contacts.emptyTitle')} message={t('contacts.emptyMessage')} />
         )}
       </div>
     </>
@@ -1532,18 +1597,15 @@ function CallsPage(props: {
   openCall: (call: Call) => void;
   openVoiceDemo?: () => void;
 }) {
+  const { lang, t } = useLanguage();
   const eligible = props.contacts.filter((contact) => contact.consent_to_call);
   const rows = [...props.simulations, ...props.calls];
   return (
     <>
       <PageHeading
-        eyebrow="OUTREACH"
-        title="Campaigns & calls"
-        description={
-          telephonyEnabled
-            ? 'Each campaign uses the same single-call path. Only contacts with recorded permission are eligible.'
-            : 'Campaigns are simulated. Only contacts with recorded permission are eligible.'
-        }
+        eyebrow={t('calls.eyebrow')}
+        title={t('calls.title')}
+        description={telephonyEnabled ? t('calls.descLive') : t('calls.descSim')}
         action={
           <button
             data-testid="start-batch"
@@ -1552,10 +1614,10 @@ function CallsPage(props: {
             disabled={props.busy || !eligible.length}
           >
             {props.busy
-              ? 'Preparing…'
+              ? t('calls.preparing')
               : telephonyEnabled
-                ? '▶  Start campaign'
-                : '▶  Start mock batch'}
+                ? t('calls.startCampaign')
+                : t('calls.startMock')}
           </button>
         }
       />
@@ -1564,31 +1626,27 @@ function CallsPage(props: {
           <span>◷</span>
           <div>
             <strong>
-              Calling hours: {clock(callingWindow.startMinutes)}–{clock(callingWindow.endMinutes)}{' '}
-              India time
+              {t('calls.callingHours', {
+                start: clock(callingWindow.startMinutes),
+                end: clock(callingWindow.endMinutes),
+              })}
             </strong>
-            <p>
-              Live campaigns are blocked outside the calling window. Live campaigns send calls
-              through the configured telephony provider to the selected consented contacts.
-            </p>
+            <p>{t('calls.liveNotice')}</p>
           </div>
           <span className="time-window">
-            {withinCallWindow() ? 'WINDOW OPEN' : 'WINDOW CLOSED'}
+            {withinCallWindow() ? t('calls.windowOpen') : t('calls.windowClosed')}
           </span>
         </div>
       ) : (
         <div className="campaign-notice">
           <span>◎</span>
           <div>
-            <strong>Simulation only — no phone calls are placed</strong>
-            <p>
-              Real telephone calling is a future feature that requires a separately configured
-              telephony provider. To talk with NALAM now, use the browser Voice demo.
-            </p>
+            <strong>{t('calls.simOnly')}</strong>
+            <p>{t('calls.simText')}</p>
           </div>
           {props.openVoiceDemo && (
             <button className="outline-button small" onClick={props.openVoiceDemo}>
-              Open Voice demo
+              {t('calls.openVoiceDemo')}
             </button>
           )}
         </div>
@@ -1597,14 +1655,16 @@ function CallsPage(props: {
         <section className="panel target-panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">ELIGIBLE AUDIENCE</span>
-              <h2>Choose contacts</h2>
+              <span className="eyebrow">{t('calls.eligibleEyebrow')}</span>
+              <h2>{t('calls.chooseContacts')}</h2>
             </div>
-            <span className="panel-count">{eligible.length} eligible</span>
+            <span className="panel-count">
+              {t('calls.eligibleCount', { count: eligible.length })}
+            </span>
           </div>
           {eligible.length ? (
             <>
-              <p className="supporting">Only records with explicit call consent can be selected.</p>
+              <p className="supporting">{t('calls.onlyConsented')}</p>
               <div className="target-list">
                 {eligible.map((contact) => (
                   <label key={contact.id}>
@@ -1619,62 +1679,62 @@ function CallsPage(props: {
                         )
                       }
                     />
-                    <span className="person-avatar">{contact.name[0]}</span>
+                    <span className="person-avatar" aria-hidden="true">
+                      {contact.name[0]}
+                    </span>
                     <span>
                       <strong>{contact.name}</strong>
                       <small>
-                        {contact.district || 'Area not provided'} · {contact.phone}
+                        {contact.district || t('calls.areaMissing')} · {contact.phone}
                       </small>
                     </span>
-                    <span className="consent-chip consented">Consented</span>
+                    <span className="consent-chip consented">{t('calls.consented')}</span>
                   </label>
                 ))}
               </div>
             </>
           ) : (
-            <Empty
-              title="No contacts ready for outreach"
-              message="Add contacts and record call permission first. Permission to be called is separate from consent to note health answers, which is asked on the call."
-            />
+            <Empty title={t('calls.noEligible')} message={t('calls.noEligibleMessage')} />
           )}
         </section>
         <section className="panel campaign-settings">
-          <span className="eyebrow">CAMPAIGN SAFEGUARDS</span>
-          <h2>{telephonyEnabled ? 'Before a call starts' : 'What a simulation does'}</h2>
+          <span className="eyebrow">{t('calls.safeguards')}</span>
+          <h2>{telephonyEnabled ? t('calls.beforeCall') : t('calls.whatSimDoes')}</h2>
           <ul>
             {(telephonyEnabled
-              ? [
-                  'Contact opted in to receiving a call',
-                  'One fresh voice session per call',
-                  'Recording only after spoken consent',
-                  'Maximum batch size: 25 contacts',
-                  'Maximum concurrent calls: 3',
-                ]
-              : [
-                  'Uses only contacts with recorded call permission',
-                  'Places no call and contacts no telephony provider',
-                  'Stays in this browser tab and is left out of statistics',
-                  'Maximum batch size: 25 contacts',
-                ]
+              ? ([
+                  'calls.guardOptIn',
+                  'calls.guardFresh',
+                  'calls.guardRecording',
+                  'calls.guardBatch',
+                  'calls.guardConcurrent',
+                ] as const)
+              : ([
+                  'calls.guardSimConsent',
+                  'calls.guardSimNoCall',
+                  'calls.guardSimLocal',
+                  'calls.guardBatch',
+                ] as const)
             ).map((item) => (
               <li key={item}>
-                <span>✓</span> {item}
+                <span>✓</span> {t(item)}
               </li>
             ))}
           </ul>
-          <div className="campaign-boundary">No live listening is available in this dashboard.</div>
+          <div className="campaign-boundary">{t('calls.noLiveListening')}</div>
         </section>
       </div>
       <div className="table-panel">
         <div className="table-toolbar">
           <div>
-            <strong>Call history</strong>
-            <small>
-              Open a call to review its report. Voice demo sessions are not listed here.
-            </small>
+            <strong>{t('calls.history')}</strong>
+            <small>{t('calls.historyHint')}</small>
           </div>
           <span className="muted-tag">
-            {props.calls.length} phone records · {props.simulations.length} simulations
+            {t('calls.recordCounts', {
+              phone: props.calls.length,
+              sims: props.simulations.length,
+            })}
           </span>
         </div>
         {rows.length ? (
@@ -1682,38 +1742,33 @@ function CallsPage(props: {
             <table>
               <thead>
                 <tr>
-                  <th>Contact</th>
-                  <th>Started</th>
-                  <th>Status</th>
-                  <th>Outcome</th>
-                  <th>Consent</th>
-                  <th>Review</th>
+                  <th>{t('col.contact')}</th>
+                  <th>{t('col.started')}</th>
+                  <th>{t('col.status')}</th>
+                  <th>{t('col.outcome')}</th>
+                  <th>{t('col.consent')}</th>
+                  <th>{t('col.review')}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((call) => (
                   <tr key={call.id}>
                     <td>
-                      <strong>{call.contact_name ?? 'Unknown contact'}</strong>
+                      <strong>{call.contact_name ?? t('common.unknownContact')}</strong>
                     </td>
-                    <td>
-                      {new Date(call.started_at).toLocaleString('en-IN', {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                      })}
-                    </td>
+                    <td>{formatDateTime(call.started_at, lang)}</td>
                     <td>
                       <StatusPill status={call.isMock ? 'simulated' : call.status} />
                     </td>
-                    <td>{call.outcome?.replaceAll('_', ' ') ?? '—'}</td>
-                    <td>{call.consent_status}</td>
+                    <td>{call.outcome ? valueLabel(t, 'outcome', call.outcome) : '—'}</td>
+                    <td>{valueLabel(t, 'consent', call.consent_status)}</td>
                     <td>
                       <button
                         data-testid={`open-report-${call.id}`}
                         className="table-link"
                         onClick={() => props.openCall(call)}
                       >
-                        Open report →
+                        {t('calls.openReport')}
                       </button>
                     </td>
                   </tr>
@@ -1722,10 +1777,7 @@ function CallsPage(props: {
             </table>
           </div>
         ) : (
-          <Empty
-            title="No calls to show"
-            message="After your first campaign, call status and review links will appear here."
-          />
+          <Empty title={t('calls.empty')} message={t('calls.emptyMessage')} />
         )}
       </div>
     </>
@@ -1739,41 +1791,39 @@ function CallDetail(props: {
   recordingUrl: string;
   back: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <>
       <button className="back-button" onClick={props.back}>
-        ← &nbsp;Back to calls
+        {t('detail.back')}
       </button>
       <PageHeading
-        eyebrow="CALL RECORD"
-        title={props.call.contact_name ?? 'Call detail'}
-        description={`Call ID · ${props.call.id}`}
+        eyebrow={t('detail.eyebrow')}
+        title={props.call.contact_name ?? t('shell.callDetail')}
+        description={t('detail.callId', { id: props.call.id })}
         action={<StatusPill status={props.call.isMock ? 'simulated' : props.call.status} />}
       />
       <div className="detail-grid">
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">POST-CALL SUMMARY</span>
-              <h2>What was captured</h2>
+              <span className="eyebrow">{t('detail.summaryEyebrow')}</span>
+              <h2>{t('detail.captured')}</h2>
             </div>
             <span className="confidence-chip">
-              Confidence {Math.round((props.report?.raw_analysis.confidence_score ?? 0) * 100)}%
+              {t('detail.confidence', {
+                value: Math.round((props.report?.raw_analysis.confidence_score ?? 0) * 100),
+              })}
             </span>
           </div>
           {props.call.isMock ? (
             <div className="analysis-note">
-              <strong>Recording unavailable</strong>
-              <p>
-                This local simulation contains no call audio or health report. No transcript or
-                symptom details were generated.
-              </p>
+              <strong>{t('detail.recordingUnavailable')}</strong>
+              <p>{t('detail.mockNoAudio')}</p>
             </div>
           ) : (
             <>
-              <p className="detail-summary">
-                {props.report?.summary ?? 'No post-call report is available yet.'}
-              </p>
+              <p className="detail-summary">{props.report?.summary ?? t('detail.noReport')}</p>
               {props.report?.health_concerns?.map((item) => (
                 <span className="concern-chip" key={item}>
                   {item}
@@ -1781,7 +1831,7 @@ function CallDetail(props: {
               ))}
               {props.report?.transcript && (
                 <details>
-                  <summary>View transcript</summary>
+                  <summary>{t('detail.viewTranscript')}</summary>
                   <p className="transcript">{props.report.transcript}</p>
                 </details>
               )}
@@ -1789,33 +1839,31 @@ function CallDetail(props: {
           )}
           {props.symptom && (
             <div className="symptom-card">
-              <strong>Household symptom record</strong>
-              <p>{props.symptom.anyone_with_fever ? 'Fever reported' : 'No fever reported'}</p>
-              <small>Captured only after explicit consent.</small>
+              <strong>{t('detail.symptomRecord')}</strong>
+              <p>
+                {props.symptom.anyone_with_fever
+                  ? t('detail.feverReported')
+                  : t('detail.noFeverReported')}
+              </p>
+              <small>{t('detail.consentOnly')}</small>
             </div>
           )}
         </section>
         <section className="panel recording-panel">
-          <span className="eyebrow">CALL AUDIO</span>
-          <h2>Recording</h2>
+          <span className="eyebrow">{t('detail.audioEyebrow')}</span>
+          <h2>{t('common.recording')}</h2>
           {props.recordingUrl ? (
             <audio controls src={props.recordingUrl} />
           ) : (
             <div className="recording-empty">
-              <div>♫</div>
+              <div aria-hidden="true">♫</div>
               <strong>
-                {props.call.isMock ? 'No audio in a mock call' : 'No recording available'}
+                {props.call.isMock ? t('detail.noAudioMock') : t('detail.noRecording')}
               </strong>
-              <p>
-                {telephonyEnabled
-                  ? 'Audio is available only when the caller agreed to recording and the telephony provider finished processing it.'
-                  : 'Phone recordings are not retrieved while phone calling is inactive.'}
-              </p>
+              <p>{telephonyEnabled ? t('detail.recordingLive') : t('detail.recordingInactive')}</p>
             </div>
           )}
-          <div className="privacy-note">
-            🔒 &nbsp;Recording access follows workspace permissions and configured retention.
-          </div>
+          <div className="privacy-note">🔒 &nbsp;{t('detail.privacy')}</div>
         </section>
       </div>
     </>
@@ -1830,6 +1878,7 @@ function UrgentPage(props: {
   /** Marks a danger call handled that has no alert row (saved before alerts were written). */
   handleCall: (row: MonitoringRow) => void;
 }) {
+  const { lang, t } = useLanguage();
   const flagged = new Set(props.flags.map((flag) => flag.call_id));
   const items = [
     ...props.flags.map((flag) => ({
@@ -1846,7 +1895,7 @@ function UrgentPage(props: {
         key: row.callId,
         flag: undefined,
         row,
-        reason: row.symptoms || 'Danger sign reported',
+        reason: row.symptoms || t('urgent.defaultReason'),
         at: row.startedAt,
         handled: false,
       })),
@@ -1856,54 +1905,46 @@ function UrgentPage(props: {
   return (
     <>
       <PageHeading
-        eyebrow="HUMAN FOLLOW-UP"
-        title="Urgent queue"
-        description="When a caller reports a danger sign (breathing difficulty, bleeding, fits, a baby under 3 months with fever and so on), Nalam tells them to call 108 at once and the call lands here. A staff member follows up and marks it handled."
+        eyebrow={t('urgent.eyebrow')}
+        title={t('urgent.title')}
+        description={t('urgent.description')}
       />
       <div className="table-panel">
         <div className="table-toolbar">
           <div>
-            <strong>Danger signs: call the family back</strong>
-            <small>
-              A staff member phones the family to check they reached a hospital or 108, then clicks
-              Mark handled.
-            </small>
+            <strong>{t('urgent.dangerTitle')}</strong>
+            <small>{t('urgent.dangerHint')}</small>
           </div>
-          <span className="urgent-count">⚑ {pending.length} open</span>
+          <span className="urgent-count">{t('urgent.openCount', { count: pending.length })}</span>
         </div>
         {items.length ? (
           <div className="table-scroll">
             <table data-testid="urgent-table">
               <thead>
                 <tr>
-                  <th>Contact</th>
-                  <th>Area</th>
-                  <th>What was reported</th>
-                  <th>Received</th>
-                  <th>Status</th>
-                  <th>Action</th>
+                  <th>{t('col.contact')}</th>
+                  <th>{t('col.area')}</th>
+                  <th>{t('col.reported')}</th>
+                  <th>{t('col.received')}</th>
+                  <th>{t('col.status')}</th>
+                  <th>{t('col.action')}</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((item) => (
                   <tr key={item.key}>
                     <td>
-                      <strong>{item.row?.contact ?? 'Unknown contact'}</strong>
+                      <strong>{item.row?.contact ?? t('common.unknownContact')}</strong>
                     </td>
                     <td>{item.row?.area || '—'}</td>
                     <td className="wide">{item.reason}</td>
-                    <td className="nowrap">
-                      {new Date(item.at).toLocaleString('en-IN', {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                      })}
-                    </td>
+                    <td className="nowrap">{formatDateTime(item.at, lang)}</td>
                     <td>
                       <StatusPill status={item.handled ? 'handled' : 'urgent'} />
                     </td>
                     <td>
                       {item.handled ? (
-                        <span className="muted-tag">Handled</span>
+                        <span className="muted-tag">{t('urgent.handled')}</span>
                       ) : (
                         <button
                           className="primary-button small"
@@ -1913,7 +1954,7 @@ function UrgentPage(props: {
                               : item.row && props.handleCall(item.row)
                           }
                         >
-                          Mark handled
+                          {t('urgent.markHandled')}
                         </button>
                       )}
                     </td>
@@ -1923,32 +1964,26 @@ function UrgentPage(props: {
             </table>
           </div>
         ) : (
-          <Empty
-            title="No danger-sign calls"
-            message="When a caller reports a danger sign, the call appears here at once and stays until a staff member marks it handled."
-          />
+          <Empty title={t('urgent.empty')} message={t('urgent.emptyMessage')} />
         )}
       </div>
       <div className="table-panel">
         <div className="table-toolbar">
           <div>
-            <strong>Possible dengue: staff follow-up</strong>
-            <small>
-              Fever with two or more dengue-type symptoms (WHO 2009 guide), not a danger sign.
-              Callers are not told this; staff may phone them to suggest a test.
-            </small>
+            <strong>{t('urgent.dengueTitle')}</strong>
+            <small>{t('urgent.dengueHint')}</small>
           </div>
-          <span className="urgent-count">{dengue.length} call(s)</span>
+          <span className="urgent-count">{t('urgent.dengueCount', { count: dengue.length })}</span>
         </div>
         {dengue.length ? (
           <div className="table-scroll">
             <table data-testid="dengue-followup">
               <thead>
                 <tr>
-                  <th>Contact</th>
-                  <th>Area</th>
-                  <th>Symptoms reported</th>
-                  <th>Date</th>
+                  <th>{t('col.contact')}</th>
+                  <th>{t('col.area')}</th>
+                  <th>{t('col.symptomsReported')}</th>
+                  <th>{t('col.date')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1966,14 +2001,11 @@ function UrgentPage(props: {
             </table>
           </div>
         ) : (
-          <Empty
-            title="No possible dengue calls"
-            message="Calls where someone has fever with two or more of: vomiting, rash, body / eye pain or headache, or a warning sign appear here."
-          />
+          <Empty title={t('urgent.noDengue')} message={t('urgent.noDengueMessage')} />
         )}
         <div className="table-toolbar">
           <button className="outline-button small" onClick={props.openReports}>
-            Open all call reports
+            {t('urgent.openReports')}
           </button>
         </div>
       </div>
@@ -1986,7 +2018,7 @@ type EditorField = {
   label: string;
   value: string | boolean;
   type?: string;
-  options?: string[];
+  options?: Array<{ value: string; label: string }>;
 };
 
 function RecordEditor(props: {
@@ -1995,6 +2027,7 @@ function RecordEditor(props: {
   close: () => void;
   save: (values: Record<string, string | boolean>) => Promise<void>;
 }) {
+  const { t } = useLanguage();
   const [saving, setSaving] = useState(false);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -2018,7 +2051,7 @@ function RecordEditor(props: {
       >
         <div className="panel-heading">
           <h2>{props.title}</h2>
-          <button className="text-button" aria-label="Close editor" onClick={props.close}>
+          <button className="text-button" aria-label={t('editor.close')} onClick={props.close}>
             ×
           </button>
         </div>
@@ -2036,7 +2069,9 @@ function RecordEditor(props: {
                   {field.type === 'select' ? (
                     <select name={field.name} defaultValue={String(field.value)}>
                       {field.options?.map((option) => (
-                        <option key={option}>{option}</option>
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
                       ))}
                     </select>
                   ) : field.type === 'textarea' ? (
@@ -2055,10 +2090,10 @@ function RecordEditor(props: {
           ))}
           <div className="editor-actions">
             <button type="button" className="outline-button" onClick={props.close}>
-              Cancel
+              {t('common.cancel')}
             </button>
             <button className="primary-button" disabled={saving}>
-              {saving ? 'Saving…' : 'Save changes'}
+              {saving ? t('editor.saving') : t('editor.save')}
             </button>
           </div>
         </form>
@@ -2074,110 +2109,130 @@ function AdvisoriesPage(props: {
   updateAdvisory: (id: string, values: Record<string, string | boolean>) => Promise<void>;
   deleteAdvisory: (item: Advisory) => Promise<void>;
 }) {
+  const { lang, t } = useLanguage();
   const [editing, setEditing] = useState<Advisory | null>(null);
+  const scopes = ['state', 'district', 'ward', 'pincode'].map((value) => ({
+    value,
+    label: valueLabel(t, 'scope', value),
+  }));
+  const severities = ['info', 'watch', 'alert'].map((value) => ({
+    value,
+    label: valueLabel(t, 'severity', value),
+  }));
   return (
     <>
       <PageHeading
-        eyebrow="VERIFIED GUIDANCE"
-        title="Health advisories"
-        description={
-          props.admin
-            ? 'Official disease alerts, entered by staff with a source link and validity dates. If a caller asks about current alerts, Nalam reads only what is active here; with none, it says there is no special alert. It never invents one.'
-            : 'Only an administrator can manage advisory records. Current guidance remains read-only for operators.'
-        }
+        eyebrow={t('adv.eyebrow')}
+        title={t('adv.title')}
+        description={props.admin ? t('adv.descAdmin') : t('adv.descOperator')}
       />
       {props.admin && (
         <details className="panel editor">
-          <summary>＋ Add an advisory</summary>
+          <summary>{t('adv.add')}</summary>
           <form className="form-grid" onSubmit={props.addAdvisory}>
             <label>
-              Scope
-              <select name="scope">
-                <option value="district">District</option>
-                <option value="ward">Ward</option>
-                <option value="pincode">Pincode</option>
-                <option value="state">State</option>
+              {t('adv.scope')}
+              <select name="scope" defaultValue="district">
+                {scopes.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
             </label>
             <label>
-              Exact area key
+              {t('adv.scopeValue')}
               <input name="scope_value" required />
             </label>
             <label>
-              Disease (English)
+              {t('adv.diseaseEn')}
               <input name="disease_name_en" required />
             </label>
             <label>
-              Disease (Tamil)
-              <input name="disease_name_ta" required />
+              {t('adv.diseaseTa')}
+              <input name="disease_name_ta" lang="ta" required />
             </label>
             <label>
-              Severity
-              <select name="severity">
-                <option>info</option>
-                <option>watch</option>
-                <option>alert</option>
+              {t('adv.severity')}
+              <select name="severity" defaultValue="info">
+                {severities.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
             </label>
             <label>
-              Key symptoms (Tamil)
-              <input name="key_symptoms_ta" required />
+              {t('adv.keySymptoms')}
+              <input name="key_symptoms_ta" lang="ta" required />
             </label>
             <label>
-              Prevention tips (separate with |)
-              <input name="prevention_ta" required />
+              {t('adv.prevention')}
+              <input name="prevention_ta" lang="ta" required />
             </label>
             <label>
-              Issued on
+              {t('adv.issuedOn')}
               <input type="date" name="issued_on" required />
             </label>
             <label>
-              Valid until
+              {t('adv.validUntil')}
               <input type="date" name="valid_until" required />
             </label>
             <label>
-              Source URL
+              {t('adv.sourceUrl')}
               <input type="url" name="source_url" required />
             </label>
-            <button className="primary-button">Save advisory</button>
+            <button className="primary-button">{t('adv.save')}</button>
           </form>
         </details>
       )}
       {editing && (
         <RecordEditor
-          title={`Edit ${editing.disease_name_en}`}
+          title={t('common.editTitle', {
+            name: lang === 'ta' ? editing.disease_name_ta : editing.disease_name_en,
+          })}
           fields={[
             {
               name: 'scope',
-              label: 'Scope',
+              label: t('adv.scope'),
               value: editing.scope,
               type: 'select',
-              options: ['state', 'district', 'ward', 'pincode'],
+              options: scopes,
             },
-            { name: 'scope_value', label: 'Exact area key', value: editing.scope_value },
-            { name: 'disease_name_en', label: 'Disease (English)', value: editing.disease_name_en },
-            { name: 'disease_name_ta', label: 'Disease (Tamil)', value: editing.disease_name_ta },
+            { name: 'scope_value', label: t('adv.scopeValue'), value: editing.scope_value },
+            { name: 'disease_name_en', label: t('adv.diseaseEn'), value: editing.disease_name_en },
+            { name: 'disease_name_ta', label: t('adv.diseaseTa'), value: editing.disease_name_ta },
             {
               name: 'severity',
-              label: 'Severity',
+              label: t('adv.severity'),
               value: editing.severity,
               type: 'select',
-              options: ['info', 'watch', 'alert'],
+              options: severities,
             },
             {
               name: 'key_symptoms_ta',
-              label: 'Key symptoms (Tamil)',
+              label: t('adv.keySymptoms'),
               value: editing.key_symptoms_ta ?? '',
             },
             {
               name: 'prevention_ta',
-              label: 'Prevention tips (separate with |)',
+              label: t('adv.prevention'),
               value: (editing.prevention_ta ?? []).join(' | '),
               type: 'textarea',
             },
-            { name: 'issued_on', label: 'Issued on', value: editing.issued_on, type: 'date' },
-            { name: 'valid_until', label: 'Valid until', value: editing.valid_until, type: 'date' },
-            { name: 'source_url', label: 'Source URL', value: editing.source_url, type: 'url' },
+            { name: 'issued_on', label: t('adv.issuedOn'), value: editing.issued_on, type: 'date' },
+            {
+              name: 'valid_until',
+              label: t('adv.validUntil'),
+              value: editing.valid_until,
+              type: 'date',
+            },
+            {
+              name: 'source_url',
+              label: t('adv.sourceUrl'),
+              value: editing.source_url,
+              type: 'url',
+            },
           ]}
           close={() => setEditing(null)}
           save={(values) => props.updateAdvisory(editing.id, values)}
@@ -2186,22 +2241,22 @@ function AdvisoriesPage(props: {
       <div className="table-panel">
         <div className="table-toolbar">
           <div>
-            <strong>Active & recent advisories</strong>
-            <small>{props.advisories.length} records</small>
+            <strong>{t('adv.tableTitle')}</strong>
+            <small>{t('common.records', { count: props.advisories.length })}</small>
           </div>
-          <span className="muted-tag">Exact area matching</span>
+          <span className="muted-tag">{t('adv.exactMatching')}</span>
         </div>
         {props.advisories.length ? (
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
-                  <th>Health topic</th>
-                  <th>Area</th>
-                  <th>Severity</th>
-                  <th>Validity</th>
-                  <th>Source</th>
-                  <th>Actions</th>
+                  <th>{t('col.healthTopic')}</th>
+                  <th>{t('col.area')}</th>
+                  <th>{t('col.severity')}</th>
+                  <th>{t('col.validity')}</th>
+                  <th>{t('col.source')}</th>
+                  <th>{t('col.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2212,11 +2267,13 @@ function AdvisoriesPage(props: {
                       <small className="table-sub">{row.disease_name_en}</small>
                     </td>
                     <td>
-                      {row.scope}: {row.scope_value}
+                      {valueLabel(t, 'scope', row.scope)}: {row.scope_value}
                     </td>
                     <td>
-                      <span className={`severity ${row.severity}`}>{row.severity}</span>
-                      {row.is_sample && <span className="sample-label">Sample</span>}
+                      <span className={`severity ${row.severity}`}>
+                        {valueLabel(t, 'severity', row.severity)}
+                      </span>
+                      {row.is_sample && <span className="sample-label">{t('adv.sample')}</span>}
                     </td>
                     <td>
                       {row.issued_on} – {row.valid_until}
@@ -2228,24 +2285,24 @@ function AdvisoriesPage(props: {
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Open source ↗
+                        {t('adv.openSource')}
                       </a>
                     </td>
                     <td>
                       {props.admin && row.user_id && !row.is_sample ? (
                         <div className="row-actions">
                           <button className="table-link" onClick={() => setEditing(row)}>
-                            Edit
+                            {t('common.edit')}
                           </button>
                           <button
                             className="table-danger"
                             onClick={() => void props.deleteAdvisory(row)}
                           >
-                            Delete
+                            {t('common.delete')}
                           </button>
                         </div>
                       ) : (
-                        <span className="muted-tag">Read only</span>
+                        <span className="muted-tag">{t('adv.readOnly')}</span>
                       )}
                     </td>
                   </tr>
@@ -2254,10 +2311,7 @@ function AdvisoriesPage(props: {
             </table>
           </div>
         ) : (
-          <Empty
-            title="No active alerts"
-            message="Nalam will tell callers there is no special alert right now. Add an alert only from an official source, with its link and dates."
-          />
+          <Empty title={t('adv.empty')} message={t('adv.emptyMessage')} />
         )}
       </div>
     </>
@@ -2269,51 +2323,51 @@ function SurveillancePage(props: {
   acknowledge: (cluster: Cluster) => void;
   rows: MonitoringRow[];
 }) {
+  const { lang, t } = useLanguage();
   return (
     <>
       <PageHeading
-        eyebrow="WHERE FEVER IS REPORTED"
-        title="Surveillance"
-        description="Every call where the person agreed to the note and named their area appears on this map. Green: no fever in the house. Orange: fever. Red: a danger sign, or fever with symptoms that may be dengue. It shows what callers reported, never a confirmed diagnosis or outbreak."
-        action={<span className="review-label large">Human review only</span>}
+        eyebrow={t('surv.eyebrow')}
+        title={t('surv.title')}
+        description={t('surv.description')}
+        action={<span className="review-label large">{t('surv.humanReviewOnly')}</span>}
       />
-      <Suspense fallback={<section className="panel">Loading map…</section>}>
+      <Suspense fallback={<section className="panel">{t('surv.loadingMap')}</section>}>
         <AreaMapPanel rows={props.rows} />
       </Suspense>
       <div className="surveillance-summary">
         <div>
-          <span className="eyebrow">ACTIVE SIGNALS</span>
+          <span className="eyebrow">{t('surv.activeSignals')}</span>
           <strong>{props.clusters.filter((row) => row.status === 'open').length}</strong>
         </div>
         <div>
-          <span className="eyebrow">AREAS COVERED</span>
+          <span className="eyebrow">{t('surv.areasCovered')}</span>
           <strong>{new Set(props.clusters.map((row) => row.district)).size}</strong>
         </div>
-        <p>
-          Outbreak signals: every hour, areas where fever reports pass both thresholds in Settings
-          over the last 72 hours are listed below for an officer to review.
-        </p>
+        <p>{t('surv.signalsExplain')}</p>
       </div>
       <div className="table-panel">
         <div className="table-toolbar">
           <div>
-            <strong>Area signals</strong>
-            <small>Most recent computation first</small>
+            <strong>{t('surv.areaSignals')}</strong>
+            <small>{t('surv.recentFirst')}</small>
           </div>
-          <span className="muted-tag">No case counts inferred</span>
+          <span className="muted-tag">{t('surv.noCaseCounts')}</span>
         </div>
         {props.clusters.length ? (
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
-                  <th>District / ward</th>
-                  <th>Fever reports</th>
-                  <th>Reached reports</th>
-                  <th>Rate</th>
-                  <th>Window end</th>
-                  <th>Status</th>
-                  <th />
+                  <th>{t('col.districtWard')}</th>
+                  <th>{t('col.feverReports')}</th>
+                  <th>{t('col.reached')}</th>
+                  <th>{t('col.rate')}</th>
+                  <th>{t('col.windowEnd')}</th>
+                  <th>{t('col.status')}</th>
+                  <th>
+                    <span className="visually-hidden">{t('col.action')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -2321,12 +2375,12 @@ function SurveillancePage(props: {
                   <tr key={cluster.id}>
                     <td>
                       <strong>{cluster.district}</strong>
-                      <small className="table-sub">{cluster.ward ?? 'District view'}</small>
+                      <small className="table-sub">{cluster.ward ?? t('surv.districtView')}</small>
                     </td>
                     <td>{cluster.fever_reports}</td>
                     <td>{cluster.total_reached}</td>
                     <td>{Math.round(Number(cluster.rate) * 100)}%</td>
-                    <td>{new Date(cluster.window_end).toLocaleString('en-IN')}</td>
+                    <td>{formatDateTime(cluster.window_end, lang)}</td>
                     <td>
                       <StatusPill status={cluster.status} />
                     </td>
@@ -2336,7 +2390,7 @@ function SurveillancePage(props: {
                           className="outline-button small"
                           onClick={() => props.acknowledge(cluster)}
                         >
-                          Acknowledge
+                          {t('surv.acknowledge')}
                         </button>
                       )}
                     </td>
@@ -2346,10 +2400,7 @@ function SurveillancePage(props: {
             </table>
           </div>
         ) : (
-          <Empty
-            title="No review signals"
-            message="No area has passed both thresholds (default: at least 5 fever reports and 10% of households reached). With only a few test calls, that is expected."
-          />
+          <Empty title={t('surv.empty')} message={t('surv.emptyMessage')} />
         )}
       </div>
     </>
@@ -2361,26 +2412,27 @@ function SettingsPage(props: {
   /** The saved row; the defaults below are what the server uses when nothing is saved. */
   saved: SavedSettings | null;
 }) {
+  const { t } = useLanguage();
   const saved = props.saved;
   return (
     // Remount when the saved row arrives, so the fields show it.
     <Fragment key={saved ? 'saved' : 'defaults'}>
       <PageHeading
-        eyebrow="WORKSPACE CONTROLS"
-        title="Settings"
-        description="Outbreak-signal thresholds (used by the hourly surveillance job), the phone-call time limit and voice. Saved values are shown; unsaved fields show the defaults the server uses."
+        eyebrow={t('settings.eyebrow')}
+        title={t('settings.title')}
+        description={t('settings.description')}
       />
       <form className="panel settings-form" onSubmit={props.save}>
         <div className="panel-heading">
           <div>
-            <span className="eyebrow">SURVEILLANCE & CALLS</span>
-            <h2>Operating thresholds</h2>
+            <span className="eyebrow">{t('settings.sectionEyebrow')}</span>
+            <h2>{t('settings.sectionTitle')}</h2>
           </div>
           <span className="lock-mark">⌑</span>
         </div>
         <div className="settings-grid">
           <label>
-            Fever rate threshold
+            {t('settings.rate')}
             <input
               name="rate"
               type="number"
@@ -2389,20 +2441,20 @@ function SettingsPage(props: {
               max="1"
               defaultValue={saved?.cluster_rate_threshold ?? 0.1}
             />
-            <small>Example: 0.10 means 10%.</small>
+            <small>{t('settings.rateHint')}</small>
           </label>
           <label>
-            Minimum fever reports
+            {t('settings.minimum')}
             <input
               name="minimum"
               type="number"
               min="1"
               defaultValue={saved?.cluster_min_reports ?? 5}
             />
-            <small>Must be reached alongside rate.</small>
+            <small>{t('settings.minimumHint')}</small>
           </label>
           <label>
-            Call time limit (seconds)
+            {t('settings.limit')}
             <input
               name="limit"
               type="number"
@@ -2410,10 +2462,10 @@ function SettingsPage(props: {
               max="3600"
               defaultValue={saved?.call_time_limit_seconds ?? 240}
             />
-            <small>Phone calls only. The Voice demo has its own limit.</small>
+            <small>{t('settings.limitHint')}</small>
           </label>
           <label>
-            Phone-call voice
+            {t('settings.voice')}
             <select name="voice" defaultValue={saved?.voice ?? 'Charon'}>
               <option>Charon</option>
               <option>Aoede</option>
@@ -2422,23 +2474,18 @@ function SettingsPage(props: {
               <option>Kore</option>
               <option>Puck</option>
             </select>
-            <small>Phone calls only. The Voice demo does not use this setting.</small>
+            <small>{t('settings.voiceHint')}</small>
           </label>
         </div>
         <div className="settings-footer">
-          <span>Changes require an authenticated workspace in live mode.</span>
-          <button className="primary-button">Save settings</button>
+          <span>{t('settings.footer')}</span>
+          <button className="primary-button">{t('settings.save')}</button>
         </div>
       </form>
       <section className="panel data-policy">
-        <span className="eyebrow">DATA PRACTICE</span>
-        <h2>Keep health data purposeful</h2>
-        <p>
-          Do not upload contacts without permission. No call audio is recorded: the transcript and
-          answers are saved only after the person says yes to the note question. Urgent signals need
-          human follow-up. Use the deletion procedure in the privacy guide when a citizen asks for
-          their data to be removed.
-        </p>
+        <span className="eyebrow">{t('settings.policyEyebrow')}</span>
+        <h2>{t('settings.policyTitle')}</h2>
+        <p>{t('settings.policyText')}</p>
       </section>
     </Fragment>
   );

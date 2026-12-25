@@ -21,7 +21,8 @@
     "test:python": "node scripts/py.mjs -m unittest discover -s tests",
     "voice-agent:reference": "node scripts/py.mjs main.py",
     "web-voice:server": "tsx watch --clear-screen=false scripts/web-voice-server.ts",
-    "eval": "tsx scripts/eval/run.mts"
+    "eval": "tsx scripts/eval/run.mts",
+    "load-test": "tsx scripts/load-test/run.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

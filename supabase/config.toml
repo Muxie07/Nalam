@@ -40,6 +40,9 @@ verify_jwt = true
 [functions.compute-clusters]
 verify_jwt = false
 
+[functions.call-dispatcher]
+verify_jwt = false
+
 [functions.purge-old-recordings]
 verify_jwt = false
 
