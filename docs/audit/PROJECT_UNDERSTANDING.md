@@ -1,6 +1,6 @@
 # PROJECT_UNDERSTANDING
 
-Audit date: 2026-11-21. Read-only audit of the repository at commit `39b23a4`. No source was edited, nothing deployed, no calls placed.
+Audit date: 2026-11-21. Read-only audit of the repository at commit `d3b68e7`. No source was edited, nothing deployed, no calls placed.
 
 ## 1. What NALAM is today (verified from code)
 
