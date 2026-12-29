@@ -487,6 +487,30 @@ describe('simulated phone call', () => {
     expect(reports.at(-1)?.affected_people[0]?.fever_days).toBe(3);
   });
 
+  it('reminds the model to save the fever days at most twice (eval fever07 save loop)', async () => {
+    const phone = await phoneCall();
+    await phone.ready();
+    await phone.say('user', 'சரி, note பண்ணிக்கோங்க');
+    await phone.tool('log_symptoms', { consent_given: true, consent_only: true });
+    await until(() => phone.call().consent_status === 'given');
+    // "ஒரு வாரமா" misheard as "ஒரு வரமா": no count the code can confirm, so each one is dropped.
+    await phone.say('user', 'ஒரு வரமா இருக்கு');
+    const reminders: unknown[] = [];
+    for (let save = 0; save < 4; save += 1) {
+      const id = await phone.tool('log_symptoms', {
+        consent_given: true,
+        anyone_with_fever: true,
+        affected_people: [{ relation: 'wife', symptoms: ['fever'], fever_days: 7 }],
+      });
+      await until(() => Boolean(phone.answer(id)));
+      reminders.push((phone.answer(id) as { next?: string }).next);
+    }
+    expect(reminders.filter(Boolean)).toHaveLength(2);
+    expect(reminders.slice(2)).toEqual([undefined, undefined]);
+    phone.fromTwilio({ event: 'stop' });
+    await phone.handle.done;
+  });
+
   it('stores no transcript or symptoms when the person declines', async () => {
     const phone = await phoneCall();
     await phone.ready();

@@ -216,6 +216,36 @@ let bgAt = 0;
 // Fake Twilio socket: plays agent audio in real time and echoes marks once "played".
 const log: string[] = [`######## phone / ${name}`];
 const t0 = Date.now();
+
+/**
+ * Timestamps of each stage of a turn ("@<ms> ..." lines), for the latency breakdown: the model's
+ * end of turn, tool calls and answers, nudges, and its first audio after each turn.
+ */
+function timeGemini(raw: WebSocket) {
+  const at = (what: string) => log.push(`   @${Date.now() - t0} ${what}`);
+  let audioThisTurn = false;
+  raw.addEventListener('message', (event) => {
+    if (typeof event.data !== 'string' && !(event.data instanceof ArrayBuffer)) return;
+    const m = JSON.parse(
+      typeof event.data === 'string' ? event.data : Buffer.from(event.data).toString(),
+    );
+    if (m.voiceActivity?.type) at(`vad ${m.voiceActivity.type}`);
+    if (m.toolCall) at(`tool_call ${m.toolCall.functionCalls.map((f: any) => f.name).join('+')}`);
+    if (m.serverContent?.modelTurn && !audioThisTurn) {
+      audioThisTurn = true;
+      at('model_audio');
+    }
+    if (m.serverContent?.turnComplete || m.serverContent?.interrupted || m.toolCall)
+      audioThisTurn = false;
+  });
+  const send = raw.send.bind(raw);
+  raw.send = (data: string) => {
+    if (data.includes('"toolResponse"')) at('tool_response');
+    else if (data.includes('"audioStreamEnd"')) at('audio_stream_end');
+    else if (data.includes('"realtimeInput":{"text"')) at('text_prompt');
+    send(data);
+  };
+}
 const listeners: Record<string, Array<(e: { data?: unknown }) => void>> = {};
 const emit = (type: string, data?: unknown) => (listeners[type] ?? []).forEach((l) => l({ data }));
 const fromTwilio = (m: unknown) => emit('message', JSON.stringify(m));
@@ -241,6 +271,7 @@ const twilio = {
       frames += bytes.length / 160;
       if (speechEndedAt) {
         delays.push(now - speechEndedAt);
+        log.push(`   @${now - t0} reply_audio_to_phone ${now - speechEndedAt}`);
         speechEndedAt = 0;
       }
       lastAudioAt = now;
@@ -289,6 +320,22 @@ const createDenoiser =
         await load(shared + 'denoiser.ts')
       ).loadRnnoise(() => import('@shiguredo/rnnoise-wasm'))
     : undefined;
+/**
+ * A/B variants tried against the production setup without changing it:
+ *   EVAL_LANGUAGE=ta-IN   speechConfig.languageCode (voices otherwise default to en-US)
+ *   BLOCKING_TOOLS=1      every tool but end_call BLOCKING, as on 3.8, for models that would
+ *                         default to NON_BLOCKING (gemini-live-1, gemini-4-live)
+ */
+function evalVariant(setup: any) {
+  const config = setup.setup;
+  if (process.env.EVAL_LANGUAGE)
+    config.generationConfig.speechConfig.languageCode = process.env.EVAL_LANGUAGE;
+  if (process.env.BLOCKING_TOOLS)
+    for (const tool of config.tools[0].functionDeclarations)
+      tool.behavior = tool.name === 'end_call' ? 'NON_BLOCKING' : 'BLOCKING';
+  return setup;
+}
+
 const handle = handlePhoneStream(twilio, {
   openingClip: new Uint8Array(Buffer.from(HELLO_CLIP_BASE64, 'base64')),
   createDenoiser,
@@ -303,7 +350,11 @@ const handle = handlePhoneStream(twilio, {
       hospitals: createHospitalFinder({ directory }),
       translator: new GeminiTranscriptTranslator(geminiKey),
       connectAgent: () => {
-        const agent = createGeminiAgentSocket(new WebSocket(geminiLiveUrl(geminiKey)));
+        const raw = new WebSocket(geminiLiveUrl(geminiKey));
+        const agent = createGeminiAgentSocket(raw, {
+          log: (event: string) => log.push(`   @${Date.now() - t0} adapter ${event}`),
+        });
+        timeGemini(raw);
         agent.addEventListener('message', (e: { data?: unknown }) => {
           if (typeof e.data !== 'string') return;
           const m = JSON.parse(e.data);
@@ -315,10 +366,12 @@ const handle = handlePhoneStream(twilio, {
         return agent;
       },
       settings: () =>
-        withoutOpening(
-          buildGeminiLiveSetup(
-            { model, voice: call.voice },
-            { channel: 'phone', recipientName: call.recipientName, authorizedOrg },
+        evalVariant(
+          withoutOpening(
+            buildGeminiLiveSetup(
+              { model, voice: call.voice },
+              { channel: 'phone', recipientName: call.recipientName, authorizedOrg },
+            ),
           ),
         ),
     };
@@ -349,6 +402,7 @@ const mic = setInterval(() => {
     if (offset >= speech.length) {
       speech = null;
       speechEndedAt = Date.now();
+      log.push(`   @${speechEndedAt - t0} speech_end`);
     }
   }
   let out = frame;
