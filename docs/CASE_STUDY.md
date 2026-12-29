@@ -60,8 +60,8 @@ loudness:
 | Slowest replies (p90)  | 8.4 s           | 2.3 s                |
 
 Cost estimate per 85-second call: about $0.12–0.13 (₹11). Twilio India mobile is $0.0496/min, and
-Gemini Live audio is $0.005/min in and $0.018/min out on the paid tier. The Gemini free tier covers
-a pilot. Twilio's Media Streams fee is not included and unverified.
+Gemini Live audio is $0.005/min in and $0.018/min out on the paid tier. The Gemini free tier is
+enough only for testing; real citizens need the paid tier (quota and data-use terms). Twilio's Media Streams fee is not included and unverified.
 
 Real phone calls (3 test calls to India on 2026-12-09, Cloud Run relay with RNNoise, 27 agent
 replies, from `phone.reply_latency` logs): median reply 1.5–1.7 s per call, slowest 2.6 s,
@@ -92,7 +92,8 @@ to about 800 OpenStreetMap places by sound (see DECISIONS.md).
 
 - Evaluation uses scripted AI callers; real callers mumble, interrupt and answer out of order, so
   expect lower accuracy.
-- Real calls have gone only to test numbers; there is no public deployment and no load test.
+- Real calls have gone only to test numbers; there is no public deployment. The load
+  test used fake providers on a laptop (4 calls per relay instance), not real phones.
 - Calls come from a non-Indian Twilio number, so people see a foreign caller ID.
 - Loud background speech can still get through the noise gate while the caller talks.
 - The danger-sign list and advice have not been reviewed by a clinician. Nalam is not a medical

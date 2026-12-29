@@ -33,7 +33,7 @@ structured report, saved only after the caller agrees.
 | Danger signs flagged                                 | 9/9, with 0 false alarms in 21 other calls                 |
 | Health data saved without consent                    | 0                                                          |
 | Fields saved in street noise, before → after RNNoise | 21/33 → 33/33                                              |
-| Automated tests                                      | 365 (unit, integration, Python, browser)                   |
+| Automated tests                                      | 417 (unit, integration, Python, browser)                   |
 
 The scripted calls use a second AI voice as the caller, so they measure the agent's logic, not real
 callers. Details, the run-by-run history and trade-offs: [docs/CASE_STUDY.md](docs/CASE_STUDY.md).

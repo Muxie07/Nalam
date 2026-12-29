@@ -68,6 +68,7 @@ verified hospital finder, and Tamil records with the caller's original words kep
 ## Not verified
 
 - Accuracy with many real callers, and on different mobile networks and phones.
-- More than two calls at once; no load test has been run.
+- More than three real calls at once. A laptop load test with fake providers carried 4 calls per
+  relay instance with RNNoise ([SCALING.md](SCALING.md)).
 - Voicemail detection on real lines.
 - Twilio calls India only from a non-Indian number, so people see a foreign caller ID.
