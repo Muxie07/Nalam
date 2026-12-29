@@ -4,7 +4,10 @@
 `asia-south1` (Mumbai), 1 vCPU, 512 MiB, 0–3 instances, 600 s request timeout, calls up to 4
 minutes. Checked live: a plain request gets `426`, a WebSocket opens in ~340 ms, and a stream with a
 bad signature is refused with code 1008. Real calls to test numbers have gone through it since
-2026-12-09. The Supabase function stays deployed as the fallback.
+2026-12-09. The Supabase function stays deployed as the fallback. Updated 2026-12-29 (revision
+`nalam-phone-stream-00017-fur`: slot heartbeat, low-pass filter on the agent's voice, capped
+fever-day reminder). Checked without a call: `426` on a plain request, unsigned stream refused with 1008. To roll back: `gcloud run services update-traffic nalam-phone-stream --region asia-south1
+--to-revisions nalam-phone-stream-00016-brf=100`.
 
 **RNNoise: on since 2026-12-09** (`NOISE_SUPPRESSION=rnnoise`, `--concurrency 4`). In the
 street-noise evaluation (11 fever calls, steady traffic-like noise at half the caller's loudness)

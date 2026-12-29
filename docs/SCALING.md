@@ -109,8 +109,11 @@ timers) and `tests/integration/outbound-call-queue.test.ts`.
 
 **Not verified:** PGlite has one connection, so racing dispatchers run one after another. True
 lock contention between sessions (one dispatcher skipping a row another holds) needs a
-multi-connection Postgres (local Supabase stack or staging). pg_cron and the `call-status` wake-up
-have not run on Supabase. The migrations were **not** applied to the linked project.
+multi-connection Postgres (local Supabase stack or staging). The migrations,
+the functions and the relay were deployed on 2026-12-29: the every-minute pg_cron job runs, the
+dispatcher answers the database's own request (200, nothing queued) and refuses one without the
+service key. Real queued calls, retries, the `call-status` wake-up and heartbeats from a live call
+are still untested.
 
 ## 3. Staged plan
 
@@ -138,7 +141,7 @@ Provider facts as of 2026-12-23, from the sources linked; re-check before acting
 Beyond 1,000 the earlier assessment stands: carrier-grade arrangements and a rebuilt data plane,
 not tuning.
 
-## 4. Deploying the queue (when the operator decides; nothing here was deployed)
+## 4. Deploying the queue (done on the linked project on 2026-12-29; steps for a new project)
 
 1. Apply `202612230015_call_queue.sql` and `202612230016_schedule_call_dispatcher.sql` to a
    staging project first (`supabase db push` against staging). 0016 needs pg_cron, pg_net and the
