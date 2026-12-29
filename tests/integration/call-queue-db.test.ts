@@ -331,8 +331,12 @@ describe('slot expiry and heartbeat', () => {
     // The relay of the first call died: no heartbeat, the slot runs out.
     await db.exec(`update public.outbound_call_slots set expires_at = now() - interval '1 second'
       where call_id = '${claimed[0].call_id}'`);
+    // Contacts queued together are claimed in no fixed order: the one still waiting goes next.
+    const waiting = [1, 2, 3, 4]
+      .map((n) => contactId(A, n))
+      .filter((id) => !claimed.some((c) => c.contact_id === id));
     const next = await claim();
-    expect(next.map((c) => c.contact_id)).toEqual([contactId(A, 4)]);
+    expect(next.map((c) => c.contact_id)).toEqual(waiting);
     const call = await one<{ status: string }>('select status from public.calls where id = $1', [
       claimed[0].call_id,
     ]);
